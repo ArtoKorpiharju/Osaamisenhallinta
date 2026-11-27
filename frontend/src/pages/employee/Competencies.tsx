@@ -32,6 +32,8 @@ export default function EmployeeCompetencies() {
     renewCompetency,
   } = useCompetencies(userId)
 
+  // Stores the competency selected for removal.
+  // The confirmation dialog is opened whenever this value is not null
   const [pendingRemoval, setPendingRemoval] =
     useState<EmployeeCompetency | null>(null)
 
@@ -40,6 +42,7 @@ export default function EmployeeCompetencies() {
   const selected =
     competencies.find((c) => c.competencyId === selectedId) ?? null
 
+  // Removes the selected competency after the user confirms the action.
   const handleConfirmRemove = () => {
     if (pendingRemoval) void removeCompetency(pendingRemoval)
     setPendingRemoval(null)

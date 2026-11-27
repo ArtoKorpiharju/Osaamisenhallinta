@@ -186,7 +186,7 @@ const resources = {
         my: {
           title: 'My Competencies',
           description:
-            'View and manage your training, certificates, licences and other competences',
+            'View and manage your trainings, certificates, licenses and other competences',
           searchPlaceholder: 'Search by name or type....',
           searchAriaLabel: 'Search competences',
         },
@@ -205,7 +205,7 @@ const resources = {
         explore: {
           title: 'Explore competencies',
           description:
-            'Discover available training, certificates, licences and other competences',
+            'Discover available trainings, certificates, licenses and other competences',
           searchPlaceholder: 'Search competencies...',
           searchAriaLabel: 'Search competencies',
           tableAriaLabel: 'Explore competencies',
@@ -222,7 +222,7 @@ const resources = {
           },
           types: {
             training: 'Training',
-            license: 'Licence',
+            license: 'License',
             certification: 'Certification',
             skill: 'Skill',
             other: 'Other',

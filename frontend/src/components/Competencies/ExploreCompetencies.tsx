@@ -1,25 +1,17 @@
 import { useMemo, useState } from 'react'
-
 import { alpha } from '@mui/material/styles'
 import {Box, Button, Chip, InputAdornment, TablePagination, TextField, Tooltip, Typography,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
 import ExpandableTable, {type ExpandableTableColumn, type SortState,
 } from '../ExpandableTable'
 import CompetenceDetailDialog from '../Qualifications/CompetenceDetailDialog'
 import { tones } from '../../config/tones'
+import { type CatalogueCompetency } from '../../types/competencies'
 import {type CompetencyType, type EmployeeCompetency,
 } from '../../types/overview'
-
-// A competency from the whole system catalogue (not only the employee's own).
-export interface CatalogueCompetency {
-  competencyId: number
-  name: string
-  type: CompetencyType
-}
 
 type TypeFilter = CompetencyType | 'all'
 
@@ -48,17 +40,18 @@ export default function ExploreCompetencies({
   addedIds,
   onAdd,
 }: ExploreCompetenciesProps) {
+   // Stores the current search query, selected type filter, sorting and pagination.
   const { t, i18n } = useTranslation()
-
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [sort, setSort] = useState<SortState>({ by: 'name', direction: 'asc' })
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(4)
-  // The competency whose detail dialog is open.
+  // Holds the competency selected for adding, which determines the dialog content.
   const [selected, setSelected] = useState<CatalogueCompetency | null>(null)
 
-  // Chip counts follow the search text, so numbers match what the table shows.
+   // Search by competency name or its translated type.
+  // This list is also used to calculate the filter chip counts.
   const matchingSearch = useMemo(() => {
     const query = search.trim().toLowerCase()
 
@@ -90,6 +83,7 @@ export default function ExploreCompetencies({
       .sort((a, b) => direction * compare(a.name, b.name))
   }, [matchingSearch, typeFilter, sort.direction, i18n.language])
 
+  // Extracts only the rows belonging to the current page.
   const pageRows = visible.slice(page * rowsPerPage, (page + 1) * rowsPerPage)
 
   const chips: { value: TypeFilter; label: string }[] = [
@@ -104,13 +98,13 @@ export default function ExploreCompetencies({
         label: `${t(`competencies.explore.types.${type}`)} (${String(counts[type])})`,
       })),
   ]
-
+  // Defines the table columns, including how each competency is displayed
+  // and the action available for each row.
   const columns: ExpandableTableColumn<CatalogueCompetency>[] = [
     {
       id: 'name',
       label: t('competencies.explore.columns.name'),
       width: '45%',
-      // Only marks the column as sortable, the sorting itself is done above.
       sortValue: (c) => c.name,
       render: (c) => c.name,
     },
@@ -126,6 +120,8 @@ export default function ExploreCompetencies({
       label: t('competencies.explore.columns.action'),
       align: 'center',
       width: '25%',
+      // Shows whether the competency has already been added.
+      // Existing competencies cannot be added again.
       render: (c) => {
         const added = addedIds.has(c.competencyId)
 
@@ -256,7 +252,7 @@ export default function ExploreCompetencies({
           emptyMessage={t('competencies.explore.empty')}
         />
       </Box>
-
+      {/* Pagination controls for navigating the filtered and sorted results. */}
       <TablePagination
         component="div"
         count={visible.length}

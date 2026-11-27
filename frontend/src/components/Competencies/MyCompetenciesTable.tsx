@@ -1,12 +1,9 @@
-
 import { Box, IconButton } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import { useTranslation } from 'react-i18next'
-
 import ExpandableTable, {type ExpandableTableColumn,} from '../ExpandableTable'
 import { tones } from '../../config/tones'
-
 import {
   competencyStatusDisplay,
   competencyStatusOrder,
@@ -17,7 +14,9 @@ import StatusChip from '../StatusChip'
 
 interface MyCompetenciesTableProps {
   competencies: readonly EmployeeCompetency[]
+  // Optional callback for removing a competency from the employee's list.
   onRemove?: (competency: EmployeeCompetency) => void
+  // Optional callback triggered when a table row is clicked.
   onCompetencyClick?: (competency: EmployeeCompetency) => void
 }
 
@@ -28,6 +27,7 @@ export default function MyCompetenciesTable({
 }: MyCompetenciesTableProps) {
   const { t } = useTranslation()
 
+  // Defines how each competency field is displayed and sorted in the table.
   const columns: ExpandableTableColumn<EmployeeCompetency>[] = [
     {
       id: 'name',
@@ -89,6 +89,7 @@ export default function MyCompetenciesTable({
       label: '',
       align: 'center',
       width: '13%',
+      // Provides a remove action for competencies that have an employee-specific ID.
       render: (c) => (
         <IconButton
           size="small"
