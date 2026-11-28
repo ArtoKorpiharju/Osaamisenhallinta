@@ -302,6 +302,7 @@ const resources = {
           removeFromOverview: 'Remove {{name}} from Overview',
           remove: 'Remove {{name}}',
           criticalCannotRemove: '{{name}} is critical and cannot be removed',
+          criticalNamed: 'Critical: {{name}}',
         },
         explore: {
           title: 'Explore Qualifications',
@@ -332,6 +333,7 @@ const resources = {
           title: 'Remove Qualification?',
           message:
             'This qualification will be removed from My Qualifications -list',
+          criticalWarning: 'This is a critical qualification.',
           confirm: 'Remove',
           cancel: 'Cancel',
         },
@@ -657,6 +659,7 @@ const resources = {
           removeFromOverview: 'Poista {{name}} yleisnäkymästä',
           remove: 'Poista {{name}}',
           criticalCannotRemove: '{{name}} on kriittinen, eikä sitä voi poistaa',
+          criticalNamed: 'Kriittinen: {{name}}',
         },
         explore: {
           title: 'Tutustu kelpoisuuksiin',
@@ -686,6 +689,7 @@ const resources = {
         removeDialog: {
           title: 'Poistetaanko kelpoisuus?',
           message: 'Kelpoisuus poistetaan Omat kelpoisuudet -listalta',
+          criticalWarning: 'Tämä on kriittinen kelpoisuus.',
           confirm: 'Poista',
           cancel: 'Peruuta',
         },

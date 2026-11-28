@@ -6,6 +6,7 @@ import {
   type GridRowParams,
   type GridValidRowModel,
 } from '@mui/x-data-grid'
+import { tones } from '../config/tones'
 
 export interface DataTableColumn<T extends GridValidRowModel> {
   id: string
@@ -90,6 +91,15 @@ function DataTable<T extends GridValidRowModel>({
           '& .MuiDataGrid-row:hover': {
             backgroundColor: '#dbeafe',
           },
+          ...(onRowClick && {
+            '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
+              outline: 'none',
+            },
+            '& .MuiDataGrid-row:has(:focus-visible)': {
+              outline: `2px solid ${tones.info.main}`,
+              outlineOffset: -2,
+            },
+          }),
         }}
       />
     </Paper>

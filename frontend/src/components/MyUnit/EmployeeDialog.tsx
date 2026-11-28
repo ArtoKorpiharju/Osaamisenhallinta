@@ -14,6 +14,9 @@ import { useTranslation } from 'react-i18next'
 
 import { tones } from '../../config/tones'
 import { type UnitPerson } from '../../types/overview'
+import EmployeeCompetenciesView from '../EmployeeViews/EmployeeCompetenciesView'
+import EmployeeOverviewView from '../EmployeeViews/EmployeeOverviewView'
+import EmployeeQualificationsView from '../EmployeeViews/EmployeeQualificationsView'
 
 // Logic for tabs in employee dialog
 const tabs = ['overview', 'qualifications', 'competencies'] as const
@@ -37,6 +40,38 @@ function EmployeeDialogBody({
   const { t } = useTranslation()
 
   const [tab, setTab] = useState<EmployeeDialogTab>('overview')
+  const [highlightedQualificationId, setHighlightedQualificationId] =
+    useState<number>()
+
+  const renderTab = (value: EmployeeDialogTab) => {
+    switch (value) {
+      case 'overview':
+        return (
+          <EmployeeOverviewView
+            userId={employee.id}
+            onOpenQualifications={(qualificationId) => {
+              setHighlightedQualificationId(qualificationId)
+              setTab('qualifications')
+            }}
+            onOpenCompetencies={() => {
+              setTab('competencies')
+            }}
+            showFavorites={false}
+          />
+        )
+      case 'qualifications':
+        return (
+          <EmployeeQualificationsView
+            userId={employee.id}
+            highlightedId={highlightedQualificationId}
+            canManageCritical
+            showFavorites={false}
+          />
+        )
+      case 'competencies':
+        return <EmployeeCompetenciesView userId={employee.id} />
+    }
+  }
 
   return (
     <>
@@ -77,6 +112,7 @@ function EmployeeDialogBody({
       <Tabs
         value={tab}
         onChange={(_event, value: EmployeeDialogTab) => {
+          setHighlightedQualificationId(undefined)
           setTab(value)
         }}
         sx={{
@@ -113,7 +149,13 @@ function EmployeeDialogBody({
           aria-labelledby={`employee-dialog-tab-${value}`}
           hidden={tab !== value}
           sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}
-        />
+        >
+          {tab === value && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {renderTab(value)}
+            </Box>
+          )}
+        </Box>
       ))}
     </>
   )

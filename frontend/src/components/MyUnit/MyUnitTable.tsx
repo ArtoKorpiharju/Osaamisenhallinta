@@ -69,7 +69,8 @@ function MyUnitTable({ items, onEmployeeClick }: MyUnitTableProps) {
           component="button"
           variant="body1"
           underline="hover"
-          onClick={() => {
+          onClick={(event) => {
+            event.stopPropagation()
             onEmployeeClick?.(item)
           }}
           sx={{
@@ -144,6 +145,7 @@ function MyUnitTable({ items, onEmployeeClick }: MyUnitTableProps) {
           columns={columns}
           rows={visible}
           getRowId={(item) => item.id}
+          onRowClick={onEmployeeClick}
         />
       </Stack>
     </Paper>

@@ -13,12 +13,14 @@ import { tones } from '../../config/tones'
 
 interface RemoveQualificationDialogProps {
   open: boolean
+  isCritical?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
 
 export default function RemoveQualificationDialog({
   open,
+  isCritical = false,
   onConfirm,
   onCancel,
 }: RemoveQualificationDialogProps) {
@@ -33,6 +35,14 @@ export default function RemoveQualificationDialog({
         <Typography variant="body1" sx={{ textAlign: 'center' }}>
           {t('qualifications.removeDialog.message')}
         </Typography>
+        {isCritical && (
+          <Typography
+            variant="body1"
+            sx={{ textAlign: 'center', mt: 1, color: tones.danger.main }}
+          >
+            {t('qualifications.removeDialog.criticalWarning')}
+          </Typography>
+        )}
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', gap: 4, pb: 3, pt: 2 }}>
         <Button
