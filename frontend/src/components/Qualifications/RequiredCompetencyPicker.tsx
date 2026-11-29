@@ -13,7 +13,7 @@ import { qualificationFormColors } from '../../config/tones'
 import {
   fetchQualificationCompetencies,
   type RequiredCompetency,
-} from '../../services/adminQualifications'
+} from '../../services/admin/adminQualifications'
 
 interface RequiredCompetencyPickerProps {
   value: RequiredCompetency[]
@@ -47,23 +47,27 @@ export default function RequiredCompetencyPicker({
   }, [])
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, bgcolor: qualificationFormColors.panel }}>
+    <Paper
+      variant="outlined"
+      sx={{ p: 3, bgcolor: qualificationFormColors.panel }}
+    >
       <Stack spacing={2}>
-       <Typography component="h2" sx={{ fontWeight: 700 }}>
-        {t('adminQualifications.requiredCompetencies', {
+        <Typography component="h2" sx={{ fontWeight: 700 }}>
+          {t('adminQualifications.requiredCompetencies', {
             defaultValue: 'Required competencies',
-        })}
+          })}
         </Typography>
 
         <Typography variant="body2" sx={{ maxWidth: 480 }}>
-        {t('adminQualifications.requirementsDescription', {
+          {t('adminQualifications.requirementsDescription', {
             defaultValue:
-            'All competencies below must be valid for the qualification to be granted automatically.',
-        })}
+              'All competencies below must be valid for the qualification to be granted automatically.',
+          })}
         </Typography>
 
         <Autocomplete
           multiple
+          disableClearable
           filterSelectedOptions
           size="small"
           options={options ?? []}
@@ -81,11 +85,18 @@ export default function RequiredCompetencyPicker({
             setIsOpen(nextInputValue.trim().length > 0)
           }}
           renderValue={() => null}
-          onChange={(_, selected) => {
+          onChange={(_, selected, reason) => {
+            // Selected competencies are removed using their visible trash buttons,
+            // not by pressing Backspace in the empty search field.
+            if (reason !== 'selectOption') {
+              return
+            }
+
             onChange(selected)
             setInputValue('')
             setIsOpen(false)
           }}
+
           filterOptions={(availableOptions, state) => {
             const query = state.inputValue.trim().toLowerCase()
 
@@ -94,7 +105,7 @@ export default function RequiredCompetencyPicker({
             }
 
             return availableOptions.filter((option) =>
-              option.competencyName.toLowerCase().includes(query),
+              option.competencyName.toLowerCase().includes(query)
             )
           }}
           getOptionLabel={(option) => option.competencyName}
@@ -104,6 +115,15 @@ export default function RequiredCompetencyPicker({
           }
           loading={!hasError && options === null}
           disabled={hasError}
+          loadingText={t('adminQualifications.loadingCompetencies', {
+            defaultValue: 'Loading competencies…',
+          })}
+          openText={t('adminQualifications.openSuggestions', {
+            defaultValue: 'Open suggestions',
+          })}
+          closeText={t('adminQualifications.closeSuggestions', {
+            defaultValue: 'Close suggestions',
+          })}
           noOptionsText={t('adminQualifications.noMatchingCompetencies', {
             defaultValue: 'No competencies match your search.',
           })}
@@ -166,73 +186,79 @@ export default function RequiredCompetencyPicker({
           )}
         />
         {value.length > 0 && (
-            <Box
-                sx={{
-                width: '100%',
-                maxWidth: 480,
-                boxSizing: 'border-box',
-                bgcolor: qualificationFormColors.fieldGroup,
-                border: `1px solid ${qualificationFormColors.outline}`,
-                borderRadius: 1,
-                overflow: 'hidden',
-                }}
+          <Box
+            sx={{
+              width: '100%',
+              maxWidth: 480,
+              boxSizing: 'border-box',
+              bgcolor: qualificationFormColors.fieldGroup,
+              border: `1px solid ${qualificationFormColors.outline}`,
+              borderRadius: 1,
+              overflow: 'hidden',
+            }}
+          >
+            <Typography
+              component="h3"
+              variant="body2"
+              sx={{
+                px: 2,
+                py: 1.25,
+                bgcolor: qualificationFormColors.tableHeader,
+                color: qualificationFormColors.outline,
+                fontWeight: 700,
+                borderBottom: `1px solid ${qualificationFormColors.outline}`,
+              }}
             >
-                <Typography
-                component="h3"
-                variant="body2"
-                sx={{
-                    px: 2,
-                    py: 1.25,
-                    bgcolor: qualificationFormColors.tableHeader,
-                    color: qualificationFormColors.outline,
-                    fontWeight: 700,
-                    borderBottom: `1px solid ${qualificationFormColors.outline}`,
-                }}
+              {t('adminQualifications.competencyColumn', {
+                defaultValue: 'Competence',
+              })}
+            </Typography>
+
+            <Box
+              component="ul"
+              sx={{ m: 0, px: 2, py: 0.5, listStyle: 'none' }}
+            >
+              {value.map((competency) => (
+                <Box
+                  component="li"
+                  key={competency.competencyId}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                    py: 0.75,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    '&:last-child': { borderBottom: 0 },
+                  }}
                 >
-                {t('adminQualifications.competencyColumn', {
-                    defaultValue: 'Competence',
-                })}
-                </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {competency.competencyName}
+                  </Typography>
 
-                <Box component="ul" sx={{ m: 0, px: 2, py: 0.5, listStyle: 'none' }}>
-                {value.map((competency) => (
-                    <Box
-                    component="li"
-                    key={competency.competencyId}
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                        py: 0.75,
-                        borderBottom: 1,
-                        borderColor: 'divider',
-                        '&:last-child': { borderBottom: 0 },
-                    }}
-                    >
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {competency.competencyName}
-                    </Typography>
-
-                    <IconButton
-                        size="small"
-                        aria-label={t('adminQualifications.removeCompetency', {
-                        defaultValue: 'Remove {{name}}',
-                        name: competency.competencyName,
-                        })}
-                        onClick={() => {
-                        onChange(
-                            value.filter((item) => item.competencyId !== competency.competencyId),
+                  <IconButton
+                    size="small"
+                    aria-label={t('adminQualifications.removeCompetency', {
+                      defaultValue: 'Remove {{name}}',
+                      name: competency.competencyName,
+                    })}
+                    onClick={() => {
+                      onChange(
+                        value.filter(
+                          (item) =>
+                            item.competencyId !== competency.competencyId
                         )
-                        }}
-                    >
-                        <DeleteOutlineIcon fontSize="small" />
-                    </IconButton>
-                    </Box>
-                ))}
+                      )
+                    }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
                 </Box>
+              ))}
             </Box>
-            )}
+          </Box>
+        )}
       </Stack>
     </Paper>
   )

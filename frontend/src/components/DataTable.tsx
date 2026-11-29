@@ -31,7 +31,6 @@ function DataTable<T extends GridValidRowModel>({
   getRowId,
   onRowClick,
   noRowsOverlay,
-
 }: DataTableProps<T>) {
   const gridColumns: GridColDef<T>[] = columns.map((column) => ({
     field: column.id,

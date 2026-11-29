@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -15,15 +16,17 @@ import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles'
 import type {} from '@mui/x-data-grid/themeAugmentation'
 import { useNavigate } from 'react-router'
 
-import {
-  qualificationListHeaderBackground,
-  tones,
-} from '../../config/tones'
+import { qualificationListHeaderBackground, tones } from '../../config/tones'
 import DataTable, { type DataTableColumn } from '../DataTable'
-import type { AdminQualification } from '../../services/adminQualifications'
+import {
+  deleteAdminQualification,
+  type AdminQualification,
+} from '../../services/admin/adminQualifications'
+import { getApiErrorMessage } from '../../services/api'
 
 interface AdminQualificationsTableProps {
   qualifications: AdminQualification[]
+  // Update the displayed list after the backend confirms deletion.
   onDelete: (qualificationId: number) => void
 }
 
@@ -53,6 +56,14 @@ export default function AdminQualificationsTable({
   const navigate = useNavigate()
   const outerTheme = useTheme()
 
+  const [qualificationToDelete, setQualificationToDelete] =
+    useState<QualificationRow | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<unknown>(null)
+
+  // Guard against repeated clicks before the disabled state rerenders.
+  const deleteInFlight = useRef(false)
+
   const tableTheme = createTheme(outerTheme, {
     palette: {
       DataGrid: {
@@ -61,20 +72,38 @@ export default function AdminQualificationsTable({
     },
   })
 
-  const [qualificationToDelete, setQualificationToDelete] =
-    useState<QualificationRow | null>(null)
-
-  const closeDeleteDialog = () => {
-    setQualificationToDelete(null)
-  }
-
-  const confirmDelete = () => {
-    if (qualificationToDelete === null) {
+  function closeDeleteDialog() {
+    if (deleteInFlight.current) {
       return
     }
 
-    onDelete(qualificationToDelete.qualificationId)
-    closeDeleteDialog()
+    setQualificationToDelete(null)
+    setDeleteError(null)
+  }
+
+  async function confirmDelete() {
+    if (qualificationToDelete === null || deleteInFlight.current) {
+      return
+    }
+
+    const qualificationId = qualificationToDelete.qualificationId
+
+    deleteInFlight.current = true
+    setIsDeleting(true)
+    setDeleteError(null)
+
+    try {
+      await deleteAdminQualification(qualificationId)
+
+      // Keep the row visible until the server successfully deletes it.
+      onDelete(qualificationId)
+      setQualificationToDelete(null)
+    } catch (error) {
+      setDeleteError(error)
+    } finally {
+      deleteInFlight.current = false
+      setIsDeleting(false)
+    }
   }
 
   const rows: QualificationRow[] = qualifications.map((qualification) => ({
@@ -117,12 +146,14 @@ export default function AdminQualificationsTable({
 
           <IconButton
             size="small"
+            disabled={isDeleting}
             aria-label={t('adminQualifications.deleteButton', {
               defaultValue: 'Delete {{name}}',
               name: row.qualificationName,
             })}
             onClick={(event) => {
               event.stopPropagation()
+              setDeleteError(null)
               setQualificationToDelete(row)
             }}
             sx={{ color: 'text.secondary' }}
@@ -135,7 +166,7 @@ export default function AdminQualificationsTable({
   ]
 
   return (
-      <ThemeProvider theme={tableTheme}>
+    <ThemeProvider theme={tableTheme}>
       <Box
         sx={{
           '& .MuiDataGrid-columnHeaders': {
@@ -149,31 +180,32 @@ export default function AdminQualificationsTable({
             fontSize: 18,
             fontWeight: 700,
           },
-          '& .MuiDataGrid-root .MuiDataGrid-columnHeader, & .MuiDataGrid-root .MuiDataGrid-cell': {
-            px: 3,
-          },
+          '& .MuiDataGrid-root .MuiDataGrid-columnHeader, & .MuiDataGrid-root .MuiDataGrid-cell':
+            {
+              px: 3,
+            },
 
-          // Remove the outline around an individual cell.
+          // Highlight the whole focused row instead of an individual cell.
           '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
             outline: 'none',
           },
-
-          // Show the outline around the whole row instead.
           '& .MuiDataGrid-row:focus-within': {
             outline: `2px solid ${tones.info.main}`,
             outlineOffset: -2,
           },
         }}
       >
-                <DataTable
+        <DataTable
           columns={columns}
           rows={rows}
           getRowId={(row) => row.qualificationId}
           noRowsOverlay={NoMatchingQualifications}
           onRowClick={(row) => {
-            void navigate(
-              `/admin/qualifications/${String(row.qualificationId)}/edit`,
-            )
+            if (!deleteInFlight.current) {
+              void navigate(
+                `/admin/qualifications/${String(row.qualificationId)}/edit`
+              )
+            }
           }}
         />
       </Box>
@@ -195,8 +227,7 @@ export default function AdminQualificationsTable({
           }}
         >
           {t('adminQualifications.deleteDialog.title', {
-            defaultValue:
-              'Are you sure you want to delete this qualification?',
+            defaultValue: 'Are you sure you want to delete this qualification?',
           })}
         </DialogTitle>
 
@@ -208,12 +239,31 @@ export default function AdminQualificationsTable({
           >
             {qualificationToDelete?.qualificationName}
           </Typography>
+
+          {deleteError !== null && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {getApiErrorMessage(
+                deleteError,
+                t('adminQualifications.deleteDialog.error', {
+                  defaultValue:
+                    'Could not delete the qualification. Please try again.',
+                }),
+                {
+                  404: t('adminQualifications.deleteDialog.notFound', {
+                    defaultValue:
+                      'This qualification no longer exists. Reload the page.',
+                  }),
+                }
+              )}
+            </Alert>
+          )}
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
           <Button
             autoFocus
             variant="outlined"
+            disabled={isDeleting}
             onClick={closeDeleteDialog}
             sx={{
               color: tones.info.main,
@@ -228,7 +278,10 @@ export default function AdminQualificationsTable({
 
           <Button
             variant="contained"
-            onClick={confirmDelete}
+            disabled={isDeleting}
+            onClick={() => {
+              void confirmDelete()
+            }}
             sx={{
               bgcolor: tones.info.main,
               textTransform: 'none',
@@ -237,9 +290,13 @@ export default function AdminQualificationsTable({
               },
             }}
           >
-            {t('adminQualifications.deleteDialog.yes', {
-              defaultValue: 'Yes',
-            })}
+            {isDeleting
+              ? t('adminQualifications.deleteDialog.deleting', {
+                  defaultValue: 'Deleting…',
+                })
+              : t('adminQualifications.deleteDialog.yes', {
+                  defaultValue: 'Yes',
+                })}
           </Button>
         </DialogActions>
       </Dialog>

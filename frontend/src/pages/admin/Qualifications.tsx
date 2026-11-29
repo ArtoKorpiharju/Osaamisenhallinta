@@ -17,13 +17,13 @@ import PageTitle from '../../components/PageTitle'
 import {
   fetchAdminQualifications,
   type AdminQualification,
-} from '../../services/adminQualifications'
+} from '../../services/admin/adminQualifications'
 
 export default function AdminQualifications() {
   const { t } = useTranslation()
-  const [qualifications, setQualifications] = useState<AdminQualification[] | null>(
-    null,
-  )
+  const [qualifications, setQualifications] = useState<
+    AdminQualification[] | null
+  >(null)
   const [hasError, setHasError] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -50,7 +50,7 @@ export default function AdminQualifications() {
   const query = search.trim().toLowerCase()
   const filteredQualifications =
     qualifications?.filter((qualification) =>
-      qualification.qualificationName.toLowerCase().includes(query),
+      qualification.qualificationName.toLowerCase().includes(query)
     ) ?? []
 
   return (
@@ -67,7 +67,8 @@ export default function AdminQualifications() {
           <PageTitle>{t('navigation.qualifications')}</PageTitle>
           <Typography sx={{ mt: 0.5, fontSize: 13, color: 'text.secondary' }}>
             {t('adminQualifications.description', {
-              defaultValue: 'Manage qualifications and their competence requirements.',
+              defaultValue:
+                'Manage qualifications and their competence requirements.',
             })}
           </Typography>
         </div>
@@ -121,65 +122,68 @@ export default function AdminQualifications() {
       )}
 
       {qualifications !== null && qualifications.length > 0 && (
-  <Stack spacing={2}>
-    <Box sx={{ py: 1 }}>
-      <TextField
-        placeholder={`${t('adminQualifications.search', {
-          defaultValue: 'Search qualifications',
-        })}…`}
-        type="search"
-        size="small"
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value)
-        }}
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" sx={{ color: 'text.primary' }} />
-              </InputAdornment>
-            ),
-          },
-          htmlInput: {
-            'aria-label': t('adminQualifications.search', {
-              defaultValue: 'Search qualifications',
-            }),
-          },
-        }}
-        sx={{
-          width: '100%',
-          maxWidth: 400,
-          '& .MuiOutlinedInput-root': { height: 32 },
-          '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'text.secondary',
-          },
-        }}
-      />
-    </Box>
+        <Stack spacing={2}>
+          <Box sx={{ py: 1 }}>
+            <TextField
+              placeholder={`${t('adminQualifications.search', {
+                defaultValue: 'Search qualifications',
+              })}…`}
+              type="search"
+              size="small"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value)
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon
+                        fontSize="small"
+                        sx={{ color: 'text.primary' }}
+                      />
+                    </InputAdornment>
+                  ),
+                },
+                htmlInput: {
+                  'aria-label': t('adminQualifications.search', {
+                    defaultValue: 'Search qualifications',
+                  }),
+                },
+              }}
+              sx={{
+                width: '100%',
+                maxWidth: 400,
+                '& .MuiOutlinedInput-root': { height: 32 },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'text.secondary',
+                },
+              }}
+            />
+          </Box>
 
-    <Typography variant="body2" color="text.secondary">
-      {t('adminQualifications.totalCount', {
-        defaultValue: 'Total qualifications: {{total}}',
-        total: qualifications.length,
-      })}
-    </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('adminQualifications.totalCount', {
+              defaultValue: 'Total qualifications: {{total}}',
+              total: qualifications.length,
+            })}
+          </Typography>
 
-      <AdminQualificationsTable
-        qualifications={filteredQualifications}
-        onDelete={(qualificationId) => {
-          setQualifications((current) =>
-            current === null
-              ? null
-              : current.filter(
-                  (qualification) =>
-                    qualification.qualificationId !== qualificationId,
-                ),
-          )
-        }}
-      />
-    </Stack>
-  )}
-</PageContainer>
+          <AdminQualificationsTable
+            qualifications={filteredQualifications}
+            onDelete={(qualificationId) => {
+              setQualifications((current) =>
+                current === null
+                  ? null
+                  : current.filter(
+                      (qualification) =>
+                        qualification.qualificationId !== qualificationId
+                    )
+              )
+            }}
+          />
+        </Stack>
+      )}
+    </PageContainer>
   )
 }
