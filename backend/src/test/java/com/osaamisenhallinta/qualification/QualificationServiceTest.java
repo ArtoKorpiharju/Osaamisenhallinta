@@ -237,6 +237,8 @@ class QualificationServiceTest {
     assertEquals(qualificationEntity.getName(), result.qualificationName());
     assertEquals(qualificationEntity.getRequiredCompetencies().size(),
         result.requiredCompetencies().size());
+
+    // test that competencies are correct
   }
 
   @Test 

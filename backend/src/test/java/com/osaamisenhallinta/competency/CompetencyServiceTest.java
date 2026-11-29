@@ -283,4 +283,33 @@ class CompetencyServiceTest {
 
     assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
   }
+
+  @Test 
+  void updateCompetency_ShouldAllowKeepingOriginalName() {
+    when(competencyRepository.findById(competencyEntity.getId()))
+        .thenReturn(Optional.of(competencyEntity));
+
+    // Act
+    CompetencyDto result = competencyService.updateCompetency(
+        competencyEntity.getId(),
+        competencyEntity.getName(),
+        updatedCompetency.getType(),
+        updatedCompetency.getValidityMonths()
+    );
+    
+    assertNotNull(result);
+
+    assertEquals(competencyEntity.getId(), updatedCompetency.getId());
+    // The original name is kept
+    assertEquals(competencyEntity.getType(), updatedCompetency.getType());
+    assertEquals(competencyEntity.getValidityMonths(), updatedCompetency.getValidityMonths());
+    
+    // Results are identical to updated competency (function returns correct values)
+    assertEquals(competencyEntity.getId(), result.competencyId());
+    assertEquals(competencyEntity.getName(), result.competencyName());
+    assertEquals(competencyEntity.getType(), result.competencyType());
+    assertEquals(competencyEntity.getValidityMonths(), result.validityMonths());
+
+    verify(competencyRepository, never()).existsByName(any());
+  }
 }
