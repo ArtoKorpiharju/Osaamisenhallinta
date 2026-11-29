@@ -11,13 +11,13 @@ import {
 type QualificationStatusApiResponse =
   'NOT_QUALIFIED' | 'EXPIRING_SOON' | 'QUALIFIED'
 
-type CompetencyStatusApiResponse =
+export type CompetencyStatusApiResponse =
   'EXPIRED' | 'MISSING' | 'EXPIRING_SOON' | 'VALID'
 
-type CompetencyTypeApiResponse =
+export type CompetencyTypeApiResponse =
   'TRAINING' | 'LICENSE' | 'CERTIFICATION' | 'SKILL' | 'OTHER'
 
-interface RenewalPlanApiResponse {
+export interface RenewalPlanApiResponse {
   id: number
   employeeCompetencyId: number
   renewalDate: string
@@ -60,7 +60,7 @@ function isQualificationStatusApiResponse(
 }
 
 // Check if an API response value contains valid competency status.
-function isCompetencyStatusApiResponse(
+export function isCompetencyStatusApiResponse(
   value: unknown
 ): value is CompetencyStatusApiResponse {
   return (
@@ -71,7 +71,7 @@ function isCompetencyStatusApiResponse(
   )
 }
 
-function isCompetencyTypeApiResponse(
+export function isCompetencyTypeApiResponse(
   value: unknown
 ): value is CompetencyTypeApiResponse {
   return (
@@ -84,7 +84,7 @@ function isCompetencyTypeApiResponse(
 }
 
 // Check if an API response value contains valid renewal plan
-function isRenewalPlanApiResponse(
+export function isRenewalPlanApiResponse(
   value: unknown
 ): value is RenewalPlanApiResponse {
   if (!isRecord(value)) return false
@@ -163,7 +163,7 @@ function mapQualificationStatus(
 
 // Maps a qualification status from the API response to the frontend
 // QualificationStatus type.
-function mapCompetencyStatus(
+export function mapCompetencyStatus(
   status: CompetencyStatusApiResponse
 ): CompetencyStatus {
   switch (status) {
@@ -178,7 +178,7 @@ function mapCompetencyStatus(
   }
 }
 
-function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
+export function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
   switch (type) {
     case 'TRAINING':
       return 'training'
@@ -194,7 +194,7 @@ function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
 }
 
 // Maps a renewal plan from the API response to the frontend RenewalPlan type.
-function mapRenewalPlan(value: RenewalPlanApiResponse): RenewalPlan {
+export function mapRenewalPlan(value: RenewalPlanApiResponse): RenewalPlan {
   return {
     id: value.id,
     employeeCompetencyId: value.employeeCompetencyId,
