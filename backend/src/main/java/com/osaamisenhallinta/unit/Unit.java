@@ -33,5 +33,10 @@ public class Unit {
   @OneToMany(mappedBy = "supervisedUnit", fetch = FetchType.LAZY)
   private Set<User> supervisors = new HashSet<>();
 
+  /** A constructor for creating Units for testing. */
+  public Unit(String name) {
+    this.name = name;
+  }
+  
   protected Unit() {}
 }
