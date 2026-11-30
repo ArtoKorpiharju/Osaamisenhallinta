@@ -5,6 +5,7 @@ import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import Qualifications from '../src/pages/employee/Qualifications'
 import MyQualificationsTable from '../src/components/Qualifications/QualificationsTable'
 import ExploreQualifications from '../src/components/Qualifications/ExploreQualifications'
+import CompetenceList from '../src/components/Qualifications/CompetenceList'
 import type {
   EmployeeCompetency,
   EmployeeQualification,
@@ -124,7 +125,9 @@ describe('Qualifications', () => {
     expect(within(crane).getByText('Critical')).toBeInTheDocument()
     expect(within(crane).getByText('Invalid')).toBeInTheDocument()
     expect(within(crane).getByText('0/1')).toBeInTheDocument()
-    expect(within(crane).getByText('01.05.2026')).toBeInTheDocument()
+    // Invalid competency: valid until is shown as a dash
+    expect(within(crane).getByText('-')).toBeInTheDocument()
+    expect(within(crane).queryByText('01.05.2026')).not.toBeInTheDocument()
 
     expect(within(welding).getByText('Qualified')).toBeInTheDocument()
     expect(within(welding).getByText('3/3')).toBeInTheDocument()
@@ -236,5 +239,81 @@ describe('Qualifications', () => {
       within(crane).getByRole('button', { name: 'Remove Crane licence' })
     )
     expect(onRemove).toHaveBeenCalledWith(fakeQualifications[1])
+  })
+
+  // Valid until follows the same rules as on the employee overview
+  it('shows "No expiry date" for a valid qualification without an expiry date', () => {
+    const validCompetency: EmployeeCompetency = {
+      ...fakeCompetency,
+      status: 'valid',
+      expirationDate: null,
+    }
+
+    render(
+      <MyQualificationsTable
+        qualifications={[
+          {
+            ...fakeQualifications[0],
+            validUntil: null,
+            requiredCompetencies: [validCompetency],
+          },
+        ]}
+        onCompetenceClick={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    const welding = screen.getByRole('row', { name: /Welding certificate/ })
+    expect(within(welding).getByText('No expiry date')).toBeInTheDocument()
+  })
+
+  it('shows the valid until column correctly in the competence list', () => {
+    const competences: EmployeeCompetency[] = [
+      { ...fakeCompetency, competencyId: 10, name: 'Expired one' },
+      {
+        ...fakeCompetency,
+        competencyId: 11,
+        name: 'Missing one',
+        status: 'missing',
+        expirationDate: null,
+      },
+      {
+        ...fakeCompetency,
+        competencyId: 12,
+        name: 'Valid one',
+        status: 'valid',
+        expirationDate: '2027-06-30',
+      },
+      {
+        ...fakeCompetency,
+        competencyId: 13,
+        name: 'Never expires',
+        status: 'valid',
+        expirationDate: null,
+      },
+    ]
+
+    render(
+      <CompetenceList competences={competences} onCompetenceClick={vi.fn()} />
+    )
+
+    // Expired and missing competences show a dash, even with an expiry date
+    expect(
+      within(screen.getByRole('row', { name: /Expired one/ })).getByText('-')
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Missing one/ })).getByText('-')
+    ).toBeInTheDocument()
+
+    expect(
+      within(screen.getByRole('row', { name: /Valid one/ })).getByText(
+        '30.06.2027'
+      )
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Never expires/ })).getByText(
+        'No expiry date'
+      )
+    ).toBeInTheDocument()
   })
 })
