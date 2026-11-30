@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'
@@ -18,12 +19,14 @@ import { formatDate } from '../../utils/formatDate'
 interface CompetenceListProps {
   competences: readonly EmployeeCompetency[]
   onCompetenceClick: (competence: EmployeeCompetency) => void
+  header?: ReactNode
 }
 
 // Competencies of one qualification, shown under an expanded row.
 export default function CompetenceList({
   competences,
   onCompetenceClick,
+  header,
 }: CompetenceListProps) {
   const { t } = useTranslation()
 
@@ -105,6 +108,7 @@ export default function CompetenceList({
         boxSizing: 'border-box',
       }}
     >
+      {header}
       {/* Frame around the header row and the competences, like the other tables. */}
       <Box
         sx={{

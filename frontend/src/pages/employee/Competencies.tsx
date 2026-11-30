@@ -1,5 +1,14 @@
-import PageTitle from '../../components/PageTitle'
+import { useOutletContext } from 'react-router'
+
+import PageContainer from '../../components/PageContainer'
+import EmployeeCompetenciesView from '../../components/EmployeeViews/EmployeeCompetenciesView'
 
 export default function EmployeeCompetencies() {
-  return <PageTitle>Employee Competencies</PageTitle>
+  const { userId } = useOutletContext<{ userId: number | undefined }>()
+
+  return (
+    <PageContainer>
+      <EmployeeCompetenciesView userId={userId} />
+    </PageContainer>
+  )
 }

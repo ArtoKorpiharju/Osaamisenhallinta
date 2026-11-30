@@ -1,4 +1,4 @@
-import { Box, IconButton } from '@mui/material'
+import { Box, Checkbox, FormControlLabel, IconButton } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'
 
@@ -29,16 +29,23 @@ interface MyQualificationsTableProps {
     qualification: QualificationDetails
   ) => void
   onRemove: (qualification: QualificationDetails) => void
+  onToggleCritical?: (
+    qualification: QualificationDetails,
+    isCritical: boolean
+  ) => void
   onToggleFavorite?: (qualification: QualificationDetails) => void
   expandedQualificationId?: number
+  canRemoveCritical?: boolean
 }
 
 export default function MyQualificationsTable({
   qualifications,
   onCompetenceClick,
   onRemove,
+  onToggleCritical,
   onToggleFavorite,
   expandedQualificationId,
+  canRemoveCritical = false,
 }: MyQualificationsTableProps) {
   const { t } = useTranslation()
 
@@ -120,13 +127,13 @@ export default function MyQualificationsTable({
       align: 'center',
       width: '13%',
       render: (q) => {
-        const isCritical = q.isCritical
+        const locked = q.isCritical && !canRemoveCritical
         return (
           <IconButton
             size="small"
-            disabled={isCritical}
+            disabled={locked}
             aria-label={
-              isCritical
+              locked
                 ? t('qualifications.my.criticalCannotRemove', { name: q.name })
                 : t('qualifications.my.remove', { name: q.name })
             }
@@ -147,11 +154,35 @@ export default function MyQualificationsTable({
     },
   ]
 
+  const renderCriticalCheckbox = (q: QualificationDetails) =>
+    onToggleCritical && (
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={q.isCritical}
+            onChange={(event) => {
+              onToggleCritical(q, event.target.checked)
+            }}
+            slotProps={{
+              input: {
+                'aria-label': t('qualifications.my.criticalNamed', {
+                  name: q.name,
+                }),
+              },
+            }}
+          />
+        }
+        label={t('common.critical')}
+        sx={{ mb: 1 }}
+      />
+    )
+
   return (
     <Panel title={t('qualifications.my.title')}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <QualificationLegend
           favoriteLabel={t('qualifications.my.addToOverview')}
+          showFavorite={onToggleFavorite !== undefined}
         />
         {/* Frame around the whole table. */}
         <Box
@@ -177,6 +208,7 @@ export default function MyQualificationsTable({
                 onCompetenceClick={(competence) => {
                   onCompetenceClick(competence, q)
                 }}
+                header={renderCriticalCheckbox(q)}
               />
             )}
             emptyMessage={t('qualifications.my.empty')}

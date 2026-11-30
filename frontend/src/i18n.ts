@@ -20,6 +20,8 @@ const resources = {
         qualifications: 'Qualifications',
         competencies: 'Competencies',
         renewals: 'Renewals',
+        myUnit: 'My unit',
+        log: 'Log',
         settings: 'Settings',
       },
       profile: {
@@ -131,6 +133,33 @@ const resources = {
           dayAbbreviation: 'd',
         },
       },
+      myUnit: {
+        title: 'My unit',
+        sections: {
+          supervisors: 'Unit supervisors',
+          employees: 'Unit employees',
+        },
+        employeeDialog: {
+          close: 'Close',
+          tabs: {
+            overview: 'Overview',
+            qualifications: 'Qualifications',
+            competencies: 'Competencies',
+          },
+        },
+        employees: {
+          searchPlaceholder:
+            'Search for people, qualifications or competencies',
+          searchLabel: 'Search employees',
+          columns: {
+            employee: 'Employee name',
+            criticalQualifications: 'Critical qualifications',
+            qualifications: 'Qualifications',
+            competencies: 'Competencies',
+            plannedRenewals: 'Renewals planned',
+          },
+        },
+      },
       adminOverview: {
         title: 'Admin Center',
         description:
@@ -146,6 +175,93 @@ const resources = {
           title: 'Quick actions',
           addCompetence: 'Add competence',
           addQualification: 'Add qualification',
+        },
+      },
+      competencies: {
+        loading: 'Fetching competencies…',
+        count_one: '{{count}} Competence',
+        count_other: '{{count}} Competences',
+        filters: {
+          all: 'All',
+        },
+        types: {
+          training: 'Training',
+          license: 'License',
+          certification: 'Certification',
+          skill: 'Skill',
+          other: 'Other',
+        },
+        statuses: {
+          expired: 'Invalid',
+          missing: 'Missing',
+          expiringSoon: 'Expiring soon',
+          valid: 'Valid',
+        },
+        errors: {
+          loadCatalogue: 'Could not load competency catalogue',
+          load: 'Could not load competencies',
+          loadNotFound: 'Competencies could not be found',
+          remove: 'Could not remove competency',
+          removeNotFound: 'Competency could not be found',
+          add: 'Could not add competency',
+          addInvalidDate: 'Invalid issue date',
+          addNotFound: 'Competency could not be found',
+          addConflict: 'You already have this competency',
+          saveRenewalPlan: 'Could not save renewal plan',
+          invalidRenewalPlan: 'Invalid renewal plan',
+          renew: 'Could not renew competency',
+          invalidIssueDate: 'Invalid issue date',
+        },
+        my: {
+          title: 'My Competencies',
+          description:
+            'View and manage your training, certificates, licences and other competences',
+          searchPlaceholder: 'Search by name or type....',
+          searchAriaLabel: 'Search competences',
+        },
+        table: {
+          ariaLabel: 'My competencies',
+          empty: 'You have no competencies yet.',
+          removeAriaLabel: 'Remove {{name}}',
+          columns: {
+            name: 'My Competencies',
+            type: 'Type',
+            status: 'Status',
+            renewals: 'Renewals',
+            validUntil: 'Valid until',
+          },
+        },
+        explore: {
+          title: 'Explore competencies',
+          description:
+            'Discover available training, certificates, licences and other competences',
+          searchPlaceholder: 'Search competencies...',
+          searchAriaLabel: 'Search competencies',
+          tableAriaLabel: 'Explore competencies',
+          empty: 'No competencies found.',
+          rowsPerPage: 'Rows per page',
+          showing: 'Showing {{from}}-{{to}} of {{total}}',
+          addTooltip: 'Add to My Competencies',
+          add: 'Add',
+          added: 'Added',
+          columns: {
+            name: 'Competencies',
+            type: 'Type',
+            action: 'Action',
+          },
+          types: {
+            training: 'Training',
+            license: 'Licence',
+            certification: 'Certification',
+            skill: 'Skill',
+            other: 'Other',
+          },
+        },
+        removeDialog: {
+          title: 'Remove Competency?',
+          message: '{{name}} will be removed from My Competencies -list',
+          confirm: 'Remove',
+          cancel: 'Cancel',
         },
       },
       qualifications: {
@@ -187,6 +303,7 @@ const resources = {
           removeFromOverview: 'Remove {{name}} from Overview',
           remove: 'Remove {{name}}',
           criticalCannotRemove: '{{name}} is critical and cannot be removed',
+          criticalNamed: 'Critical: {{name}}',
         },
         explore: {
           title: 'Explore Qualifications',
@@ -217,6 +334,7 @@ const resources = {
           title: 'Remove Qualification?',
           message:
             'This qualification will be removed from My Qualifications -list',
+          criticalWarning: 'This is a critical qualification.',
           confirm: 'Remove',
           cancel: 'Cancel',
         },
@@ -262,6 +380,8 @@ const resources = {
         qualifications: 'Kelpoisuudet',
         competencies: 'Osaamiset',
         renewals: 'Uusimiset',
+        myUnit: 'Oma yksikkö',
+        log: 'Loki',
         settings: 'Asetukset',
       },
       profile: {
@@ -373,6 +493,32 @@ const resources = {
           dayAbbreviation: 'pv',
         },
       },
+      myUnit: {
+        title: 'Oma yksikkö',
+        sections: {
+          supervisors: 'Yksikön esihenkilöt',
+          employees: 'Yksikön työntekijät',
+        },
+        employeeDialog: {
+          close: 'Sulje',
+          tabs: {
+            overview: 'Yleisnäkymä',
+            qualifications: 'Kelpoisuudet',
+            competencies: 'Osaamiset',
+          },
+        },
+        employees: {
+          searchPlaceholder: 'Hae henkilöitä, kelpoisuuksia tai osaamisia',
+          searchLabel: 'Hae työntekijöitä',
+          columns: {
+            employee: 'Työntekijän nimi',
+            criticalQualifications: 'Kriittiset kelpoisuudet',
+            qualifications: 'Kelpoisuudet',
+            competencies: 'Osaamiset',
+            plannedRenewals: 'Suunnitellut uusimiset',
+          },
+        },
+      },
       adminOverview: {
         title: 'Ylläpitäjän hallintakeskus',
         description: 'Hallinnoi osaamismäärittelyjä ja kelpoisuusvaatimuksia.',
@@ -387,6 +533,93 @@ const resources = {
           title: 'Pikatoiminnot',
           addCompetence: 'Lisää osaaminen',
           addQualification: 'Lisää kelpoisuus',
+        },
+      },
+      competencies: {
+        loading: 'Haetaan osaamisia…',
+        count_one: '{{count}} osaaminen',
+        count_other: '{{count}} osaamista',
+        filters: {
+          all: 'Kaikki',
+        },
+        types: {
+          training: 'Koulutus',
+          license: 'Lisenssi',
+          certification: 'Sertifikaatti',
+          skill: 'Taito',
+          other: 'Muu',
+        },
+        statuses: {
+          expired: 'Ei voimassa',
+          missing: 'Puuttuu',
+          expiringSoon: 'Vanhentumassa',
+          valid: 'Voimassa',
+        },
+        errors: {
+          loadCatalogue: 'Osaamisluettelon lataaminen epäonnistui',
+          load: 'Osaamisten lataaminen epäonnistui',
+          loadNotFound: 'Osaamisia ei löytynyt',
+          remove: 'Osaamisen poistaminen epäonnistui',
+          removeNotFound: 'Osaamista ei löytynyt',
+          add: 'Osaamisen lisääminen epäonnistui',
+          addInvalidDate: 'Virheellinen myöntämispäivä',
+          addNotFound: 'Osaamista ei löytynyt',
+          addConflict: 'Sinulla on jo tämä osaaminen',
+          saveRenewalPlan: 'Uusimissuunnitelman tallentaminen epäonnistui',
+          invalidRenewalPlan: 'Virheellinen uusimissuunnitelma',
+          renew: 'Osaamisen uusiminen epäonnistui',
+          invalidIssueDate: 'Virheellinen myöntämispäivä',
+        },
+        my: {
+          title: 'Omat osaamiset',
+          description:
+            'Tarkastele ja hallinnoi koulutuksiasi, sertifikaattejasi, lupiasi ja muita osaamisiasi',
+          searchPlaceholder: 'Hae nimellä tai tyypillä....',
+          searchAriaLabel: 'Hae osaamisia',
+        },
+        table: {
+          ariaLabel: 'Omat osaamiset',
+          empty: 'Sinulla ei ole vielä osaamisia.',
+          removeAriaLabel: 'Poista {{name}}',
+          columns: {
+            name: 'Omat osaamiset',
+            type: 'Tyyppi',
+            status: 'Tila',
+            renewals: 'Uusimiset',
+            validUntil: 'Voimassa',
+          },
+        },
+        explore: {
+          title: 'Selaa osaamisia',
+          description:
+            'Löydä saatavilla olevia koulutuksia, sertifikaatteja, lupia ja muita osaamisia',
+          searchPlaceholder: 'Hae osaamisia...',
+          searchAriaLabel: 'Hae osaamisia',
+          tableAriaLabel: 'Selaa osaamisia',
+          empty: 'Osaamisia ei löytynyt.',
+          rowsPerPage: 'Rivejä sivulla',
+          showing: 'Näytetään {{from}}–{{to}} / {{total}}',
+          addTooltip: 'Lisää omiin osaamisiin',
+          add: 'Lisää',
+          added: 'Lisätty',
+          columns: {
+            name: 'Osaamiset',
+            type: 'Tyyppi',
+            action: 'Toiminto',
+          },
+          types: {
+            training: 'Koulutus',
+            license: 'Lisenssi',
+            certification: 'Sertifikaatti',
+            skill: 'Taito',
+            other: 'Muu',
+          },
+        },
+        removeDialog: {
+          title: 'Poistetaanko osaaminen?',
+          message: '{{name}} poistetaan Omat osaamiset -listalta',
+          confirm: 'Poista',
+          cancel: 'Peruuta',
         },
       },
       qualifications: {
@@ -428,6 +661,7 @@ const resources = {
           removeFromOverview: 'Poista {{name}} yleisnäkymästä',
           remove: 'Poista {{name}}',
           criticalCannotRemove: '{{name}} on kriittinen, eikä sitä voi poistaa',
+          criticalNamed: 'Kriittinen: {{name}}',
         },
         explore: {
           title: 'Tutustu kelpoisuuksiin',
@@ -457,6 +691,7 @@ const resources = {
         removeDialog: {
           title: 'Poistetaanko kelpoisuus?',
           message: 'Kelpoisuus poistetaan Omat kelpoisuudet -listalta',
+          criticalWarning: 'Tämä on kriittinen kelpoisuus.',
           confirm: 'Poista',
           cancel: 'Peruuta',
         },

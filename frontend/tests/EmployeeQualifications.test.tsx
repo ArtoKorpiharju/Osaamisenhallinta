@@ -145,6 +145,7 @@ describe('Qualifications', () => {
 
     // Expanding a row shows its competences
     fireEvent.click(within(crane).getByText('Crane licence'))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     fireEvent.click(screen.getByText('Forklift licence'))
     expect(onCompetenceClick).toHaveBeenCalledWith(
       fakeCompetency,
@@ -182,5 +183,58 @@ describe('Qualifications', () => {
     )
     expect(screen.getByText('Rope access')).toBeInTheDocument()
     expect(screen.queryByText('Welding certificate')).not.toBeInTheDocument()
+  })
+
+  // Check the supervisor options in the qualifications table
+  it('lets a supervisor mark a qualification as critical', () => {
+    const onToggleCritical = vi.fn()
+    render(
+      <MyQualificationsTable
+        qualifications={fakeQualifications}
+        onCompetenceClick={vi.fn()}
+        onRemove={vi.fn()}
+        onToggleCritical={onToggleCritical}
+        canRemoveCritical
+      />
+    )
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText('Welding certificate'))
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Critical: Welding certificate',
+    })
+    expect(checkbox).not.toBeChecked()
+    expect(
+      screen.getByRole('table', { name: 'Required competences' })
+    ).toBeInTheDocument()
+
+    fireEvent.click(checkbox)
+    expect(onToggleCritical).toHaveBeenCalledWith(fakeQualifications[0], true)
+
+    fireEvent.click(screen.getByText('Crane licence'))
+    const craneCheckbox = screen.getByRole('checkbox', {
+      name: 'Critical: Crane licence',
+    })
+    expect(craneCheckbox).toBeChecked()
+    fireEvent.click(craneCheckbox)
+    expect(onToggleCritical).toHaveBeenCalledWith(fakeQualifications[1], false)
+  })
+
+  it('lets a supervisor remove a critical qualification', () => {
+    const onRemove = vi.fn()
+    render(
+      <MyQualificationsTable
+        qualifications={fakeQualifications}
+        onCompetenceClick={vi.fn()}
+        onRemove={onRemove}
+        canRemoveCritical
+      />
+    )
+
+    const crane = screen.getByRole('row', { name: /Crane licence/ })
+    fireEvent.click(
+      within(crane).getByRole('button', { name: 'Remove Crane licence' })
+    )
+    expect(onRemove).toHaveBeenCalledWith(fakeQualifications[1])
   })
 })
