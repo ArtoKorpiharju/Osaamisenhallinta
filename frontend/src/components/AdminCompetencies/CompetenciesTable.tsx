@@ -117,6 +117,14 @@ function CompetenciesTable({
           {
             backgroundColor: headerBackground,
           },
+        '& .MuiDataGrid-root .MuiDataGrid-columnHeaders .MuiDataGrid-columnHeader:hover':
+          {
+            backgroundColor: headerBackground,
+          },
+        '& .MuiDataGrid-columnHeader .MuiDataGrid-sortButton, & .MuiDataGrid-columnHeader .MuiDataGrid-sortButton:hover':
+          {
+            backgroundColor: headerBackground,
+          },
       }}
     >
       <DataTable
