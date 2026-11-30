@@ -109,6 +109,7 @@ function createExpirationItems(
         competency.renewalDate === null
           ? null
           : formatDate(competency.renewalDate),
+      status: competency.status,
     }))
 }
 

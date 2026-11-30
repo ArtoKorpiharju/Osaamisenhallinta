@@ -53,6 +53,7 @@ const fakeExpirations: ExpirationItem[] = [
     expires: '15.11.2026',
     urgencyDays: 13,
     renewalPlan: null,
+    status: 'expired',
   },
   {
     id: 2,
@@ -61,6 +62,7 @@ const fakeExpirations: ExpirationItem[] = [
     expires: '10.01.2027',
     urgencyDays: 70,
     renewalPlan: '21.12.2026',
+    status: 'expiringSoon',
   },
 ]
 
