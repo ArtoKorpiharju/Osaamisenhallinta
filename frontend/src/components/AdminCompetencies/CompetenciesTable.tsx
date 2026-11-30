@@ -106,28 +106,28 @@ function CompetenciesTable({
   return (
     <Box
       // To make the datatable headers and titles the right color
+      // Not sure if this is the best way to do it, but it works for now
       sx={{
-        '& .MuiDataGrid-columnHeaderTitle': { color: tones.info.main },
-        '& .MuiDataGrid-root .MuiDataGrid-columnHeaders .MuiDataGrid-filler--horizontal':
+        '& .MuiDataGrid-columnHeaderTitle': {
+          color: tones.info.main,
+        },
+
+        // Keep the header and filler backgrounds consistent in all states
+        '& .MuiDataGrid-filler--horizontal, & .MuiDataGrid-scrollbarFiller, & .MuiDataGrid-columnHeader, & .MuiDataGrid-columnHeader:hover, & .MuiDataGrid-columnHeader--sorted, & .MuiDataGrid-columnHeader--sorted:hover':
           {
-            backgroundColor: headerBackground,
+            backgroundColor: `${headerBackground} !important`,
           },
-        '& .MuiDataGrid-root .MuiDataGrid-columnHeaders .MuiDataGrid-scrollbarFiller':
+
+        // Keep the sort button background consistent with the header
+        '& .MuiDataGrid-columnHeader .MuiDataGrid-sortButton, & .MuiDataGrid-columnHeader:hover .MuiDataGrid-sortButton, & .MuiDataGrid-columnHeader--sorted .MuiDataGrid-sortButton':
           {
-            backgroundColor: headerBackground,
+            backgroundColor: `${headerBackground} !important`,
           },
-        '& .MuiDataGrid-root .MuiDataGrid-columnHeaders .MuiDataGrid-columnHeader':
-          {
-            backgroundColor: headerBackground,
-          },
-        '& .MuiDataGrid-root .MuiDataGrid-columnHeaders .MuiDataGrid-columnHeader:hover':
-          {
-            backgroundColor: headerBackground,
-          },
-        '& .MuiDataGrid-columnHeader .MuiDataGrid-sortButton, & .MuiDataGrid-columnHeader .MuiDataGrid-sortButton:hover':
-          {
-            backgroundColor: headerBackground,
-          },
+
+        // Keep the icon container background when hovering over the header
+        '& .MuiDataGrid-columnHeader:hover .MuiDataGrid-iconButtonContainer': {
+          backgroundColor: headerBackground,
+        },
       }}
     >
       <DataTable
