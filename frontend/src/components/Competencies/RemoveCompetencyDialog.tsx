@@ -1,4 +1,10 @@
-import {Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography,
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'

@@ -178,7 +178,9 @@ export function mapCompetencyStatus(
   }
 }
 
-export function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
+export function mapCompetencyType(
+  type: CompetencyTypeApiResponse
+): CompetencyType {
   switch (type) {
     case 'TRAINING':
       return 'training'
