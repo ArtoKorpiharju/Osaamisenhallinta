@@ -28,7 +28,13 @@ export async function fetchApiData(
   path: string,
   options?: RequestInit
 ): Promise<unknown> {
-  const response = await fetch(path, options)
+  let response: Response
+
+  if (options === undefined) {
+    response = await fetch(path)
+  } else {
+    response = await fetch(path, options)
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status)
