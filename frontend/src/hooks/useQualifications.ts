@@ -5,6 +5,7 @@ import {
   assignQualification,
   deleteEmployeeQualification,
   fetchEmployeeQualifications,
+  updateQualificationCritical,
   updateQualificationFavourite,
 } from '../services/employee/employeeQualifications'
 import {
@@ -45,7 +46,7 @@ export default function useQualifications(userId: number | undefined) {
   const [loading, setLoading] = useState(true)
   // Error from loading the page data.
   const [error, setError] = useState<string | null>(null)
-  // Error from add, remove, favourite or renewal. Shown separately so the tables stay visible.
+  // Error from add, remove, critical, favourite or renewal. Shown separately so the tables stay visible.
   const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -138,26 +139,75 @@ export default function useQualifications(userId: number | undefined) {
     [userId]
   )
 
-  // Critical qualifications are employer requirements and cannot be removed.
+  // Critical qualifications are employer requirements. Only a supervisor
+  // can remove them.
   const removeQualification = useCallback(
-    async (qualificationId: number) => {
+    async (qualificationId: number, { allowCritical = false } = {}) => {
       const target = myQualifications.find(
         (q) => q.qualificationId === qualificationId
       )
-      if (userId === undefined || !target || target.isCritical) return
+      if (userId === undefined || !target) return
+      if (target.isCritical && !allowCritical) return
+
+      const id = target.employeeQualificationId
+      let criticalCleared = false
 
       try {
-        await deleteEmployeeQualification(
-          userId,
-          target.employeeQualificationId
-        )
+        if (target.isCritical) {
+          await updateQualificationCritical(userId, id, false)
+          criticalCleared = true
+        }
+        await deleteEmployeeQualification(userId, id)
         setMyQualifications((current) =>
           current.filter((q) => q.qualificationId !== qualificationId)
         )
       } catch (err: unknown) {
+        if (criticalCleared) {
+          await updateQualificationCritical(userId, id, true).catch(
+            () => undefined
+          )
+        }
         setActionError(
           getApiErrorMessage(err, 'Could not remove qualification', {
             403: 'Critical qualifications cannot be removed',
+            404: 'Qualification could not be found',
+          })
+        )
+      }
+    },
+    [userId, myQualifications]
+  )
+
+  // Only supervisors mark a qualification as critical or remove the marking.
+  const setQualificationCritical = useCallback(
+    async (qualificationId: number, isCritical: boolean) => {
+      const target = myQualifications.find(
+        (q) => q.qualificationId === qualificationId
+      )
+      if (userId === undefined || !target) return
+
+      const setCritical = (value: boolean) => {
+        setMyQualifications((current) =>
+          current.map((q) =>
+            q.qualificationId === qualificationId
+              ? { ...q, isCritical: value }
+              : q
+          )
+        )
+      }
+
+      setCritical(isCritical)
+
+      try {
+        await updateQualificationCritical(
+          userId,
+          target.employeeQualificationId,
+          isCritical
+        )
+      } catch (err: unknown) {
+        setCritical(!isCritical)
+        setActionError(
+          getApiErrorMessage(err, 'Could not update critical qualification', {
             404: 'Qualification could not be found',
           })
         )
@@ -275,6 +325,7 @@ export default function useQualifications(userId: number | undefined) {
     clearActionError,
     addQualification,
     removeQualification,
+    setQualificationCritical,
     toggleFavorite,
     saveRenewalPlan,
     renewCompetency,

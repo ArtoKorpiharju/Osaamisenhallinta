@@ -10,6 +10,47 @@ import {
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
 import SupervisorMyUnit from '../src/pages/supervisor/MyUnit'
 
+// Simple tests to ensure the my unit employee dialog opens and functions properly.
+// Tests of the components in EmployeeDialog.test
+vi.mock('../src/components/EmployeeViews/EmployeeOverviewView', () => ({
+  default: ({
+    userId,
+    onOpenQualifications,
+  }: {
+    userId: number
+    onOpenQualifications: (qualificationId?: number) => void
+  }) => (
+    <button
+      onClick={() => {
+        onOpenQualifications(4)
+      }}
+    >
+      Overview of employee {userId}
+    </button>
+  ),
+}))
+vi.mock('../src/components/EmployeeViews/EmployeeQualificationsView', () => ({
+  default: ({
+    userId,
+    highlightedId,
+    canManageCritical,
+  }: {
+    userId: number
+    highlightedId?: number
+    canManageCritical?: boolean
+  }) => (
+    <p>
+      Qualifications of employee {userId}, highlighted {String(highlightedId)},
+      manage critical {String(canManageCritical)}
+    </p>
+  ),
+}))
+vi.mock('../src/components/EmployeeViews/EmployeeCompetenciesView', () => ({
+  default: ({ userId }: { userId: number }) => (
+    <p>Competencies of employee {userId}</p>
+  ),
+}))
+
 // Render page at the given path with Router
 // without a unitId the page doesn't fetch any data
 function renderWithRouter(page: ReactElement, path: string, unitId?: number) {
@@ -261,6 +302,43 @@ describe('SupervisorMyUnit', () => {
       'aria-selected',
       'true'
     )
+  })
+
+  it("shows the clicked employee's views in the dialog tabs", async () => {
+    const fetchMock = mockFetch(fakeResponses)
+
+    renderWithRouter(<SupervisorMyUnit />, '/supervisor/my-unit', 7)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mika Niemi' }))
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Mika Niemi' })
+    )
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Overview of employee 3' })
+    )
+
+    expect(dialog.getByRole('tab', { name: 'Qualifications' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(
+      dialog.getByText(
+        'Qualifications of employee 3, highlighted 4, manage critical true'
+      )
+    ).toBeInTheDocument()
+
+    fireEvent.click(dialog.getByRole('tab', { name: 'Competencies' }))
+    expect(dialog.getByText('Competencies of employee 3')).toBeInTheDocument()
+
+    const unitFetches = () =>
+      fetchMock.mock.calls.filter(([url]) => url === '/api/units/7/overview')
+        .length
+    expect(unitFetches()).toBe(1)
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Close' }))
+    await waitFor(() => {
+      expect(unitFetches()).toBe(2)
+    })
   })
 
   it('shows the search bar', () => {
