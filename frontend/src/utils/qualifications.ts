@@ -10,6 +10,16 @@ import { type CatalogueQualification } from '../types/qualifications'
 // Qualifications without an expiry date go last.
 const NO_EXPIRY = '9999-12-31'
 
+// Kelpoisuudella on puuttuva tai vanhentunut osaaminen.
+// Silloin "voimassa asti" ei ole mielekäs, ja sen paikalla näytetään "-".
+export const hasInvalidCompetency = (
+  qualification: Pick<EmployeeQualification, 'requiredCompetencies'>
+) =>
+  qualification.requiredCompetencies.some(
+    (competency) =>
+      competency.status === 'missing' || competency.status === 'expired'
+  )
+
 // Critical first, then most urgent status, earliest expiry, and name.
 export const compareQualifications = <T extends EmployeeQualification>(
   a: T,

@@ -71,18 +71,15 @@ export default function CompetenceList({
       render: (competency) => {
         const isInvalid =
           competency.status === 'expired' || competency.status === 'missing'
+
         return (
-          <Typography
-            variant="body2"
-            sx={{
-              color: isInvalid ? tones.danger.main : 'inherit',
-              fontWeight: isInvalid ? 700 : undefined,
-            }}
-          >
-            {competency.expirationDate
-              ? formatDate(competency.expirationDate)
-              : '-'}
-          </Typography>
+          <Box component="span">
+            {isInvalid
+              ? '-'
+              : competency.expirationDate
+                ? formatDate(competency.expirationDate)
+                : t('qualifications.noExpiryDate')}
+          </Box>
         )
       },
     },

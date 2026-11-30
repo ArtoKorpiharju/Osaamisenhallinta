@@ -15,7 +15,10 @@ import { statusDisplay, statusOrder } from '../../config/qualifications'
 import { tones } from '../../config/tones'
 import { type EmployeeCompetency } from '../../types/overview'
 import { type QualificationDetails } from '../../types/qualifications'
-import { compareQualifications } from '../../utils/qualifications'
+import {
+  compareQualifications,
+  hasInvalidCompetency,
+} from '../../utils/qualifications'
 import { formatDate } from '../../utils/formatDate'
 import CompetenceList from './CompetenceList'
 
@@ -102,16 +105,12 @@ export default function MyQualificationsTable({
       width: '15%',
       sortValue: (q) => q.validUntil,
       render: (q) => (
-        <Box
-          component="span"
-          sx={{
-            color:
-              q.status === 'notQualified' || q.status === 'expired'
-                ? tones.danger.main
-                : undefined,
-          }}
-        >
-          {q.validUntil ? formatDate(q.validUntil) : '-'}
+        <Box component="span">
+          {hasInvalidCompetency(q)
+            ? '-'
+            : q.validUntil
+              ? formatDate(q.validUntil)
+              : t('qualifications.noExpiryDate')}
         </Box>
       ),
     },
