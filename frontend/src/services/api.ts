@@ -1,6 +1,7 @@
 // Error thrown when an API request receives a non-success HTTP response.
 // Stores the response status code for status-specific handling.
-class ApiError extends Error {
+// Exported for testing purposes, so that tests can simulate API errors without making real requests.
+export class ApiError extends Error {
   public readonly status: number // HTTP status code returned by the API
 
   constructor(status: number) {
