@@ -86,8 +86,15 @@ export default function AddCompetencyPopUp({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="add-competency-dialog-title"
+    >
       <DialogTitle
+        id="add-competency-dialog-title"
         variant="h2"
         sx={{
           bgcolor: headerBackground,
@@ -117,6 +124,11 @@ export default function AddCompetencyPopUp({
             required
             size="small"
             value={name}
+            slotProps={{
+              htmlInput: {
+                'aria-label': t('adminCompetencies.dialog.name'),
+              },
+            }}
             onChange={(event) => {
               setName(event.target.value)
               setError(null)
@@ -137,6 +149,11 @@ export default function AddCompetencyPopUp({
             select
             size="small"
             value={type}
+            slotProps={{
+              select: {
+                'aria-label': t('adminCompetencies.dialog.type'),
+              },
+            }}
             onChange={(event) => {
               const selectedType = competencyTypes.find(
                 (competencyType) => competencyType === event.target.value
@@ -201,7 +218,15 @@ export default function AddCompetencyPopUp({
                 setValidityMonths(event.target.value)
                 setError(null)
               }}
-              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+              slotProps={{
+                htmlInput: {
+                  min: 1,
+                  step: 1,
+                  'aria-label': t(
+                    'adminCompetencies.dialog.validityMonthsLabel'
+                  ),
+                },
+              }}
               sx={{ width: 64 }}
             />
             <Typography variant="body1">

@@ -35,8 +35,10 @@ export default function DeleteCompetencyPopUp({
       onClose={onClose}
       maxWidth="xs"
       fullWidth
+      aria-labelledby="delete-competency-dialog-title"
     >
       <DialogTitle
+        id="delete-competency-dialog-title"
         variant="h2"
         sx={{
           bgcolor: headerBackground,

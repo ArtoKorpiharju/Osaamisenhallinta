@@ -157,6 +157,9 @@ function AdminCompetencies() {
                 </InputAdornment>
               ),
             },
+            htmlInput: {
+              'aria-label': t('adminCompetencies.searchLabel'),
+            },
           }}
           sx={{ my: 2, width: { xs: '100%', sm: 400 } }}
         />

@@ -88,6 +88,9 @@ function CompetenciesTable({
           <IconButton
             size="small"
             disabled={deleting}
+            aria-label={t('adminCompetencies.deleteButton', {
+              name: item.name,
+            })}
             onClick={(event) => {
               event.stopPropagation()
               onDelete?.(item)
@@ -128,6 +131,7 @@ function CompetenciesTable({
       }}
     >
       <DataTable
+        ariaLabel={t('adminCompetencies.table.ariaLabel')}
         columns={columns}
         rows={items}
         getRowId={(item) => item.id}

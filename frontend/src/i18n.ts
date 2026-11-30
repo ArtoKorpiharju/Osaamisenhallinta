@@ -198,6 +198,7 @@ const resources = {
         title: 'Competencies',
         description: 'Manage competencies',
         addButton: 'Add new competency',
+        deleteButton: 'Delete {{name}}',
         searchLabel: 'Search competencies',
         loading: 'Loading competencies...',
         errors: {
@@ -218,6 +219,7 @@ const resources = {
         resultCount_one: '{{count}} competency',
         resultCount_other: '{{count}} competencies',
         table: {
+          ariaLabel: 'Competency table',
           competency: 'Competency',
           type: 'Type',
           validity: 'Validity',
@@ -245,6 +247,7 @@ const resources = {
           name: 'Name',
           type: 'Type',
           validity: 'Validity',
+          validityMonthsLabel: 'Validity in months',
           limitedTime: 'Valid for a limited time',
           noExpiry: 'Does not expire',
           validFor: 'Valid for',
@@ -678,6 +681,7 @@ const resources = {
         title: 'Osaamiset',
         description: 'Hallinnoi osaamisia',
         addButton: 'Lisää osaaminen',
+        deleteButton: 'Poista {{name}}',
         searchLabel: 'Hae osaamisia',
         loading: 'Ladataan osaamisia...',
         errors: {
@@ -698,6 +702,7 @@ const resources = {
         resultCount_one: '{{count}} osaaminen',
         resultCount_other: '{{count}} osaamista',
         table: {
+          ariaLabel: 'Osaamistaulukko',
           competency: 'Osaaminen',
           type: 'Tyyppi',
           validity: 'Voimassaolo',
@@ -725,6 +730,7 @@ const resources = {
           name: 'Nimi',
           type: 'Tyyppi',
           validity: 'Voimassaolo',
+          validityMonthsLabel: 'Voimassaoloaika kuukausina',
           limitedTime: 'Voimassa määräajan',
           noExpiry: 'Ei vanhene',
           validFor: 'Voimassa',
