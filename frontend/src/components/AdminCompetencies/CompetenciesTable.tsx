@@ -49,7 +49,7 @@ function CompetenciesTable({
       ),
     },
     {
-      id: 'Type',
+      id: 'type',
       label: t('adminCompetencies.table.type'),
       minWidth: 120,
       render: (item) => (
@@ -65,7 +65,7 @@ function CompetenciesTable({
       ),
     },
     {
-      id: 'validity',
+      id: 'validityMonths',
       label: t('adminCompetencies.table.validity'),
       minWidth: 120,
       render: (item) => (
