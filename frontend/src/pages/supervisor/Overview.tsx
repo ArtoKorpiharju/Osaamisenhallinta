@@ -78,38 +78,57 @@ function daysUntil(isoDate: string): number {
 function createExpirationItems(
   competencies: ExpiringCompetency[]
 ): ExpirationItem[] {
-  return competencies
-    .flatMap((competency) => {
-      const isInvalid = competency.status === 'expired'
-      const isExpiringSoon = competency.status === 'expiringSoon'
+  return (
+    competencies
+      .flatMap((competency) => {
+        const isInvalid = competency.status === 'expired'
+        const isExpiringSoon = competency.status === 'expiringSoon'
+        const isMissing = competency.status === 'missing'
 
-      // Only these statuses need attention, and the row needs an expiration date.
-      if (
-        (!isInvalid && !isExpiringSoon) ||
-        competency.expirationDate === null
-      ) {
-        return []
-      }
+        // These statuses don't need attention.
+        if (
+          (!isInvalid && !isExpiringSoon && !isMissing) ||
+          (competency.expirationDate === null && !isMissing)
+        ) {
+          return []
+        }
 
-      return [{ ...competency, expirationDate: competency.expirationDate }]
-    })
-    .sort(
-      (a, b) =>
-        a.expirationDate.localeCompare(b.expirationDate) ||
-        a.employeeLastName.localeCompare(b.employeeLastName) ||
-        a.employeeFirstName.localeCompare(b.employeeFirstName)
-    )
-    .map((competency, index) => ({
-      id: index,
-      employee: `${competency.employeeFirstName} ${competency.employeeLastName}`,
-      competency: competency.competencyName,
-      expires: formatDate(competency.expirationDate),
-      urgencyDays: daysUntil(competency.expirationDate),
-      renewalPlan:
-        competency.renewalDate === null
-          ? null
-          : formatDate(competency.renewalDate),
-    }))
+        return [competency]
+      })
+      // Show missing competencies first, then sort by expiration date, then by employee name
+      .sort((a, b) => {
+        if (a.expirationDate === null) {
+          if (b.expirationDate !== null) return -1
+        } else if (b.expirationDate === null) {
+          return 1
+        } else {
+          const dateOrder = a.expirationDate.localeCompare(b.expirationDate)
+          if (dateOrder !== 0) return dateOrder
+        }
+
+        return (
+          a.employeeLastName.localeCompare(b.employeeLastName) ||
+          a.employeeFirstName.localeCompare(b.employeeFirstName)
+        )
+      })
+      .map((competency, index) => ({
+        id: index,
+        employee: `${competency.employeeFirstName} ${competency.employeeLastName}`,
+        competency: competency.competencyName,
+        expires:
+          competency.expirationDate === null
+            ? null
+            : formatDate(competency.expirationDate),
+        urgencyDays:
+          competency.expirationDate === null
+            ? 0
+            : daysUntil(competency.expirationDate),
+        renewalPlan:
+          competency.renewalDate === null
+            ? null
+            : formatDate(competency.renewalDate),
+      }))
+  )
 }
 
 export default function SupervisorOverview() {
