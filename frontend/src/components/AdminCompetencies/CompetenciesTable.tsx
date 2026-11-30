@@ -58,7 +58,7 @@ function CompetenciesTable({
           variant="subtitle2"
           sx={{ fontWeight: 600 }}
         >
-          {t(`adminCompetencies.types.${item.type.toLowerCase()}`, {
+          {t(`competencies.types.${item.type.toLowerCase()}`, {
             defaultValue: item.type,
           })}
         </Typography>

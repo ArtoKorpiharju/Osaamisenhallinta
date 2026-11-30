@@ -164,7 +164,7 @@ export default function AddCompetencyPopUp({
           >
             {competencyTypes.map((competencyType) => (
               <MenuItem key={competencyType} value={competencyType}>
-                {t(`adminCompetencies.types.${competencyType}`)}
+                {t(`competencies.types.${competencyType}`)}
               </MenuItem>
             ))}
           </TextField>
