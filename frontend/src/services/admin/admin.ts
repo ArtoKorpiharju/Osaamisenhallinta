@@ -1,8 +1,10 @@
 import { type CompetencyType } from '../../types/overview'
 import { isRecord } from '../../utils/validators'
-
-export type CompetencyTypeApiResponse =
-  'TRAINING' | 'LICENSE' | 'CERTIFICATION' | 'SKILL' | 'OTHER'
+import {
+  isCompetencyTypeApiResponse,
+  mapCompetencyType,
+  type CompetencyTypeApiResponse,
+} from '../competencyType'
 
 interface CompetencyApiResponse {
   competencyId: number
@@ -24,18 +26,6 @@ export interface CreateAdminCompetencyInput {
   validityMonths: number | null
 }
 
-function isCompetencyTypeApiResponse(
-  value: unknown
-): value is CompetencyTypeApiResponse {
-  return (
-    value === 'TRAINING' ||
-    value === 'LICENSE' ||
-    value === 'CERTIFICATION' ||
-    value === 'SKILL' ||
-    value === 'OTHER'
-  )
-}
-
 export function isCompetencyApiResponse(
   value: unknown
 ): value is CompetencyApiResponse {
@@ -50,21 +40,6 @@ export function isCompetencyApiResponse(
       (typeof value.validityMonths === 'number' &&
         Number.isInteger(value.validityMonths)))
   )
-}
-
-function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
-  switch (type) {
-    case 'TRAINING':
-      return 'training'
-    case 'LICENSE':
-      return 'license'
-    case 'CERTIFICATION':
-      return 'certificate'
-    case 'SKILL':
-      return 'skill'
-    case 'OTHER':
-      return 'other'
-  }
 }
 
 export function mapCompetencyTypeToApi(

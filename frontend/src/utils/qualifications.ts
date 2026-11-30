@@ -1,6 +1,6 @@
 import { statusOrder } from '../config/qualifications'
 import { type CatalogueApiResponse } from '../services/qualifications'
-import { mapCompetencyType } from '../services/employee/employee'
+import { mapCompetencyType } from '../services/competencyType'
 import {
   type EmployeeCompetency,
   type EmployeeQualification,

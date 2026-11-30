@@ -3,7 +3,7 @@ import {
   isCompetencyTypeApiResponse,
   mapCompetencyType,
   type CompetencyTypeApiResponse,
-} from './employee/employee'
+} from './competencyType'
 import { isRecord } from '../utils/validators'
 import { type CatalogueCompetency } from '../types/competencies'
 
