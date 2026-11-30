@@ -2,7 +2,7 @@ services:
   frontend:
     image: osaamisenhallinta-frontend:1.0.0
     # Needed for CI e2e tests. If image does not exist, this will fallback to building it.
-    build: ./frontend 
+    build: ./frontend
     ports:
       - "5173:80" # Frontend UI (nginx listens port 80)
     depends_on:
