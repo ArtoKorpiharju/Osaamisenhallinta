@@ -1,6 +1,7 @@
 import { type Tone } from '../config/tones'
 
-export type QualificationStatus = 'notQualified' | 'expiringSoon' | 'qualified'
+export type QualificationStatus =
+  'notQualified' | 'expired' | 'expiringSoon' | 'qualified'
 
 export type CompetencyStatus = 'expired' | 'missing' | 'expiringSoon' | 'valid'
 
@@ -63,6 +64,43 @@ export interface SupervisorOverview {
   employees: string[]
 }
 
+export interface UnitPerson {
+  id: number
+  firstName: string
+  lastName: string
+}
+
+export interface UnitOverview {
+  unitId: number
+  unitName: string
+  supervisors: UnitPerson[]
+  employees: UnitPerson[]
+}
+
+export interface UnitEmployeeQualifications {
+  employee: UnitPerson
+  qualifications: EmployeeQualification[]
+  competencies: EmployeeCompetency[]
+}
+
+export interface UnitDetails {
+  supervisors: UnitPerson[]
+  employees: UnitEmployeeQualifications[]
+}
+
+export interface ExpiringCompetency {
+  employeeId: number
+  employeeFirstName: string
+  employeeLastName: string
+  qualificationId: number
+  qualificationName: string
+  competencyId: number
+  competencyName: string
+  expirationDate: string | null
+  status: CompetencyStatus
+  renewalDate: string | null
+}
+
 export interface OverviewSummary {
   outdated: number
   expiring: number
@@ -73,7 +111,7 @@ export interface OverviewSummary {
 export interface ActionRequiredItem {
   id: string
   title: string
-  dueDate: string
+  dueDate?: string
   status: { label: string; tone: Tone }
   actions: { id: string; label: string }[]
   note?: { text: string; tone: 'danger' | 'info' }

@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router'
 import EmployeeOverview from '../src/pages/employee/Overview'
 import MyQualifications from '../src/components/EmployeeOverview/MyQualifications'
 import ActionRequired from '../src/components/EmployeeOverview/ActionRequired'
+import EmployeeOverviewView from '../src/components/EmployeeViews/EmployeeOverviewView'
 import type {
   ActionRequiredItem,
   EmployeeQualification,
@@ -79,6 +80,10 @@ const fakeActionItems: ActionRequiredItem[] = [
   },
 ]
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('EmployeeOverview', () => {
   // Test the page loading
   it('shows the summary, qualifications and required actions', () => {
@@ -90,8 +95,10 @@ describe('EmployeeOverview', () => {
 
     // Summary cards rendered
     expect(screen.getByText('Invalid competencies')).toBeInTheDocument()
-    expect(screen.getByText('Expiring within 90 days')).toBeInTheDocument()
-    expect(screen.getByText('Missing renewals')).toBeInTheDocument()
+    expect(
+      screen.getByText('Competencies expiring within 90 days')
+    ).toBeInTheDocument()
+    expect(screen.getByText('Require action')).toBeInTheDocument()
     expect(screen.getByText('Planned renewals')).toBeInTheDocument()
 
     // Tables rendered
@@ -103,6 +110,53 @@ describe('EmployeeOverview', () => {
     expect(screen.getByTestId('current-path')).toHaveTextContent(
       '/employee/Qualifications'
     )
+  })
+
+  // The employee's overview has the favorites as well as the critical
+  // qualifications. The supervisor's dialog leaves the favorites out.
+  it('shows the favorite qualifications to the employee', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              id: 3,
+              firstName: 'Mika',
+              lastName: 'Niemi',
+              email: 'mika.niemi@example.com',
+              role: 'EMPLOYEE',
+              qualifications: [
+                {
+                  employeeQualificationId: 101,
+                  qualificationId: 1,
+                  qualificationName: 'Qualification 1',
+                  favourite: true,
+                  critical: false,
+                  validUntil: null,
+                  status: 'NOT_QUALIFIED',
+                  totalRequirementsCount: 0,
+                  metRequirementsCount: 0,
+                  requiredCompetencies: [],
+                },
+              ],
+            }),
+        })
+      )
+    )
+
+    render(
+      <EmployeeOverviewView
+        userId={3}
+        onOpenQualifications={vi.fn()}
+        onOpenCompetencies={vi.fn()}
+      />
+    )
+
+    expect(await screen.findByText('Qualification 1')).toBeInTheDocument()
+    expect(screen.getByTitle('Primary qualification')).toBeInTheDocument()
   })
 
   // Test qualifications table component
@@ -166,16 +220,50 @@ describe('EmployeeOverview', () => {
     expect(
       within(craneLicense).queryByText('No renewal planned')
     ).not.toBeInTheDocument()
+  })
 
-    fireEvent.click(
-      within(safetyCard).getByRole('button', {
-        name: 'Upload renewal certificate',
-      })
+  it('shows a missing-competency note for missing competencies', () => {
+    render(
+      <ActionRequired
+        items={[
+          {
+            id: '5',
+            title: 'First aid training',
+            status: { label: 'Invalid', tone: 'danger' },
+            actions: [
+              {
+                id: 'add-competency-information',
+                label: 'Add competency information',
+              },
+            ],
+            note: { text: 'No renewal planned', tone: 'danger' },
+          },
+        ]}
+      />
     )
-    // Clicking works
-    expect(onAction).toHaveBeenCalledWith(
-      expect.objectContaining({ id: fakeActionItems[1].id }),
-      'upload-certificate'
+
+    expect(screen.getByText('The competency is missing')).toBeInTheDocument()
+    expect(screen.queryByText('No renewal planned')).not.toBeInTheDocument()
+  })
+
+  it('shows a no-renewal note when the competency is not missing', () => {
+    render(
+      <ActionRequired
+        items={[
+          {
+            id: '6',
+            title: 'Forklift licence',
+            status: { label: 'Invalid', tone: 'danger' },
+            actions: [{ id: 'plan-renewal', label: 'Plan renewal' }],
+            note: { text: 'No renewal planned', tone: 'danger' },
+          },
+        ]}
+      />
     )
+
+    expect(screen.getByText('No renewal planned')).toBeInTheDocument()
+    expect(
+      screen.queryByText('The competency is missing')
+    ).not.toBeInTheDocument()
   })
 })

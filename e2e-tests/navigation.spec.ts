@@ -33,7 +33,7 @@ test("employee navigation opens each page", async ({ page }) => {
 
   for (const [label, heading] of [
     ["Qualifications", "Employee Qualifications"],
-    ["Competencies", "Employee Competencies"],
+    ["Competencies", "My Competencies"],
   ]) {
     await page.getByRole("link", { name: label }).click();
     await expect(page).toHaveURL(`/employee/${label.toLowerCase()}`);
@@ -41,12 +41,20 @@ test("employee navigation opens each page", async ({ page }) => {
   }
 });
 
+test("supervisor navigation opens my unit page", async ({ page }) => {
+  await page.goto("/supervisor/overview");
+
+  await page.getByRole("link", { name: "My unit" }).click();
+  await expect(page).toHaveURL("/supervisor/my-unit");
+  await expect(page.getByRole("heading", { name: "My unit" })).toBeVisible();
+});
+
 test("admin navigation opens each page", async ({ page }) => {
   await page.goto("/admin/overview");
 
   for (const [label, heading] of [
     ["Qualifications", "Admin Qualifications"],
-    ["Competencies", "Competencies"],
+    ["Competencies", "Admin Competencies"],
   ]) {
     await page.getByRole("link", { name: label }).click();
     await expect(page).toHaveURL(`/admin/${label.toLowerCase()}`);

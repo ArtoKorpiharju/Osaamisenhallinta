@@ -23,4 +23,15 @@ export const tones: Record<Tone, ToneColors> = {
   criticalBadge: { main: '#c9a227', text: '#8a6d00', background: '#fdf3c8' },
 }
 
+export const qualificationFormColors = {
+  panel: '#f9f9fc',
+  fieldGroup: '#e5e9f1',
+  tableHeader: '#d4dcea',
+  input: '#f4f4f4',
+  outline: tones.info.main,
+  requiredMark: tones.danger.main,
+} as const
+
 export const headerBackground = '#e6eef5'
+
+export const qualificationListHeaderBackground = '#e4edf5'
