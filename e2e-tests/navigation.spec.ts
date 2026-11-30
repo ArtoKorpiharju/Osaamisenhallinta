@@ -53,8 +53,8 @@ test("admin navigation opens each page", async ({ page }) => {
   await page.goto("/admin/overview");
 
   for (const [label, heading] of [
-    ["Qualifications", "Admin Qualifications"],
-    ["Competencies", "Admin Competencies"],
+    ["Qualifications", "Qualifications"],
+    ["Competencies", "Competencies"],
   ]) {
     await page.getByRole("link", { name: label }).click();
     await expect(page).toHaveURL(`/admin/${label.toLowerCase()}`);
