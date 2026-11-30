@@ -323,7 +323,7 @@ const resources = {
           types: {
             training: 'Training',
             license: 'Licence',
-            certification: 'Certification',
+            certificate: 'Certificate',
             skill: 'Skill',
             other: 'Other',
           },
@@ -360,7 +360,7 @@ const resources = {
         competenceTypes: {
           training: 'Training',
           license: 'License',
-          certification: 'Certification',
+          certificate: 'Certificate',
           skill: 'Skill',
           other: 'Other',
         },
@@ -803,7 +803,7 @@ const resources = {
           types: {
             training: 'Koulutus',
             license: 'Lisenssi',
-            certification: 'Sertifikaatti',
+            certificate: 'Sertifikaatti',
             skill: 'Taito',
             other: 'Muu',
           },
@@ -840,7 +840,7 @@ const resources = {
         competenceTypes: {
           training: 'Koulutus',
           license: 'Lisenssi',
-          certification: 'Sertifikaatti',
+          certificate: 'Sertifikaatti',
           skill: 'Taito',
           other: 'Muu',
         },

@@ -22,7 +22,7 @@ export const competencyStatusOrder: Record<CompetencyStatus, number> = {
 export const competencyTypeLabels: Record<CompetencyType, string> = {
   training: 'Training',
   license: 'License',
-  certification: 'Certification',
+  certificate: 'Certificate',
   skill: 'Skill',
   other: 'Other',
 }
