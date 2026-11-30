@@ -8,6 +8,8 @@ import type { CompetencyStatus } from '../../types/overview'
 
 export interface ExpirationItem {
   id: number
+  employeeId: number
+  competencyId: number
   employee: string
   competency: string
   expires: string | null

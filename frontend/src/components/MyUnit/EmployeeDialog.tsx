@@ -25,6 +25,8 @@ type EmployeeDialogTab = (typeof tabs)[number]
 
 interface EmployeeDialogProps {
   employee: UnitPerson | null
+  // You can open competency in dialog directly with competencyId
+  competencyId?: number
   open: boolean
   onClose: () => void
 }
@@ -32,16 +34,21 @@ interface EmployeeDialogProps {
 // Header, tabs and larger body of the employee specific view
 function EmployeeDialogBody({
   employee,
+  competencyId,
   onClose,
 }: {
   employee: UnitPerson
+  competencyId?: number
   onClose: () => void
 }) {
   const { t } = useTranslation()
 
-  const [tab, setTab] = useState<EmployeeDialogTab>('overview')
+  const [tab, setTab] = useState<EmployeeDialogTab>(
+    competencyId === undefined ? 'overview' : 'competencies'
+  )
   const [highlightedQualificationId, setHighlightedQualificationId] =
     useState<number>()
+  const [selectedCompetencyId, setSelectedCompetencyId] = useState(competencyId)
 
   const renderTab = (value: EmployeeDialogTab) => {
     switch (value) {
@@ -69,7 +76,12 @@ function EmployeeDialogBody({
           />
         )
       case 'competencies':
-        return <EmployeeCompetenciesView userId={employee.id} />
+        return (
+          <EmployeeCompetenciesView
+            userId={employee.id}
+            initialSelectedId={selectedCompetencyId}
+          />
+        )
     }
   }
 
@@ -113,6 +125,7 @@ function EmployeeDialogBody({
         value={tab}
         onChange={(_event, value: EmployeeDialogTab) => {
           setHighlightedQualificationId(undefined)
+          setSelectedCompetencyId(undefined)
           setTab(value)
         }}
         sx={{
@@ -162,7 +175,12 @@ function EmployeeDialogBody({
 }
 
 // Dialog showing the employee's details in tabs
-function EmployeeDialog({ employee, open, onClose }: EmployeeDialogProps) {
+function EmployeeDialog({
+  employee,
+  competencyId,
+  open,
+  onClose,
+}: EmployeeDialogProps) {
   return (
     <Dialog
       open={open && employee !== null}
@@ -172,7 +190,13 @@ function EmployeeDialog({ employee, open, onClose }: EmployeeDialogProps) {
       aria-labelledby="employee-dialog-title"
       slotProps={{ paper: { sx: { height: '85vh' } } }}
     >
-      {employee && <EmployeeDialogBody employee={employee} onClose={onClose} />}
+      {employee && (
+        <EmployeeDialogBody
+          employee={employee}
+          competencyId={competencyId}
+          onClose={onClose}
+        />
+      )}
     </Dialog>
   )
 }

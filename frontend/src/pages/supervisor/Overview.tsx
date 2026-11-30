@@ -9,9 +9,11 @@ import GenericStatCard from '../../components/GenericStatCard'
 import InvalidAndExpiringCompetenciesTable, {
   type ExpirationItem,
 } from '../../components/SupervisorOverview/InvalidAndExpiringCompetenciesTable'
+import EmployeeDialog from '../../components/MyUnit/EmployeeDialog'
 import {
   type ExpiringCompetency,
   type OverviewSummary,
+  type UnitPerson,
 } from '../../types/overview'
 import { fetchExpiringCompetencies } from '../../services/supervisor/supervisorOverview'
 import { getApiErrorMessage } from '../../services/api'
@@ -101,6 +103,8 @@ function createExpirationItems(
     )
     .map((competency, index) => ({
       id: index,
+      employeeId: competency.employeeId,
+      competencyId: competency.competencyId,
       employee: `${competency.employeeFirstName} ${competency.employeeLastName}`,
       competency: competency.competencyName,
       expires: formatDate(competency.expirationDate),
@@ -125,11 +129,17 @@ export default function SupervisorOverview() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [dialogEmployee, setDialogEmployee] = useState<UnitPerson | null>(null)
+  const [dialogCompetencyId, setDialogCompetencyId] = useState<number>()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
+
   const competencies = uniqueEmployeeCompetencies(expiringCompetencies)
   const summary = calculateSummary(competencies)
   const expirationItems = createExpirationItems(competencies)
 
-  // Fetch the expiring competencies data
+  // Fetch the expiring competencies data. Reloads after the employee
+  // dialog closes, since renewal plans may have changed in it.
   useEffect(() => {
     if (unitId === undefined) return
     fetchExpiringCompetencies(unitId)
@@ -145,10 +155,26 @@ export default function SupervisorOverview() {
       .finally(() => {
         setLoading(false)
       })
-  }, [unitId])
+  }, [unitId, reloadCount])
 
   const openMyUnit = () => {
     void navigate('/supervisor/my-unit')
+  }
+
+  // Open the clicked competency's details in the employee's dialog
+  const openCompetency = (item: ExpirationItem) => {
+    const found = competencies.find(
+      (competency) => competency.employeeId === item.employeeId
+    )
+    if (!found) return
+
+    setDialogEmployee({
+      id: found.employeeId,
+      firstName: found.employeeFirstName,
+      lastName: found.employeeLastName,
+    })
+    setDialogCompetencyId(item.competencyId)
+    setDialogOpen(true)
   }
 
   // Page container
@@ -220,7 +246,17 @@ export default function SupervisorOverview() {
 
       <InvalidAndExpiringCompetenciesTable
         items={expirationItems}
-        onItemClick={openMyUnit}
+        onItemClick={openCompetency}
+      />
+
+      <EmployeeDialog
+        employee={dialogEmployee}
+        competencyId={dialogCompetencyId}
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false)
+          setReloadCount((count) => count + 1)
+        }}
       />
     </PageContainer>
   )

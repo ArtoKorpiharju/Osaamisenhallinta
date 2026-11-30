@@ -13,11 +13,14 @@ import { type EmployeeCompetency } from '../../types/overview'
 
 interface EmployeeCompetenciesViewProps {
   userId: number | undefined
+  initialSelectedId?: number
 }
 
 // The employee's competencies for employee and supervisor views
 export default function EmployeeCompetenciesView({
   userId,
+  // Used to directly open from supervisor overview
+  initialSelectedId,
 }: EmployeeCompetenciesViewProps) {
   const { t } = useTranslation()
 
@@ -40,7 +43,9 @@ export default function EmployeeCompetenciesView({
     useState<EmployeeCompetency | null>(null)
 
   // Only the id is stored, so the dialog shows fresh data after a reload.
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(
+    initialSelectedId ?? null
+  )
   const selected =
     competencies.find((c) => c.competencyId === selectedId) ?? null
 
