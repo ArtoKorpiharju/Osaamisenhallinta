@@ -184,7 +184,7 @@ export default function SupervisorOverview() {
 
       {error && <Alert severity="error">{error}</Alert>}
       {loading && unitId !== undefined && (
-        <Alert severity="info">Fetching supervisor overview data…</Alert>
+        <Alert severity="info">{t('supervisorOverview.loading')}</Alert>
       )}
 
       <Box

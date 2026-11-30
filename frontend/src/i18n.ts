@@ -28,6 +28,7 @@ const resources = {
         showProfile: 'Show profile',
         signOut: 'Sign out',
         switchRole: 'Switch role',
+        loadingSeedUsers: 'Fetching seed users…',
       },
       common: {
         critical: 'Critical',
@@ -41,6 +42,7 @@ const resources = {
       },
       employeeOverview: {
         title: 'Employee Overview',
+        loading: 'Fetching employee overview data…',
         viewAllDetails: 'View all details',
         summary: {
           invalid: {
@@ -98,6 +100,7 @@ const resources = {
       },
       supervisorOverview: {
         title: 'Supervisor Overview',
+        loading: 'Fetching supervisor overview data…',
         viewAllDetails: 'View all details',
         summary: {
           invalid: {
@@ -135,6 +138,7 @@ const resources = {
       },
       myUnit: {
         title: 'My unit',
+        loading: 'Fetching unit data…',
         sections: {
           supervisors: 'Unit supervisors',
           employees: 'Unit employees',
@@ -438,6 +442,7 @@ const resources = {
         showProfile: 'Näytä profiili',
         signOut: 'Kirjaudu ulos',
         switchRole: 'Vaihda roolia',
+        loadingSeedUsers: 'Haetaan testikäyttäjiä…',
       },
       common: {
         critical: 'Kriittinen',
@@ -451,6 +456,7 @@ const resources = {
       },
       employeeOverview: {
         title: 'Työntekijän yleisnäkymä',
+        loading: 'Haetaan työntekijän yleisnäkymän tietoja…',
         viewAllDetails: 'Näytä kaikki tiedot',
         summary: {
           invalid: {
@@ -508,6 +514,7 @@ const resources = {
       },
       supervisorOverview: {
         title: 'Esihenkilön yleisnäkymä',
+        loading: 'Haetaan esihenkilön yleisnäkymän tietoja…',
         viewAllDetails: 'Näytä kaikki tiedot',
         summary: {
           invalid: {
@@ -545,6 +552,7 @@ const resources = {
       },
       myUnit: {
         title: 'Oma yksikkö',
+        loading: 'Haetaan yksikön tietoja…',
         sections: {
           supervisors: 'Yksikön esihenkilöt',
           employees: 'Yksikön työntekijät',

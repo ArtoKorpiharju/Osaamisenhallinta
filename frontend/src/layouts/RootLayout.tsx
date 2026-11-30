@@ -1,6 +1,7 @@
 import { Alert, Box, useMediaQuery, useTheme } from '@mui/material'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Navigation from '../components/Navigation'
 import TopBar from '../components/TopBar'
@@ -61,6 +62,7 @@ function getUserNameForRole(
 
 // The root layout component that wraps the entire application.
 export default function RootLayout() {
+  const { t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const theme = useTheme()
@@ -185,7 +187,9 @@ export default function RootLayout() {
           {usersError && <Alert severity="error">{usersError}</Alert>}
 
           {/** Display an info alert while seed users are being fetched. */}
-          {usersLoading && <Alert severity="info">Fetching seed users…</Alert>}
+          {usersLoading && (
+            <Alert severity="info">{t('profile.loadingSeedUsers')}</Alert>
+          )}
           <Outlet
             context={{
               userId: currentUser?.id,

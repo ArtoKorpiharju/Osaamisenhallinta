@@ -1,5 +1,6 @@
 import { Alert, Box } from '@mui/material'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import ActionRequired from '../EmployeeOverview/ActionRequired'
 import MyQualifications from '../EmployeeOverview/MyQualifications'
@@ -103,6 +104,8 @@ export default function EmployeeOverviewView({
   onOpenCompetencies,
   showFavorites = true,
 }: EmployeeOverviewViewProps) {
+  const { t } = useTranslation()
+
   const [employeeOverview, setEmployeeOverview] = useState<EmployeeOverview>()
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -152,7 +155,7 @@ export default function EmployeeOverviewView({
 
       {/** Display an info alert while employee overview is being fetched. */}
       {loading && userId !== undefined && (
-        <Alert severity="info">Fetching employee overview data…</Alert>
+        <Alert severity="info">{t('employeeOverview.loading')}</Alert>
       )}
 
       <SummaryCards
