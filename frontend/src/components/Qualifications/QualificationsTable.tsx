@@ -57,7 +57,7 @@ export default function MyQualificationsTable({
       sortValue: (q) => q.name,
       render: (q, { expanded }) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box sx={{ flexShrink: 0, width: 88 }}>
+          <Box sx={{ flexShrink: 0, width: { xs: 28, sm: 88 } }}>
             {q.isCritical && <CriticalBadge />}
           </Box>
           {q.name}
@@ -194,6 +194,7 @@ export default function MyQualificationsTable({
         >
           <ExpandableTable
             ariaLabel={t('qualifications.my.tableLabel')}
+            minWidth={640}
             rows={[...qualifications].sort(compareQualifications)}
             columns={columns}
             getRowId={(q) => String(q.qualificationId)}
