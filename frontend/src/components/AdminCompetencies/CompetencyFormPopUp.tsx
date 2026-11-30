@@ -19,12 +19,17 @@ import { useTranslation } from 'react-i18next'
 import type { CompetencyType } from '../../types/overview'
 import { headerBackground, tones } from '../../config/tones'
 import { getApiErrorMessage } from '../../services/api'
-import type { CreateAdminCompetencyInput } from '../../services/admin/admin'
+import type {
+  AdminCompetency,
+  AdminCompetencyInput,
+} from '../../services/admin/admin'
 
-interface AddCompetencyPopUpProps {
+interface CompetencyFormPopUpProps {
   open: boolean
+  competency: AdminCompetency | null
   onClose: () => void
-  onAdd: (competency: CreateAdminCompetencyInput) => Promise<void>
+  onExited: () => void
+  onSubmit: (competency: AdminCompetencyInput) => Promise<void>
 }
 
 const competencyTypes: CompetencyType[] = [
@@ -35,20 +40,68 @@ const competencyTypes: CompetencyType[] = [
   'other',
 ]
 
-export default function AddCompetencyPopUp({
+interface CompetencyFormContentProps {
+  competency: AdminCompetency | null
+  onClose: () => void
+  onSubmit: (competency: AdminCompetencyInput) => Promise<void>
+}
+
+// Parent component: renders the dialog and controls when the form is resetting
+export default function CompetencyFormPopUp({
   open,
+  competency,
   onClose,
-  onAdd,
-}: AddCompetencyPopUpProps) {
+  onExited,
+  onSubmit,
+}: CompetencyFormPopUpProps) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="xs"
+      fullWidth
+      aria-labelledby="competency-dialog-title"
+      slotProps={{ transition: { onExited } }}
+    >
+      <CompetencyFormContent
+        // Changing the key makes React remount the form, resetting its local state
+        // when the dialog opens/closes or a different competency is selected.
+        key={`${String(open)}-${String(competency?.id ?? 'new')}`}
+        competency={competency}
+        onClose={onClose}
+        onSubmit={onSubmit}
+      />
+    </Dialog>
+  )
+}
+
+// Child component: manages the form fields, validation and submission
+function CompetencyFormContent({
+  competency,
+  onClose,
+  onSubmit,
+}: CompetencyFormContentProps) {
   const { t } = useTranslation()
-  const [name, setName] = useState('')
-  const [type, setType] = useState<CompetencyType | ''>('')
-  const [validForLimitedTime, setValidForLimitedTime] = useState(true)
-  const [validityMonths, setValidityMonths] = useState('1')
+
+  const [name, setName] = useState(competency?.name ?? '')
+
+  const [type, setType] = useState<CompetencyType | ''>(competency?.type ?? '')
+
+  const [validForLimitedTime, setValidForLimitedTime] = useState(
+    competency?.validityMonths !== null
+  )
+
+  const [validityMonths, setValidityMonths] = useState(
+    competency?.validityMonths == null ? '1' : String(competency.validityMonths)
+  )
+
   const [error, setError] = useState<string | null>(null)
+
   const [submitting, setSubmitting] = useState(false)
 
-  const handleAdd = async () => {
+  const isEditing = competency !== null
+
+  const handleSubmit = async () => {
     setError(null)
     const months = Number(validityMonths)
 
@@ -62,23 +115,30 @@ export default function AddCompetencyPopUp({
     }
 
     setSubmitting(true)
+
     try {
-      await onAdd({
+      await onSubmit({
         name: name.trim(),
         type,
         validityMonths: validForLimitedTime ? months : null,
       })
-      setName('')
-      setType('')
-      setValidForLimitedTime(true)
-      setValidityMonths('1')
+
       onClose()
     } catch (submitError: unknown) {
       setError(
-        getApiErrorMessage(submitError, t('adminCompetencies.errors.create'), {
-          400: t('adminCompetencies.errors.createBadRequest'),
-          409: t('adminCompetencies.errors.conflict'),
-        })
+        getApiErrorMessage(
+          submitError,
+          t(
+            isEditing
+              ? 'adminCompetencies.errors.update'
+              : 'adminCompetencies.errors.create'
+          ),
+          {
+            400: t('adminCompetencies.errors.createBadRequest'),
+            404: t('adminCompetencies.errors.updateNotFound'),
+            409: t('adminCompetencies.errors.conflict'),
+          }
+        )
       )
     } finally {
       setSubmitting(false)
@@ -86,22 +146,20 @@ export default function AddCompetencyPopUp({
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="add-competency-dialog-title"
-    >
+    <>
       <DialogTitle
-        id="add-competency-dialog-title"
+        id="competency-dialog-title"
         variant="h2"
         sx={{
           bgcolor: headerBackground,
           color: tones.info.main,
         }}
       >
-        {t('adminCompetencies.dialog.title')}
+        {t(
+          isEditing
+            ? 'adminCompetencies.dialog.editTitle'
+            : 'adminCompetencies.dialog.title'
+        )}
       </DialogTitle>
 
       <DialogContent
@@ -119,6 +177,7 @@ export default function AddCompetencyPopUp({
               *
             </Box>
           </Typography>
+
           <TextField
             fullWidth
             required
@@ -143,6 +202,7 @@ export default function AddCompetencyPopUp({
               *
             </Box>
           </Typography>
+
           <TextField
             fullWidth
             required
@@ -158,6 +218,7 @@ export default function AddCompetencyPopUp({
               const selectedType = competencyTypes.find(
                 (competencyType) => competencyType === event.target.value
               )
+
               setType(selectedType ?? '')
               setError(null)
             }}
@@ -177,6 +238,7 @@ export default function AddCompetencyPopUp({
               *
             </Box>
           </Typography>
+
           <FormControlLabel
             control={
               <Checkbox
@@ -190,6 +252,7 @@ export default function AddCompetencyPopUp({
             }
             label={t('adminCompetencies.dialog.limitedTime')}
           />
+
           <FormControlLabel
             control={
               <Checkbox
@@ -210,6 +273,7 @@ export default function AddCompetencyPopUp({
             <Typography variant="body1">
               {t('adminCompetencies.dialog.validFor')}
             </Typography>
+
             <TextField
               type="number"
               size="small"
@@ -229,6 +293,7 @@ export default function AddCompetencyPopUp({
               }}
               sx={{ width: 64 }}
             />
+
             <Typography variant="body1">
               {t('adminCompetencies.dialog.month', {
                 count: Number(validityMonths),
@@ -236,6 +301,7 @@ export default function AddCompetencyPopUp({
             </Typography>
           </Box>
         )}
+
         {error && <Alert severity="error">{error}</Alert>}
       </DialogContent>
 
@@ -248,11 +314,12 @@ export default function AddCompetencyPopUp({
         >
           {t('adminCompetencies.dialog.cancel')}
         </Button>
+
         <Button
           type="button"
           variant="contained"
           onClick={() => {
-            void handleAdd()
+            void handleSubmit()
           }}
           disabled={submitting}
           sx={{
@@ -260,10 +327,18 @@ export default function AddCompetencyPopUp({
           }}
         >
           {submitting
-            ? t('adminCompetencies.dialog.adding')
-            : t('adminCompetencies.dialog.add')}
+            ? t(
+                isEditing
+                  ? 'adminCompetencies.dialog.updating'
+                  : 'adminCompetencies.dialog.adding'
+              )
+            : t(
+                isEditing
+                  ? 'adminCompetencies.dialog.save'
+                  : 'adminCompetencies.dialog.add'
+              )}
         </Button>
       </DialogActions>
-    </Dialog>
+    </>
   )
 }

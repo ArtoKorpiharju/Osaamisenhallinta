@@ -1,7 +1,7 @@
 import { fetchApiData } from '../api'
 import {
   type AdminCompetency,
-  type CreateAdminCompetencyInput,
+  type AdminCompetencyInput,
   isCompetencyApiResponse,
   mapCompetency,
   mapCompetencyTypeToApi,
@@ -31,10 +31,32 @@ export async function fetchCompetency(id: number): Promise<AdminCompetency> {
 
 // Create a competency and validate the response.
 export async function createCompetency(
-  competency: CreateAdminCompetencyInput
+  competency: AdminCompetencyInput
 ): Promise<AdminCompetency> {
   const data = await fetchApiData('/api/competencies', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: competency.name,
+      type: mapCompetencyTypeToApi(competency.type),
+      validityMonths: competency.validityMonths,
+    }),
+  })
+
+  if (!isCompetencyApiResponse(data)) {
+    throw new Error('Invalid competency data')
+  }
+
+  return mapCompetency(data)
+}
+
+// Update a competency and validate the response.
+export async function updateAdminCompetency(
+  id: number,
+  competency: AdminCompetencyInput
+): Promise<AdminCompetency> {
+  const data = await fetchApiData(`/api/competencies/${String(id)}`, {
+    method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       name: competency.name,

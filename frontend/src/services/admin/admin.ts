@@ -20,7 +20,7 @@ export interface AdminCompetency {
   validityMonths: number | null
 }
 
-export interface CreateAdminCompetencyInput {
+export interface AdminCompetencyInput {
   name: string
   type: CompetencyType
   validityMonths: number | null
@@ -43,7 +43,7 @@ export function isCompetencyApiResponse(
 }
 
 export function mapCompetencyTypeToApi(
-  type: CreateAdminCompetencyInput['type']
+  type: AdminCompetencyInput['type']
 ): CompetencyTypeApiResponse {
   switch (type) {
     case 'training':

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -15,7 +14,7 @@ import AddIcon from '@mui/icons-material/Add'
 import PageTitle from '../../components/PageTitle'
 import PageContainer from '../../components/PageContainer'
 import CompetenciesTable from '../../components/AdminCompetencies/CompetenciesTable'
-import AddCompetencyPopUp from '../../components/AdminCompetencies/AddCompetencyPopUp'
+import CompetencyFormPopUp from '../../components/AdminCompetencies/CompetencyFormPopUp'
 import DeleteCompetencyPopUp from '../../components/AdminCompetencies/DeleteCompetencyPopUp'
 import { tones } from '../../config/tones'
 import { getApiErrorMessage } from '../../services/api'
@@ -23,16 +22,18 @@ import {
   createCompetency,
   deleteCompetency,
   fetchAdminCompetencies,
+  updateAdminCompetency,
 } from '../../services/admin/adminCompetencies'
 import {
   type AdminCompetency,
-  type CreateAdminCompetencyInput,
+  type AdminCompetencyInput,
 } from '../../services/admin/admin'
 
 function AdminCompetencies() {
-  const navigate = useNavigate()
   const { t } = useTranslation()
-  const [addCompetencyOpen, setAddCompetencyOpen] = useState(false)
+  const [competencyFormOpen, setCompetencyFormOpen] = useState(false)
+  const [competencyToEdit, setCompetencyToEdit] =
+    useState<AdminCompetency | null>(null)
   const [search, setSearch] = useState('')
   const [competencies, setCompetencies] = useState<AdminCompetency[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -63,11 +64,24 @@ function AdminCompetencies() {
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   )
 
-  const handleAddCompetency = async (
-    competency: CreateAdminCompetencyInput
+  const handleSaveCompetency = async (
+    competency: AdminCompetencyInput
   ) => {
-    const createdCompetency = await createCompetency(competency)
-    setCompetencies((current) => [...current, createdCompetency])
+    if (competencyToEdit === null) {
+      const createdCompetency = await createCompetency(competency)
+      setCompetencies((current) => [...current, createdCompetency])
+      return
+    }
+
+    const updatedCompetency = await updateAdminCompetency(
+      competencyToEdit.id,
+      competency
+    )
+    setCompetencies((current) =>
+      current.map((item) =>
+        item.id === updatedCompetency.id ? updatedCompetency : item
+      )
+    )
   }
 
   const closeDeleteDialog = () => {
@@ -129,7 +143,8 @@ function AdminCompetencies() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => {
-              setAddCompetencyOpen(true)
+              setCompetencyToEdit(null)
+              setCompetencyFormOpen(true)
             }}
             sx={{
               flexShrink: 1,
@@ -184,8 +199,9 @@ function AdminCompetencies() {
         <CompetenciesTable
           items={error === null ? filteredCompetencies : []}
           deleting={deleting}
-          onItemClick={() => {
-            void navigate('/admin/competencies')
+          onEdit={(competency) => {
+            setCompetencyToEdit(competency)
+            setCompetencyFormOpen(true)
           }}
           onDelete={(competency) => {
             setDeleteError(null)
@@ -194,11 +210,15 @@ function AdminCompetencies() {
           }}
         />
       </Box>
-      <AddCompetencyPopUp
-        open={addCompetencyOpen}
-        onAdd={handleAddCompetency}
+      <CompetencyFormPopUp
+        open={competencyFormOpen}
+        competency={competencyToEdit}
+        onSubmit={handleSaveCompetency}
         onClose={() => {
-          setAddCompetencyOpen(false)
+          setCompetencyFormOpen(false)
+        }}
+        onExited={() => {
+          setCompetencyToEdit(null)
         }}
       />
       <DeleteCompetencyPopUp

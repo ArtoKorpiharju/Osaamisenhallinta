@@ -8,14 +8,14 @@ import DataTable, { type DataTableColumn } from '../DataTable'
 
 interface CompetenciesTableProps {
   items: AdminCompetency[]
-  onItemClick?: (item: AdminCompetency) => void
+  onEdit?: (item: AdminCompetency) => void
   onDelete?: (item: AdminCompetency) => void
   deleting?: boolean
 }
 
 function CompetenciesTable({
   items,
-  onItemClick,
+  onEdit,
   onDelete,
   deleting = false,
 }: CompetenciesTableProps) {
@@ -135,7 +135,7 @@ function CompetenciesTable({
         columns={columns}
         rows={items}
         getRowId={(item) => item.id}
-        onRowClick={onItemClick}
+        onRowClick={onEdit}
       />
     </Box>
   )

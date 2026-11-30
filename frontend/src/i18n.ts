@@ -203,6 +203,7 @@ const resources = {
         loading: 'Loading competencies...',
         dialog: {
           title: 'Add competency',
+          editTitle: 'Edit competency',
           name: 'Name',
           type: 'Type',
           validity: 'Validity',
@@ -214,7 +215,9 @@ const resources = {
           month_other: 'months',
           cancel: 'Cancel',
           add: 'Add competency',
+          save: 'Save changes',
           adding: 'Adding...',
+          updating: 'Saving...',
         },
         deleteDialog: {
           title: 'Delete competency?',
@@ -231,6 +234,8 @@ const resources = {
           validation:
             'Enter a name and type. Limited validity must be at least 1 month.',
           create: 'Could not add competency.',
+          update: 'Could not update competency.',
+          updateNotFound: 'The competency could not be found.',
           createBadRequest: 'The competency details are invalid.',
           conflict: 'A competency with this name already exists.',
           delete: 'Could not delete competency.',
@@ -686,6 +691,7 @@ const resources = {
         loading: 'Ladataan osaamisia...',
         dialog: {
           title: 'Lisää osaaminen',
+          editTitle: 'Muokkaa osaamista',
           name: 'Nimi',
           type: 'Tyyppi',
           validity: 'Voimassaolo',
@@ -697,7 +703,9 @@ const resources = {
           month_other: 'kuukautta',
           cancel: 'Peruuta',
           add: 'Lisää osaaminen',
+          save: 'Tallenna muutokset',
           adding: 'Lisätään...',
+          updating: 'Tallennetaan...',
         },
         deleteDialog: {
           title: 'Poistetaanko osaaminen?',
@@ -714,6 +722,8 @@ const resources = {
           validation:
             'Täytä nimi ja tyyppi. Määräaikaisen voimassaolon on oltava vähintään kuukausi.',
           create: 'Osaamisen lisääminen epäonnistui.',
+          update: 'Osaamisen päivittäminen epäonnistui.',
+          updateNotFound: 'Osaamista ei löytynyt.',
           createBadRequest: 'Osaamisen tiedot olivat virheelliset.',
           conflict: 'Samanniminen osaaminen on jo olemassa.',
           delete: 'Osaamisen poistaminen epäonnistui.',
