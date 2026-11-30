@@ -13,29 +13,34 @@ import { headerBackground, tones } from '../../config/tones'
 import { type AdminCompetency } from '../../services/admin/admin'
 
 interface DeleteCompetencyPopUpProps {
+  open: boolean
   competency: AdminCompetency | null
   deleting: boolean
   error: string | null
   onClose: () => void
+  onExited: () => void
   onConfirm: () => void
 }
 
 export default function DeleteCompetencyPopUp({
+  open,
   competency,
   deleting,
   error,
   onClose,
+  onExited,
   onConfirm,
 }: DeleteCompetencyPopUpProps) {
   const { t } = useTranslation()
 
   return (
     <Dialog
-      open={competency !== null}
+      open={open}
       onClose={onClose}
       maxWidth="xs"
       fullWidth
       aria-labelledby="delete-competency-dialog-title"
+      slotProps={{ transition: { onExited } }}
     >
       <DialogTitle
         id="delete-competency-dialog-title"

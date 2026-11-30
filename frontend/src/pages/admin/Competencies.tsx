@@ -39,6 +39,7 @@ function AdminCompetencies() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [competencyToDelete, setCompetencyToDelete] =
     useState<AdminCompetency | null>(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
 
@@ -72,7 +73,7 @@ function AdminCompetencies() {
   const closeDeleteDialog = () => {
     if (deleting) return
     setDeleteError(null)
-    setCompetencyToDelete(null)
+    setDeleteDialogOpen(false)
   }
 
   const handleDeleteCompetency = async () => {
@@ -87,7 +88,7 @@ function AdminCompetencies() {
       setCompetencies((current) =>
         current.filter((item) => item.id !== competency.id)
       )
-      setCompetencyToDelete(null)
+      setDeleteDialogOpen(false)
     } catch (deleteError: unknown) {
       setDeleteError(
         getApiErrorMessage(deleteError, t('adminCompetencies.errors.delete'), {
@@ -189,6 +190,7 @@ function AdminCompetencies() {
           onDelete={(competency) => {
             setDeleteError(null)
             setCompetencyToDelete(competency)
+            setDeleteDialogOpen(true)
           }}
         />
       </Box>
@@ -200,10 +202,14 @@ function AdminCompetencies() {
         }}
       />
       <DeleteCompetencyPopUp
+        open={deleteDialogOpen}
         competency={competencyToDelete}
         deleting={deleting}
         error={deleteError}
         onClose={closeDeleteDialog}
+        onExited={() => {
+          setCompetencyToDelete(null)
+        }}
         onConfirm={() => {
           void handleDeleteCompetency()
         }}
