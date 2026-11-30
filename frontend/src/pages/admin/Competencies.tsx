@@ -64,9 +64,7 @@ function AdminCompetencies() {
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   )
 
-  const handleSaveCompetency = async (
-    competency: AdminCompetencyInput
-  ) => {
+  const handleSaveCompetency = async (competency: AdminCompetencyInput) => {
     if (competencyToEdit === null) {
       const createdCompetency = await createCompetency(competency)
       setCompetencies((current) => [...current, createdCompetency])
