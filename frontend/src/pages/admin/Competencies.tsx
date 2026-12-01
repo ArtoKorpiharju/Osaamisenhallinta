@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Alert,
   Box,
@@ -28,10 +29,16 @@ import {
   type AdminCompetency,
   type AdminCompetencyInput,
 } from '../../services/admin/admin'
+import { isOpenAddFormState } from '../../utils/navigationState'
 
 function AdminCompetencies() {
   const { t } = useTranslation()
-  const [competencyFormOpen, setCompetencyFormOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  // Admin overview quick action opens this page with new competency popup open
+  const [competencyFormOpen, setCompetencyFormOpen] = useState(() =>
+    isOpenAddFormState(location.state)
+  )
   const [competencyToEdit, setCompetencyToEdit] =
     useState<AdminCompetency | null>(null)
   const [search, setSearch] = useState('')
@@ -43,6 +50,12 @@ function AdminCompetencies() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    if (isOpenAddFormState(location.state)) {
+      void navigate(location, { replace: true, state: null })
+    }
+  }, [location, navigate])
 
   useEffect(() => {
     fetchAdminCompetencies()

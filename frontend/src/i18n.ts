@@ -188,6 +188,9 @@ const resources = {
           licenses: 'Total licenses',
           qualifications: 'Total qualifications',
         },
+        errors: {
+          load: 'Could not load admin overview data.',
+        },
         quickActions: {
           title: 'Quick actions',
           addCompetence: 'Add competence',
@@ -676,6 +679,9 @@ const resources = {
           trainings: 'Koulutuksia yhteensä',
           licenses: 'Lisenssejä yhteensä',
           qualifications: 'Kelpoisuuksia yhteensä',
+        },
+        errors: {
+          load: 'Ylläpitäjän yleisnäkymän lataaminen epäonnistui.',
         },
         quickActions: {
           title: 'Pikatoiminnot',

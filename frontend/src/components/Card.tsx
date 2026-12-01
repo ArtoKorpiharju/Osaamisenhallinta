@@ -5,11 +5,14 @@ import type { SvgIconComponent } from '@mui/icons-material'
 interface CardProps {
   item: string
   icon: SvgIconComponent
+  value: number | null
 }
 
-function Card({ item, icon: Icon }: CardProps) {
+function Card({ item, icon: Icon, value }: CardProps) {
   return (
     <Box
+      role="group"
+      aria-label={item}
       sx={{
         backgroundColor: 'white',
         display: 'inline-block',
@@ -32,7 +35,7 @@ function Card({ item, icon: Icon }: CardProps) {
         <Icon />
       </Box>
 
-      <Typography sx={{ fontSize: 21 }}>29</Typography>
+      <Typography sx={{ fontSize: 21 }}>{value ?? '–'}</Typography>
     </Box>
   )
 }
