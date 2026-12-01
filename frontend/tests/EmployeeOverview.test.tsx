@@ -148,11 +148,7 @@ describe('EmployeeOverview', () => {
     )
 
     render(
-      <EmployeeOverviewView
-        userId={3}
-        onOpenQualifications={vi.fn()}
-        onOpenCompetencies={vi.fn()}
-      />
+      <EmployeeOverviewView userId={3} onOpenQualifications={vi.fn()} />
     )
 
     expect(await screen.findByText('Qualification 1')).toBeInTheDocument()

@@ -60,9 +60,6 @@ function EmployeeDialogBody({
               setHighlightedQualificationId(qualificationId)
               setTab('qualifications')
             }}
-            onOpenCompetencies={() => {
-              setTab('competencies')
-            }}
             showFavorites={false}
           />
         )

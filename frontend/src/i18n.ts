@@ -52,7 +52,6 @@ const resources = {
       employeeOverview: {
         title: 'Employee Overview',
         loading: 'Fetching employee overview data…',
-        viewAllDetails: 'View all details',
         errors: {
           load: 'Could not load employee overview data.',
           badRequest: 'Bad request for employee overview data.',
@@ -116,7 +115,6 @@ const resources = {
       supervisorOverview: {
         title: 'Supervisor Overview',
         loading: 'Fetching supervisor overview data…',
-        viewAllDetails: 'View all details',
         summary: {
           invalid: {
             title: 'Invalid',
@@ -544,7 +542,6 @@ const resources = {
       employeeOverview: {
         title: 'Työntekijän yleisnäkymä',
         loading: 'Haetaan työntekijän yleisnäkymän tietoja…',
-        viewAllDetails: 'Näytä kaikki tiedot',
         errors: {
           load: 'Työntekijän yleisnäkymän lataaminen epäonnistui.',
           badRequest:
@@ -609,7 +606,6 @@ const resources = {
       supervisorOverview: {
         title: 'Esihenkilön yleisnäkymä',
         loading: 'Haetaan esihenkilön yleisnäkymän tietoja…',
-        viewAllDetails: 'Näytä kaikki tiedot',
         summary: {
           invalid: {
             title: 'Ei voimassa',

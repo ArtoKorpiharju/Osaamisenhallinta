@@ -1,5 +1,5 @@
 import { Alert, Box } from '@mui/material'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useOutletContext } from 'react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PageTitle from '../../components/PageTitle'
@@ -119,7 +119,6 @@ function createExpirationItems(
 
 export default function SupervisorOverview() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
 
   const { unitId } = useOutletContext<{ unitId: number | undefined }>()
 
@@ -156,10 +155,6 @@ export default function SupervisorOverview() {
         setLoading(false)
       })
   }, [unitId, reloadCount])
-
-  const openMyUnit = () => {
-    void navigate('/supervisor/my-unit')
-  }
 
   // Open the clicked competency's details in the employee's dialog
   const openCompetency = (item: ExpirationItem) => {
@@ -208,8 +203,6 @@ export default function SupervisorOverview() {
               : undefined
           }
           tone="danger"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -217,8 +210,6 @@ export default function SupervisorOverview() {
           value={summary.expiring}
           description={t('supervisorOverview.summary.expiringSoon.description')}
           tone="warning"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -228,8 +219,6 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.requireAction.description'
           )}
           tone="renewal"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -239,8 +228,6 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.plannedRenewals.description'
           )}
           tone="success"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
       </Box>
 
