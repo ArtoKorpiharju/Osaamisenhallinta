@@ -1,10 +1,11 @@
-import { Alert, Box } from '@mui/material'
 import { useEffect, useState } from 'react'
+import { Alert, Box, Snackbar } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 import ActionRequired from '../EmployeeOverview/ActionRequired'
 import MyQualifications from '../EmployeeOverview/MyQualifications'
 import SummaryCards from '../EmployeeOverview/SummaryCards'
+import CompetenceDetailDialog from '../Qualifications/CompetenceDetailDialog'
 import {
   type EmployeeOverview,
   type ActionRequiredItem,
@@ -12,6 +13,13 @@ import {
   type EmployeeCompetency,
 } from '../../types/overview'
 import { fetchEmployeeOverview } from '../../services/employee/employeeOverview'
+import {
+  assignCompetency,
+  deleteRenewalPlan,
+  saveRenewalPlan,
+  updateCompetencyIssueDate,
+  type RenewalPlanRequest,
+} from '../../services/employee/employeeCompetencies'
 import { getApiErrorMessage } from '../../services/api'
 
 interface EmployeeOverviewViewProps {
@@ -55,9 +63,14 @@ function calculateSummary(competencies: EmployeeCompetency[]): OverviewSummary {
 
 // Create action cards for missing, expired or expiring soon competencies.
 // Show renewal actions when renewal is not planned.
+// The item id is the competencyId (a missing competency has no
+// employeeCompetencyId), and the same competency is listed only once even if
+// it belongs to several qualifications.
 function createActionItems(
   competencies: EmployeeCompetency[]
 ): ActionRequiredItem[] {
+  const seen = new Set<number>()
+
   return competencies.flatMap((competency) => {
     const isMissing = competency.status === 'missing'
     const isInvalid = competency.status === 'expired'
@@ -67,13 +80,15 @@ function createActionItems(
     if (
       competency.renewalPlan ||
       (!isMissing && !isInvalid && !isExpiringSoon) ||
-      (competency.expirationDate === null && !isMissing)
+      (competency.expirationDate === null && !isMissing) ||
+      seen.has(competency.competencyId)
     ) {
       return []
     }
+    seen.add(competency.competencyId)
 
     const item: ActionRequiredItem = {
-      id: String(competency.employeeCompetencyId),
+      id: String(competency.competencyId),
       title: competency.name,
       ...(competency.expirationDate !== null && {
         dueDate: competency.expirationDate,
@@ -108,7 +123,12 @@ export default function EmployeeOverviewView({
 
   const [employeeOverview, setEmployeeOverview] = useState<EmployeeOverview>()
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [reloadCount, setReloadCount] = useState(0)
+
+  // Only the id is stored, so the dialog shows fresh data after a reload.
+  const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const qualifications = (employeeOverview?.qualifications ?? []).filter(
     (qualification) => showFavorites || qualification.isCritical
@@ -120,6 +140,15 @@ export default function EmployeeOverviewView({
   const summary = calculateSummary(competencies)
   const actionItems = createActionItems(competencies)
 
+  const selectedCompetence =
+    selectedId === null
+      ? null
+      : (competencies.find((c) => c.competencyId === selectedId) ?? null)
+  // Shown in the dialog breadcrumb.
+  const selectedQualificationName = qualifications.find((q) =>
+    q.requiredCompetencies.some((c) => c.competencyId === selectedId)
+  )?.name
+
   useEffect(() => {
     if (userId === undefined) return
 
@@ -128,7 +157,9 @@ export default function EmployeeOverviewView({
 
     fetchEmployeeOverview(userId)
       .then((data) => {
-        if (!ignore) setEmployeeOverview(data)
+        if (ignore) return
+        setEmployeeOverview(data)
+        setError(null)
       })
       .catch((err: unknown) => {
         if (ignore) return
@@ -146,7 +177,64 @@ export default function EmployeeOverviewView({
     return () => {
       ignore = true
     }
-  }, [userId])
+  }, [userId, reloadCount])
+
+  // Save the renewal plan, or delete it when `plan` is null.
+  const handleSaveRenewalPlan = async (
+    competence: EmployeeCompetency,
+    plan: RenewalPlanRequest | null
+  ) => {
+    const id = competence.employeeCompetencyId
+    if (userId === undefined || id === null) return
+
+    try {
+      if (plan === null) {
+        await deleteRenewalPlan(userId, id)
+      } else {
+        await saveRenewalPlan(userId, id, plan)
+      }
+      setActionError(null)
+      setReloadCount((count) => count + 1)
+    } catch (err: unknown) {
+      setActionError(
+        getApiErrorMessage(err, t('competencies.errors.saveRenewalPlan'), {
+          400: t('competencies.errors.invalidRenewalPlan'),
+          404: t('competencies.errors.removeNotFound'),
+        })
+      )
+    }
+  }
+
+  // A missing competency is assigned to the employee, an existing one gets
+  // a new issue date.
+  const handleConfirmRenewal = async (
+    competence: EmployeeCompetency,
+    issueDate: string
+  ) => {
+    if (userId === undefined) return
+
+    try {
+      if (competence.employeeCompetencyId === null) {
+        await assignCompetency(userId, competence.competencyId, issueDate)
+      } else {
+        await updateCompetencyIssueDate(
+          userId,
+          competence.employeeCompetencyId,
+          issueDate
+        )
+      }
+      setActionError(null)
+      setReloadCount((count) => count + 1)
+    } catch (err: unknown) {
+      setActionError(
+        getApiErrorMessage(err, t('competencies.errors.renew'), {
+          400: t('competencies.errors.invalidIssueDate'),
+          404: t('competencies.errors.removeNotFound'),
+          409: t('competencies.errors.addConflict'),
+        })
+      )
+    }
+  }
 
   return (
     <>
@@ -188,16 +276,44 @@ export default function EmployeeOverviewView({
         />
         <ActionRequired
           items={actionItems}
-          onAction={(_item, actionId) => {
-            switch (actionId) {
-              case 'add-competency-information':
-              case 'plan-renewal':
-                onOpenCompetencies()
-                break
-            }
+          // Both actions ("Plan renewal" and "Add competency information")
+          // open the same competence dialog as the competencies page.
+          onAction={(item) => {
+            setSelectedId(Number(item.id))
           }}
         />
       </Box>
+
+      <CompetenceDetailDialog
+        competence={selectedCompetence}
+        qualificationName={selectedQualificationName}
+        onClose={() => {
+          setSelectedId(null)
+        }}
+        onSaveRenewalPlan={(competence, plan) => {
+          void handleSaveRenewalPlan(competence, plan)
+        }}
+        onConfirmRenewal={(competence, issueDate) => {
+          void handleConfirmRenewal(competence, issueDate)
+        }}
+      />
+
+      <Snackbar
+        open={actionError !== null}
+        autoHideDuration={6000}
+        onClose={() => {
+          setActionError(null)
+        }}
+      >
+        <Alert
+          severity="error"
+          onClose={() => {
+            setActionError(null)
+          }}
+        >
+          {actionError}
+        </Alert>
+      </Snackbar>
     </>
   )
 }

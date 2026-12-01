@@ -84,15 +84,15 @@ export default function RootLayout() {
       .then(setSeedUsers)
       .catch((err: unknown) => {
         setUsersError(
-          getApiErrorMessage(err, 'Could not load seed users', {
-            404: 'Seed users could not be found',
+          getApiErrorMessage(err, t('common.errors.loadSeedUsers'), {
+            404: t('common.errors.seedUsersNotFound'),
           })
         )
       })
       .finally(() => {
         setUsersLoading(false)
       })
-  }, [])
+  }, [t])
 
   // Handle role change by navigating to the corresponding path for the new role.
   const handleRoleChange = (newRole: Role) => {
@@ -103,7 +103,7 @@ export default function RootLayout() {
     const user = getUserForRole(seedUsers, newRole)
 
     if (!user) {
-      setUsersError(`No seed user found for role ${newRole}`)
+      setUsersError(t('common.errors.roleUserNotFound'))
       return
     }
 
@@ -188,7 +188,7 @@ export default function RootLayout() {
 
           {/** Display an info alert while seed users are being fetched. */}
           {usersLoading && (
-            <Alert severity="info">{t('profile.loadingSeedUsers')}</Alert>
+            <Alert severity="info">{t('common.loadingSeedUsers')}</Alert>
           )}
           <Outlet
             context={{

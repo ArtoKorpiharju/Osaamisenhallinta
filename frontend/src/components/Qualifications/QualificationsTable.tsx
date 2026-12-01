@@ -15,7 +15,10 @@ import { statusDisplay, statusOrder } from '../../config/qualifications'
 import { tones } from '../../config/tones'
 import { type EmployeeCompetency } from '../../types/overview'
 import { type QualificationDetails } from '../../types/qualifications'
-import { compareQualifications } from '../../utils/qualifications'
+import {
+  compareQualifications,
+  hasInvalidCompetency,
+} from '../../utils/qualifications'
 import { formatDate } from '../../utils/formatDate'
 import CompetenceList from './CompetenceList'
 
@@ -54,7 +57,7 @@ export default function MyQualificationsTable({
       sortValue: (q) => q.name,
       render: (q, { expanded }) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box sx={{ flexShrink: 0, width: 88 }}>
+          <Box sx={{ flexShrink: 0, width: { xs: 28, sm: 88 } }}>
             {q.isCritical && <CriticalBadge />}
           </Box>
           {q.name}
@@ -109,16 +112,12 @@ export default function MyQualificationsTable({
       width: '15%',
       sortValue: (q) => q.validUntil,
       render: (q) => (
-        <Box
-          component="span"
-          sx={{
-            color:
-              q.status === 'notQualified' || q.status === 'expired'
-                ? tones.danger.main
-                : undefined,
-          }}
-        >
-          {q.validUntil ? formatDate(q.validUntil) : '-'}
+        <Box component="span">
+          {hasInvalidCompetency(q)
+            ? '-'
+            : q.validUntil
+              ? formatDate(q.validUntil)
+              : t('qualifications.noExpiryDate')}
         </Box>
       ),
     },
@@ -195,6 +194,7 @@ export default function MyQualificationsTable({
         >
           <ExpandableTable
             ariaLabel={t('qualifications.my.tableLabel')}
+            minWidth={640}
             rows={[...qualifications].sort(compareQualifications)}
             columns={columns}
             getRowId={(q) => String(q.qualificationId)}

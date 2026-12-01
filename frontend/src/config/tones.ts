@@ -32,4 +32,6 @@ export const qualificationFormColors = {
   requiredMark: tones.danger.main,
 } as const
 
+export const headerBackground = '#e6eef5'
+
 export const qualificationListHeaderBackground = '#e4edf5'
