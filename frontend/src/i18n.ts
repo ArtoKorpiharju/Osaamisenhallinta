@@ -51,7 +51,6 @@ const resources = {
       },
       employeeOverview: {
         title: 'Employee Overview',
-        viewAllDetails: 'View all details',
         loading: 'Fetching employee overview data…',
         errors: {
           load: 'Could not load employee overview data.',
@@ -115,7 +114,7 @@ const resources = {
       },
       supervisorOverview: {
         title: 'Supervisor Overview',
-        viewAllDetails: 'View all details',
+        loading: 'Fetching supervisor overview data…',
         summary: {
           invalid: {
             title: 'Invalid',
@@ -152,6 +151,7 @@ const resources = {
       },
       myUnit: {
         title: 'My unit',
+        loading: 'Fetching unit data…',
         sections: {
           supervisors: 'Unit supervisors',
           employees: 'Unit employees',
@@ -541,8 +541,7 @@ const resources = {
       },
       employeeOverview: {
         title: 'Työntekijän yleisnäkymä',
-        viewAllDetails: 'Näytä kaikki tiedot',
-        loading: 'Ladataan työntekijän yleisnäkymää…',
+        loading: 'Haetaan työntekijän yleisnäkymän tietoja…',
         errors: {
           load: 'Työntekijän yleisnäkymän lataaminen epäonnistui.',
           badRequest:
@@ -606,7 +605,7 @@ const resources = {
       },
       supervisorOverview: {
         title: 'Esihenkilön yleisnäkymä',
-        viewAllDetails: 'Näytä kaikki tiedot',
+        loading: 'Haetaan esihenkilön yleisnäkymän tietoja…',
         summary: {
           invalid: {
             title: 'Ei voimassa',
@@ -643,6 +642,7 @@ const resources = {
       },
       myUnit: {
         title: 'Oma yksikkö',
+        loading: 'Haetaan yksikön tietoja…',
         sections: {
           supervisors: 'Yksikön esihenkilöt',
           employees: 'Yksikön työntekijät',

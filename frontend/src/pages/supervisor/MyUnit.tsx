@@ -120,7 +120,7 @@ export default function SupervisorMyUnit() {
 
       {error && <Alert severity="error">{error}</Alert>}
       {loading && unitId !== undefined && (
-        <Alert severity="info">Fetching unit data…</Alert>
+        <Alert severity="info">{t('myUnit.loading')}</Alert>
       )}
 
       <Stack

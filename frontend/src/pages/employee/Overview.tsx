@@ -6,7 +6,6 @@ import EmployeeOverviewView from '../../components/EmployeeViews/EmployeeOvervie
 
 const paths = {
   qualifications: '/employee/Qualifications',
-  competencies: '/employee/Competencies',
 }
 
 export default function EmployeeOverview() {
@@ -27,9 +26,6 @@ export default function EmployeeOverview() {
               ? paths.qualifications
               : `${paths.qualifications}/${String(qualificationId)}`
           )
-        }}
-        onOpenCompetencies={() => {
-          void navigate(paths.competencies)
         }}
       />
     </PageContainer>

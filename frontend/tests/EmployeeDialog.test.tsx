@@ -89,11 +89,12 @@ const fakeResponses = {
   })),
 }
 
-function renderDialog() {
+function renderDialog(competencyId?: number) {
   return render(
     <MemoryRouter>
       <EmployeeDialog
         employee={{ id: 3, firstName: 'Mika', lastName: 'Niemi' }}
+        competencyId={competencyId}
         open
         onClose={vi.fn()}
       />

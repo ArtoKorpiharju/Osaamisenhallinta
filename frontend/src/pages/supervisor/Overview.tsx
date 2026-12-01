@@ -1,5 +1,5 @@
 import { Alert, Box } from '@mui/material'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useOutletContext } from 'react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PageTitle from '../../components/PageTitle'
@@ -9,9 +9,11 @@ import GenericStatCard from '../../components/GenericStatCard'
 import InvalidAndExpiringCompetenciesTable, {
   type ExpirationItem,
 } from '../../components/SupervisorOverview/InvalidAndExpiringCompetenciesTable'
+import EmployeeDialog from '../../components/MyUnit/EmployeeDialog'
 import {
   type ExpiringCompetency,
   type OverviewSummary,
+  type UnitPerson,
 } from '../../types/overview'
 import { fetchExpiringCompetencies } from '../../services/supervisor/supervisorOverview'
 import { getApiErrorMessage } from '../../services/api'
@@ -113,6 +115,8 @@ function createExpirationItems(
       })
       .map((competency, index) => ({
         id: index,
+        employeeId: competency.employeeId,
+        competencyId: competency.competencyId,
         employee: `${competency.employeeFirstName} ${competency.employeeLastName}`,
         competency: competency.competencyName,
         expires:
@@ -127,13 +131,13 @@ function createExpirationItems(
           competency.renewalDate === null
             ? null
             : formatDate(competency.renewalDate),
+        status: competency.status,
       }))
   )
 }
 
 export default function SupervisorOverview() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
 
   const { unitId } = useOutletContext<{ unitId: number | undefined }>()
 
@@ -143,11 +147,17 @@ export default function SupervisorOverview() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [dialogEmployee, setDialogEmployee] = useState<UnitPerson | null>(null)
+  const [dialogCompetencyId, setDialogCompetencyId] = useState<number>()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
+
   const competencies = uniqueEmployeeCompetencies(expiringCompetencies)
   const summary = calculateSummary(competencies)
   const expirationItems = createExpirationItems(competencies)
 
-  // Fetch the expiring competencies data
+  // Fetch the expiring competencies data. Reloads after the employee
+  // dialog closes, since renewal plans may have changed in it.
   useEffect(() => {
     if (unitId === undefined) return
     fetchExpiringCompetencies(unitId)
@@ -163,10 +173,22 @@ export default function SupervisorOverview() {
       .finally(() => {
         setLoading(false)
       })
-  }, [unitId])
+  }, [unitId, reloadCount])
 
-  const openMyUnit = () => {
-    void navigate('/supervisor/my-unit')
+  // Open the clicked competency's details in the employee's dialog
+  const openCompetency = (item: ExpirationItem) => {
+    const found = competencies.find(
+      (competency) => competency.employeeId === item.employeeId
+    )
+    if (!found) return
+
+    setDialogEmployee({
+      id: found.employeeId,
+      firstName: found.employeeFirstName,
+      lastName: found.employeeLastName,
+    })
+    setDialogCompetencyId(item.competencyId)
+    setDialogOpen(true)
   }
 
   // Page container
@@ -176,7 +198,7 @@ export default function SupervisorOverview() {
 
       {error && <Alert severity="error">{error}</Alert>}
       {loading && unitId !== undefined && (
-        <Alert severity="info">Fetching supervisor overview data…</Alert>
+        <Alert severity="info">{t('supervisorOverview.loading')}</Alert>
       )}
 
       <Box
@@ -200,8 +222,6 @@ export default function SupervisorOverview() {
               : undefined
           }
           tone="danger"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -209,8 +229,6 @@ export default function SupervisorOverview() {
           value={summary.expiring}
           description={t('supervisorOverview.summary.expiringSoon.description')}
           tone="warning"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -220,8 +238,6 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.requireAction.description'
           )}
           tone="renewal"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
 
         <GenericStatCard
@@ -231,14 +247,22 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.plannedRenewals.description'
           )}
           tone="success"
-          actionLabel={t('supervisorOverview.viewAllDetails')}
-          onAction={openMyUnit}
         />
       </Box>
 
       <InvalidAndExpiringCompetenciesTable
         items={expirationItems}
-        onItemClick={openMyUnit}
+        onItemClick={openCompetency}
+      />
+
+      <EmployeeDialog
+        employee={dialogEmployee}
+        competencyId={dialogCompetencyId}
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false)
+          setReloadCount((count) => count + 1)
+        }}
       />
     </PageContainer>
   )

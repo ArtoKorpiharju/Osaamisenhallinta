@@ -25,7 +25,6 @@ import { getApiErrorMessage } from '../../services/api'
 interface EmployeeOverviewViewProps {
   userId: number | undefined
   onOpenQualifications: (qualificationId?: number) => void
-  onOpenCompetencies: () => void
   showFavorites?: boolean
 }
 
@@ -116,7 +115,6 @@ function createActionItems(
 export default function EmployeeOverviewView({
   userId,
   onOpenQualifications,
-  onOpenCompetencies,
   showFavorites = true,
 }: EmployeeOverviewViewProps) {
   const { t } = useTranslation()
@@ -243,15 +241,10 @@ export default function EmployeeOverviewView({
 
       {/** Display an info alert while employee overview is being fetched. */}
       {loading && userId !== undefined && (
-        <Alert severity="info">Fetching employee overview data…</Alert>
+        <Alert severity="info">{t('employeeOverview.loading')}</Alert>
       )}
 
-      <SummaryCards
-        summary={summary}
-        onViewDetails={() => {
-          onOpenCompetencies()
-        }}
-      />
+      <SummaryCards summary={summary} />
 
       <Box
         sx={{
