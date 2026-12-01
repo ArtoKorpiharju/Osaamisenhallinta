@@ -8,11 +8,20 @@ import {
 } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router'
 import { ApiError } from '../src/services/api'
 
 import AdminCompetencies from '../src/pages/admin/Competencies'
 import * as adminCompetenciesApi from '../src/services/admin/adminCompetencies'
 import type { AdminCompetency } from '../src/services/admin/admin'
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <AdminCompetencies />
+    </MemoryRouter>
+  )
+}
 
 const competency: AdminCompetency = {
   id: 7,
@@ -51,7 +60,7 @@ afterEach(() => {
 })
 
 it('renders the competencies table with fetched data', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   await waitFor(() => {
     expect(screen.getByText('Fire Safety Training')).toBeInTheDocument()
@@ -60,7 +69,7 @@ it('renders the competencies table with fetched data', async () => {
 })
 
 it('opens the competency form popup when a competency row is clicked', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -76,7 +85,7 @@ it('opens the competency form popup when a competency row is clicked', async () 
 })
 
 it('opens the competency form popup when the "Add competence" button is clicked', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const addButton = await screen.findByRole('button', {
     name: /Add new competency/i,
@@ -90,7 +99,7 @@ it('opens the competency form popup when the "Add competence" button is clicked'
 })
 
 it('opens the delete competency popup when the delete button is clicked', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -114,7 +123,7 @@ it('opens the delete competency popup when the delete button is clicked', async 
 it('creates a new competency successfully', async () => {
   const createSpy = vi.mocked(adminCompetenciesApi.createCompetency)
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   fireEvent.click(
     await screen.findByRole('button', { name: /Add new competency/i })
@@ -150,7 +159,7 @@ it('creates a new competency successfully', async () => {
 it('creates a competency without expiry', async () => {
   const createSpy = vi.mocked(adminCompetenciesApi.createCompetency)
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   fireEvent.click(
     await screen.findByRole('button', { name: /Add new competency/i })
@@ -191,7 +200,7 @@ it('updates an existing competency successfully', async () => {
       name: 'Updated Fire Safety Training',
     })
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -225,7 +234,7 @@ it('deletes a competency successfully', async () => {
     .spyOn(adminCompetenciesApi, 'deleteCompetency')
     .mockResolvedValue(undefined)
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -245,7 +254,7 @@ it('deletes a competency successfully', async () => {
 })
 
 it('filters competencies based on search input', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const searchInput = await screen.findByRole('textbox', {
     name: /search competencies/i,
@@ -262,7 +271,7 @@ it('shows an error message when fetching competencies fails', async () => {
     new Error('Network error')
   )
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   expect(
     await screen.findByText(/Could not load competencies./i)
@@ -274,7 +283,7 @@ it('shows an error message when trying to delete critical competency', async () 
     .spyOn(adminCompetenciesApi, 'deleteCompetency')
     .mockRejectedValue(new ApiError(409))
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -294,7 +303,7 @@ it('shows an error message when trying to delete critical competency', async () 
 })
 
 it('shows an error message when trying to save a competency without a name', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const addButton = await screen.findByRole('button', {
     name: /Add new competency/i,
@@ -320,7 +329,7 @@ it('shows an error message when trying to save a competency without a name', asy
 })
 
 it('shows an error message when trying to save a competency without a type', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const addButton = await screen.findByRole('button', {
     name: /Add new competency/i,
@@ -346,7 +355,7 @@ it('shows an error message when trying to save a competency without a type', asy
 })
 
 it('keep the competency when deletion is cancelled', async () => {
-  render(<AdminCompetencies />)
+  renderPage()
 
   const row = await screen.findByRole('row', {
     name: /Fire Safety Training/i,
@@ -370,7 +379,7 @@ it('add no competency when creation fails', async () => {
     .spyOn(adminCompetenciesApi, 'createCompetency')
     .mockRejectedValue(new ApiError(500))
 
-  render(<AdminCompetencies />)
+  renderPage()
 
   fireEvent.click(
     await screen.findByRole('button', { name: /Add new competency/i })

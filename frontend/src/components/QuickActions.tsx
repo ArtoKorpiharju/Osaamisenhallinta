@@ -3,23 +3,32 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import AddIcon from '@mui/icons-material/Add'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
+import { openAddFormState } from '../utils/navigationState'
 
 function Actions() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const addButtons = [
     {
       id: 'competence',
       label: t('adminOverview.quickActions.addCompetence'),
+      onClick: () =>
+        navigate('/admin/competencies', { state: openAddFormState }),
     },
     {
       id: 'qualification',
       label: t('adminOverview.quickActions.addQualification'),
+      onClick: () => navigate('/admin/qualifications/new'),
     },
   ]
   const buttonComponents = addButtons.map((button) => (
     <Button
       key={button.id}
+      onClick={() => {
+        void button.onClick()
+      }}
       sx={{
         textTransform: 'none',
         color: 'black',
