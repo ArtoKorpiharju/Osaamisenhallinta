@@ -256,6 +256,7 @@ export default function ExploreCompetencies({
       >
         <ExpandableTable
           ariaLabel={t('competencies.explore.tableAriaLabel')}
+          minWidth={480}
           rows={pageRows}
           columns={columns}
           getRowId={(c) => String(c.competencyId)}

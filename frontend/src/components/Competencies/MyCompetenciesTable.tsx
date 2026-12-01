@@ -123,6 +123,7 @@ export default function MyCompetenciesTable({
       >
         <ExpandableTable
           ariaLabel={t('competencies.table.ariaLabel')}
+          minWidth={600}
           rows={[...competencies].sort(
             (a, b) =>
               competencyStatusOrder[a.status] - competencyStatusOrder[b.status]

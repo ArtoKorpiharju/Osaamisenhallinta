@@ -346,6 +346,7 @@ const resources = {
       qualifications: {
         title: 'Employee Qualifications',
         loading: 'Fetching qualifications…',
+        noExpiryDate: 'No expiry date',
         columns: {
           myQualifications: 'My Qualifications',
           qualifications: 'Qualifications',
@@ -834,6 +835,7 @@ const resources = {
       qualifications: {
         title: 'Työntekijän Kelpoisuudet',
         loading: 'Haetaan kelpoisuuksia…',
+        noExpiryDate: 'Ei vanhene',
         columns: {
           myQualifications: 'Omat kelpoisuudet',
           qualifications: 'Kelpoisuudet',
