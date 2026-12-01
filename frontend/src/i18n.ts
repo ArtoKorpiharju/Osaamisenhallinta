@@ -136,7 +136,7 @@ const resources = {
           },
         },
         invalidAndExpiring: {
-          title: 'Invalid or soon-expiring competencies',
+          title: 'Invalid, soon-expiring, or missing competencies',
           columns: {
             employee: 'Employee',
             competency: 'Competency',
@@ -627,7 +627,7 @@ const resources = {
           },
         },
         invalidAndExpiring: {
-          title: 'Ei voimassa olevat ja pian vanhentuvat osaamiset',
+          title: 'Ei voimassa olevat, pian vanhentuvat tai puuttuvat osaamiset',
           columns: {
             employee: 'Työntekijä',
             competency: 'Osaaminen',

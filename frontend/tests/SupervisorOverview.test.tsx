@@ -194,7 +194,7 @@ describe('SupervisorOverview', () => {
     // Upcoming expirations table
     expect(
       screen.getByRole('heading', {
-        name: 'Invalid or soon-expiring competencies',
+        name: 'Invalid, soon-expiring, or missing competencies',
       })
     ).toBeInTheDocument()
   })
@@ -211,7 +211,7 @@ describe('SupervisorOverview', () => {
       '/api/units/7/at-risk-critical-qualification-items'
     )
     await waitFor(() => {
-      expect(screen.getAllByRole('row')).toHaveLength(5)
+      expect(screen.getAllByRole('row')).toHaveLength(6)
     })
 
     // Summary counts each employee competency once
@@ -226,9 +226,17 @@ describe('SupervisorOverview', () => {
       within(getSummaryCard('Planned renewals')).getByText('2')
     ).toBeInTheDocument()
 
-    // Missing competencies have no expiration date, so they are not in the table.
-    // Rows are sorted by expiration date, then by employee name.
-    const [, mikaFire, mikaForklift, john, anna] = screen.getAllByRole('row')
+    // Missing competencies appear first, then sorted by expiration date, then by employee name.
+    const [, johnMissing, mikaFire, mikaForklift, john, anna] =
+      screen.getAllByRole('row')
+
+    expect(within(johnMissing).getByText('John Employee')).toBeInTheDocument()
+    expect(
+      within(johnMissing).getByText('Incident Reporting')
+    ).toBeInTheDocument()
+    expect(within(johnMissing).getByText('Not completed')).toBeInTheDocument()
+    expect(within(johnMissing).getByText('0d')).toBeInTheDocument()
+    expect(within(johnMissing).getByText('Not planned')).toBeInTheDocument()
 
     expect(within(mikaFire).getByText('Mika Niemi')).toBeInTheDocument()
     expect(
