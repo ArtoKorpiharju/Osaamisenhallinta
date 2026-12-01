@@ -18,6 +18,7 @@ export interface DataTableColumn<T extends GridValidRowModel> {
 
 interface DataTableProps<T extends GridValidRowModel> {
   title?: string
+  ariaLabel?: string
   columns: DataTableColumn<T>[]
   rows: T[]
   getRowId: (row: T) => string | number
@@ -27,6 +28,7 @@ interface DataTableProps<T extends GridValidRowModel> {
 
 function DataTable<T extends GridValidRowModel>({
   title,
+  ariaLabel,
   columns,
   rows,
   getRowId,
@@ -56,8 +58,8 @@ function DataTable<T extends GridValidRowModel>({
           component="h2"
           variant="h6"
           sx={{
-            backgroundColor: '#e6eef5',
-            color: '#5f6368',
+            backgroundColor: tones.info.background,
+            color: tones.info.main,
             fontWeight: 700,
             paddingX: 3,
             paddingY: 2,
@@ -69,6 +71,7 @@ function DataTable<T extends GridValidRowModel>({
       )}
 
       <DataGrid
+        aria-label={ariaLabel}
         rows={rows}
         slots={noRowsOverlay ? { noRowsOverlay } : undefined}
         columns={gridColumns}

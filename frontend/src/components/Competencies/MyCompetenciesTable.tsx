@@ -1,10 +1,9 @@
-
 import { Box, IconButton } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import { useTranslation } from 'react-i18next'
 
-import ExpandableTable, {type ExpandableTableColumn,} from '../ExpandableTable'
+import ExpandableTable, { type ExpandableTableColumn } from '../ExpandableTable'
 import { tones } from '../../config/tones'
 
 import {
@@ -130,7 +129,9 @@ export default function MyCompetenciesTable({
           )}
           columns={columns}
           getRowId={(c) =>
-            String(c.employeeCompetencyId ?? `missing-${String(c.competencyId)}`)
+            String(
+              c.employeeCompetencyId ?? `missing-${String(c.competencyId)}`
+            )
           }
           onRowClick={onCompetencyClick}
           emptyMessage={t('competencies.table.empty')}

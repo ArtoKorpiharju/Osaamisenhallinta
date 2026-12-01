@@ -54,7 +54,7 @@ export const statusOrder: Record<QualificationStatus, number> = {
 export const competenceTypeKeys: Record<CompetencyType, string> = {
   training: 'qualifications.competenceTypes.training',
   license: 'qualifications.competenceTypes.license',
-  certification: 'qualifications.competenceTypes.certification',
+  certificate: 'qualifications.competenceTypes.certificate',
   skill: 'qualifications.competenceTypes.skill',
   other: 'qualifications.competenceTypes.other',
 }
