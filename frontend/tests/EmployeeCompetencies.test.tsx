@@ -169,6 +169,13 @@ describe('Competencies', () => {
         expect(deleteEmployeeCompetency).toHaveBeenCalledWith(1, 1)
       })
 
+      // Wait until the dialog is fully closed. While a MUI dialog is open
+      // (also during its closing animation) the rest of the page is
+      // aria-hidden, and getByRole / queryByRole ignore hidden elements.
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      })
+
       // The list is reloaded and the removed row is gone, the other stays
       await waitFor(() => {
         expect(
@@ -178,9 +185,6 @@ describe('Competencies', () => {
       expect(
         screen.getByRole('row', { name: /Forklift licence/ })
       ).toBeInTheDocument()
-
-      // The dialog is closed
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
 })
