@@ -1,36 +1,41 @@
 import { Chip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
-import DataTable, { type DataTableColumn } from './DataTable'
-import { tones } from '../config/tones'
+import DataTable, { type DataTableColumn } from '../DataTable'
+import Panel from '../Panel'
+import { tones, type Tone } from '../../config/tones'
+import type { CompetencyStatus } from '../../types/overview'
 
 export interface ExpirationItem {
   id: number
+  employeeId: number
+  competencyId: number
   employee: string
   competency: string
   expires: string | null
   urgencyDays: number
   renewalPlan: string | null
+  status: CompetencyStatus
 }
 
-const getUrgencyStyles = (days: number) => {
-  if (days <= 30) {
-    return {
-      backgroundColor: tones.danger.background,
-      color: tones.danger.text,
-    }
+// Expiring soon is a warning, expired or missing is danger.
+const getStatusTone = (status: CompetencyStatus): Tone => {
+  switch (status) {
+    case 'expiringSoon':
+      return 'warning'
+    case 'expired':
+    case 'missing':
+      return 'danger'
+    case 'valid':
+      return 'info'
   }
+}
 
-  if (days <= 60) {
-    return {
-      backgroundColor: tones.warning.background,
-      color: tones.warning.text,
-    }
-  }
-
+const getStatusStyles = (status: CompetencyStatus) => {
+  const tone = tones[getStatusTone(status)]
   return {
-    backgroundColor: tones.info.background,
-    color: tones.info.text,
+    backgroundColor: tone.background,
+    color: tone.text,
   }
 }
 
@@ -98,7 +103,7 @@ function InvalidAndExpiringCompetenciesTable({
           )}`}
           size="small"
           sx={{
-            ...getUrgencyStyles(item.urgencyDays),
+            ...getStatusStyles(item.status),
             fontWeight: 700,
           }}
         />
@@ -113,10 +118,7 @@ function InvalidAndExpiringCompetenciesTable({
           <Chip
             label={t('supervisorOverview.invalidAndExpiring.notPlanned')}
             size="small"
-            sx={{
-              backgroundColor: tones.danger.background,
-              color: tones.danger.text,
-            }}
+            sx={getStatusStyles(item.status)}
           />
         ) : (
           <Typography component="span" sx={{ fontWeight: 600 }}>
@@ -127,13 +129,14 @@ function InvalidAndExpiringCompetenciesTable({
   ]
 
   return (
-    <DataTable
-      title={t('supervisorOverview.invalidAndExpiring.title')}
-      columns={columns}
-      rows={items}
-      getRowId={(item) => item.id}
-      onRowClick={onItemClick}
-    />
+    <Panel title={t('supervisorOverview.invalidAndExpiring.title')}>
+      <DataTable
+        columns={columns}
+        rows={items}
+        getRowId={(item) => item.id}
+        onRowClick={onItemClick}
+      />
+    </Panel>
   )
 }
 

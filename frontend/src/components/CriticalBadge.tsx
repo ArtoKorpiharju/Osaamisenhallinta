@@ -11,6 +11,7 @@ export default function CriticalBadge() {
     <Chip
       icon={<ShieldOutlinedIcon />}
       label={t('common.critical')}
+      aria-label={t('common.critical')}
       size="small"
       variant="outlined"
       sx={{
@@ -23,10 +24,16 @@ export default function CriticalBadge() {
         fontWeight: 600,
         '& .MuiChip-icon': {
           ml: 0.75,
+          // On phones only the icon is shown, so keep it symmetric.
+          mr: { xs: 0.75, sm: '-6px' },
           fontSize: 15,
           color: tones.criticalBadge.text,
         },
-        '& .MuiChip-label': { pl: 0.5, pr: 1 },
+        '& .MuiChip-label': {
+          pl: 0.5,
+          pr: 1,
+          display: { xs: 'none', sm: 'inline' },
+        },
       }}
     />
   )

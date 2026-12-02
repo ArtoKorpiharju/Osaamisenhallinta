@@ -20,6 +20,8 @@ const resources = {
         qualifications: 'Qualifications',
         competencies: 'Competencies',
         renewals: 'Renewals',
+        myUnit: 'My unit',
+        log: 'Log',
         settings: 'Settings',
       },
       profile: {
@@ -36,10 +38,25 @@ const resources = {
           next: 'Go to next page',
           last: 'Go to last page',
         },
+        loadingSeedUsers: 'Fetching seed users…',
+        unknownUser: 'Unknown User',
+        errors: {
+          loadSeedUsers: 'Could not load seed users.',
+          seedUsersNotFound: 'Seed users could not be found.',
+          roleUserNotFound: 'No seed user found for the selected role.',
+        },
+      },
+      pages: {
+        notFound: 'Page not found',
       },
       employeeOverview: {
         title: 'Employee Overview',
-        viewAllDetails: 'View all details',
+        loading: 'Fetching employee overview data…',
+        errors: {
+          load: 'Could not load employee overview data.',
+          badRequest: 'Bad request for employee overview data.',
+          notFound: 'Employee overview data could not be found.',
+        },
         summary: {
           invalid: {
             title: 'Invalid',
@@ -92,11 +109,12 @@ const resources = {
           },
           competencyMissing: 'The competency is missing',
           noRenewalPlanned: 'No renewal planned',
+          renewalPlanned: 'Renewal planned for {{date}}',
         },
       },
       supervisorOverview: {
         title: 'Supervisor Overview',
-        viewAllDetails: 'View all details',
+        loading: 'Fetching supervisor overview data…',
         summary: {
           invalid: {
             title: 'Invalid',
@@ -118,7 +136,7 @@ const resources = {
           },
         },
         invalidAndExpiring: {
-          title: 'Invalid or soon-expiring competencies',
+          title: 'Invalid, soon-expiring, or missing competencies',
           columns: {
             employee: 'Employee',
             competency: 'Competency',
@@ -129,6 +147,34 @@ const resources = {
           notCompleted: 'Not completed',
           notPlanned: 'Not planned',
           dayAbbreviation: 'd',
+        },
+      },
+      myUnit: {
+        title: 'My unit',
+        loading: 'Fetching unit data…',
+        sections: {
+          supervisors: 'Unit supervisors',
+          employees: 'Unit employees',
+        },
+        employeeDialog: {
+          close: 'Close',
+          tabs: {
+            overview: 'Overview',
+            qualifications: 'Qualifications',
+            competencies: 'Competencies',
+          },
+        },
+        employees: {
+          searchPlaceholder:
+            'Search for people, qualifications or competencies',
+          searchLabel: 'Search employees',
+          columns: {
+            employee: 'Employee name',
+            criticalQualifications: 'Critical qualifications',
+            qualifications: 'Qualifications',
+            competencies: 'Competencies',
+            plannedRenewals: 'Renewals planned',
+          },
         },
       },
       adminOverview: {
@@ -142,10 +188,75 @@ const resources = {
           licenses: 'Total licenses',
           qualifications: 'Total qualifications',
         },
+        errors: {
+          load: 'Could not load admin overview data.',
+        },
         quickActions: {
           title: 'Quick actions',
           addCompetence: 'Add competence',
           addQualification: 'Add qualification',
+        },
+      },
+      adminCompetencies: {
+        title: 'Competencies',
+        description: 'Manage competencies',
+        addButton: 'Add new competency',
+        deleteButton: 'Delete {{name}}',
+        searchLabel: 'Search competencies',
+        loading: 'Loading competencies...',
+        dialog: {
+          title: 'Add competency',
+          editTitle: 'Edit competency',
+          name: 'Name',
+          type: 'Type',
+          validity: 'Validity',
+          validityMonthsLabel: 'Validity in months',
+          limitedTime: 'Valid for a limited time',
+          noExpiry: 'Does not expire',
+          validFor: 'Valid for',
+          month_one: 'month',
+          month_other: 'months',
+          cancel: 'Cancel',
+          add: 'Add competency',
+          save: 'Save changes',
+          adding: 'Adding...',
+          updating: 'Saving...',
+        },
+        deleteDialog: {
+          title: 'Delete competency?',
+          message:
+            'Are you sure you want to delete "{{name}}"? This cannot be undone.',
+          cancel: 'Cancel',
+          confirm: 'Delete',
+          deleting: 'Deleting...',
+        },
+        errors: {
+          load: 'Could not load competencies.',
+          badRequest: 'The competencies request was invalid.',
+          notFound: 'Competencies could not be found.',
+          validation:
+            'Enter a name and type. Limited validity must be at least 1 month.',
+          create: 'Could not add competency.',
+          update: 'Could not update competency.',
+          updateNotFound: 'The competency could not be found.',
+          createBadRequest: 'The competency details are invalid.',
+          conflict: 'A competency with this name already exists.',
+          delete: 'Could not delete competency.',
+          deleteBadRequest: 'The competency ID is invalid.',
+          deleteNotFound: 'The competency could not be found.',
+          inUse:
+            'This competency is used by a qualification and cannot be deleted.',
+        },
+        resultCount_one: '{{count}} competency',
+        resultCount_other: '{{count}} competencies',
+        table: {
+          ariaLabel: 'Competency table',
+          competency: 'Competency',
+          type: 'Type',
+          validity: 'Validity',
+          noExpiry: 'Does not expire',
+          month_one: '{{count}} month',
+          month_other: '{{count}} months',
         },
       },
       competencies: {
@@ -158,7 +269,7 @@ const resources = {
         types: {
           training: 'Training',
           license: 'License',
-          certification: 'Certification',
+          certificate: 'Certificate',
           skill: 'Skill',
           other: 'Other',
         },
@@ -223,7 +334,7 @@ const resources = {
           types: {
             training: 'Training',
             license: 'License',
-            certification: 'Certification',
+            certificate: 'Certificate',
             skill: 'Skill',
             other: 'Other',
           },
@@ -238,6 +349,7 @@ const resources = {
       qualifications: {
         title: 'Employee Qualifications',
         loading: 'Fetching qualifications…',
+        noExpiryDate: 'No expiry date',
         columns: {
           myQualifications: 'My Qualifications',
           qualifications: 'Qualifications',
@@ -260,7 +372,7 @@ const resources = {
         competenceTypes: {
           training: 'Training',
           license: 'License',
-          certification: 'Certification',
+          certificate: 'Certificate',
           skill: 'Skill',
           other: 'Other',
         },
@@ -273,6 +385,7 @@ const resources = {
           removeFromOverview: 'Remove {{name}} from Overview',
           remove: 'Remove {{name}}',
           criticalCannotRemove: '{{name}} is critical and cannot be removed',
+          criticalNamed: 'Critical: {{name}}',
         },
         explore: {
           title: 'Explore Qualifications',
@@ -303,6 +416,7 @@ const resources = {
           title: 'Remove Qualification?',
           message:
             'This qualification will be removed from My Qualifications -list',
+          criticalWarning: 'This is a critical qualification.',
           confirm: 'Remove',
           cancel: 'Cancel',
         },
@@ -334,6 +448,57 @@ const resources = {
   fi: {
     translation: {
       appName: 'Osaamisenhallinta',
+      adminQualifications: {
+        description: 'Hallitse kelpoisuuksia ja niiden osaamisvaatimuksia.',
+        loadError: 'Kelpoisuuksien lataaminen epäonnistui.',
+        loading: 'Ladataan kelpoisuuksia…',
+        empty: 'Kelpoisuuksia ei löytynyt.',
+        search: 'Hae kelpoisuuksia',
+        totalCount: 'Kelpoisuuksia yhteensä: {{total}}',
+        noSearchResults: 'Hakua vastaavia kelpoisuuksia ei löytynyt.',
+        addButton: '+ Lisää uusi kelpoisuus',
+        columns: {
+          name: 'Kelpoisuus',
+          requiredCompetencies: 'Vaaditut osaamiset',
+        },
+        backToList: '← Takaisin kelpoisuuksiin',
+        addTitle: 'Lisää kelpoisuus',
+        editTitle: 'Muokkaa kelpoisuutta',
+        addDescription: 'Määritä kelpoisuuden nimi.',
+        details: 'Kelpoisuuden tiedot',
+        name: 'Nimi',
+        requiredCompetencies: 'Vaaditut osaamiset',
+        searchCompetencies: 'Lisää vaadittu osaaminen',
+        requirementsDescription:
+          'Kaikkien alla olevien osaamisten on oltava voimassa, jotta kelpoisuus myönnetään automaattisesti.',
+        competencyLoadError: 'Osaamisten lataaminen epäonnistui.',
+        noMatchingCompetencies: 'Hakua vastaavia osaamisia ei löytynyt.',
+        loadingCompetencies: 'Ladataan osaamisia…',
+        openSuggestions: 'Avaa ehdotukset',
+        closeSuggestions: 'Sulje ehdotukset',
+        removeCompetency: 'Poista {{name}}',
+        competencyColumn: 'Osaaminen',
+        cancel: 'Peruuta',
+        saveChanges: 'Tallenna muutokset',
+        saving: 'Tallennetaan…',
+        loadingQualification: 'Ladataan kelpoisuutta…',
+        loadQualificationError: 'Kelpoisuuden lataaminen epäonnistui.',
+        saveError: 'Kelpoisuuden tallentaminen epäonnistui. Yritä uudelleen.',
+        invalidQualification:
+          'Tarkista kelpoisuuden nimi ja valitse vähintään yksi osaaminen.',
+        saveNotFound:
+          'Kelpoisuutta tai valittua osaamista ei enää ole. Päivitä sivu ja yritä uudelleen.',
+        duplicateName: 'Samanniminen kelpoisuus on jo olemassa.',
+        deleteButton: 'Poista {{name}}',
+        deleteDialog: {
+          title: 'Haluatko varmasti poistaa tämän kelpoisuuden?',
+          yes: 'Kyllä',
+          no: 'Ei',
+          deleting: 'Poistetaan…',
+          error: 'Kelpoisuuden poistaminen epäonnistui. Yritä uudelleen.',
+          notFound: 'Tätä kelpoisuutta ei enää ole. Päivitä sivu.',
+        },
+      },
       languages: {
         english: 'Englanti',
         finnish: 'Suomi',
@@ -348,6 +513,8 @@ const resources = {
         qualifications: 'Kelpoisuudet',
         competencies: 'Osaamiset',
         renewals: 'Uusimiset',
+        myUnit: 'Oma yksikkö',
+        log: 'Loki',
         settings: 'Asetukset',
       },
       profile: {
@@ -364,10 +531,26 @@ const resources = {
           next: 'Seuraava sivu',
           last: 'Viimeinen sivu',
         },
+        loadingSeedUsers: 'Haetaan käyttäjiä…',
+        unknownUser: 'Tuntematon käyttäjä',
+        errors: {
+          loadSeedUsers: 'Käyttäjien lataaminen epäonnistui.',
+          seedUsersNotFound: 'Käyttäjiä ei löytynyt.',
+          roleUserNotFound: 'Valitulle roolille ei löytynyt käyttäjää.',
+        },
+      },
+      pages: {
+        notFound: 'Sivua ei löytynyt',
       },
       employeeOverview: {
         title: 'Työntekijän yleisnäkymä',
-        viewAllDetails: 'Näytä kaikki tiedot',
+        loading: 'Haetaan työntekijän yleisnäkymän tietoja…',
+        errors: {
+          load: 'Työntekijän yleisnäkymän lataaminen epäonnistui.',
+          badRequest:
+            'Työntekijän yleisnäkymää koskeva pyyntö oli virheellinen.',
+          notFound: 'Työntekijän yleisnäkymän tietoja ei löytynyt.',
+        },
         summary: {
           invalid: {
             title: 'Ei voimassa',
@@ -420,11 +603,12 @@ const resources = {
           },
           competencyMissing: 'Osaaminen puuttuu',
           noRenewalPlanned: 'Uusimista ei ole suunniteltu',
+          renewalPlanned: 'Uusiminen suunniteltu {{date}}',
         },
       },
       supervisorOverview: {
         title: 'Esihenkilön yleisnäkymä',
-        viewAllDetails: 'Näytä kaikki tiedot',
+        loading: 'Haetaan esihenkilön yleisnäkymän tietoja…',
         summary: {
           invalid: {
             title: 'Ei voimassa',
@@ -446,7 +630,7 @@ const resources = {
           },
         },
         invalidAndExpiring: {
-          title: 'Ei voimassa olevat ja pian vanhentuvat osaamiset',
+          title: 'Ei voimassa olevat, pian vanhentuvat tai puuttuvat osaamiset',
           columns: {
             employee: 'Työntekijä',
             competency: 'Osaaminen',
@@ -459,6 +643,33 @@ const resources = {
           dayAbbreviation: 'pv',
         },
       },
+      myUnit: {
+        title: 'Oma yksikkö',
+        loading: 'Haetaan yksikön tietoja…',
+        sections: {
+          supervisors: 'Yksikön esihenkilöt',
+          employees: 'Yksikön työntekijät',
+        },
+        employeeDialog: {
+          close: 'Sulje',
+          tabs: {
+            overview: 'Yleisnäkymä',
+            qualifications: 'Kelpoisuudet',
+            competencies: 'Osaamiset',
+          },
+        },
+        employees: {
+          searchPlaceholder: 'Hae henkilöitä, kelpoisuuksia tai osaamisia',
+          searchLabel: 'Hae työntekijöitä',
+          columns: {
+            employee: 'Työntekijän nimi',
+            criticalQualifications: 'Kriittiset kelpoisuudet',
+            qualifications: 'Kelpoisuudet',
+            competencies: 'Osaamiset',
+            plannedRenewals: 'Suunnitellut uusimiset',
+          },
+        },
+      },
       adminOverview: {
         title: 'Ylläpitäjän hallintakeskus',
         description: 'Hallinnoi osaamismäärittelyjä ja kelpoisuusvaatimuksia.',
@@ -469,10 +680,75 @@ const resources = {
           licenses: 'Lisenssejä yhteensä',
           qualifications: 'Kelpoisuuksia yhteensä',
         },
+        errors: {
+          load: 'Ylläpitäjän yleisnäkymän lataaminen epäonnistui.',
+        },
         quickActions: {
           title: 'Pikatoiminnot',
           addCompetence: 'Lisää osaaminen',
           addQualification: 'Lisää kelpoisuus',
+        },
+      },
+      adminCompetencies: {
+        title: 'Osaamiset',
+        description: 'Hallinnoi osaamisia',
+        addButton: 'Lisää osaaminen',
+        deleteButton: 'Poista {{name}}',
+        searchLabel: 'Hae osaamisia',
+        loading: 'Ladataan osaamisia...',
+        dialog: {
+          title: 'Lisää osaaminen',
+          editTitle: 'Muokkaa osaamista',
+          name: 'Nimi',
+          type: 'Tyyppi',
+          validity: 'Voimassaolo',
+          validityMonthsLabel: 'Voimassaoloaika kuukausina',
+          limitedTime: 'Voimassa määräajan',
+          noExpiry: 'Ei vanhene',
+          validFor: 'Voimassa',
+          month_one: 'kuukausi',
+          month_other: 'kuukautta',
+          cancel: 'Peruuta',
+          add: 'Lisää osaaminen',
+          save: 'Tallenna muutokset',
+          adding: 'Lisätään...',
+          updating: 'Tallennetaan...',
+        },
+        deleteDialog: {
+          title: 'Poistetaanko osaaminen?',
+          message:
+            'Haluatko varmasti poistaa osaamisen "{{name}}"? Tätä toimintoa ei voi perua.',
+          cancel: 'Peruuta',
+          confirm: 'Poista',
+          deleting: 'Poistetaan...',
+        },
+        errors: {
+          load: 'Osaamisten lataaminen epäonnistui.',
+          badRequest: 'Osaamispyyntö oli virheellinen.',
+          notFound: 'Osaamisia ei löytynyt.',
+          validation:
+            'Täytä nimi ja tyyppi. Määräaikaisen voimassaolon on oltava vähintään kuukausi.',
+          create: 'Osaamisen lisääminen epäonnistui.',
+          update: 'Osaamisen päivittäminen epäonnistui.',
+          updateNotFound: 'Osaamista ei löytynyt.',
+          createBadRequest: 'Osaamisen tiedot olivat virheelliset.',
+          conflict: 'Samanniminen osaaminen on jo olemassa.',
+          delete: 'Osaamisen poistaminen epäonnistui.',
+          deleteBadRequest: 'Osaamisen tunniste oli virheellinen.',
+          deleteNotFound: 'Osaamista ei löytynyt.',
+          inUse:
+            'Osaaminen on käytössä kelpoisuusvaatimuksessa, eikä sitä voi poistaa.',
+        },
+        resultCount_one: '{{count}} osaaminen',
+        resultCount_other: '{{count}} osaamista',
+        table: {
+          ariaLabel: 'Osaamistaulukko',
+          competency: 'Osaaminen',
+          type: 'Tyyppi',
+          validity: 'Voimassaolo',
+          noExpiry: 'Ei vanhene',
+          month_one: '{{count}} kuukausi',
+          month_other: '{{count}} kuukautta',
         },
       },
       competencies: {
@@ -485,7 +761,7 @@ const resources = {
         types: {
           training: 'Koulutus',
           license: 'Lisenssi',
-          certification: 'Sertifikaatti',
+          certificate: 'Sertifikaatti',
           skill: 'Taito',
           other: 'Muu',
         },
@@ -550,7 +826,7 @@ const resources = {
           types: {
             training: 'Koulutus',
             license: 'Lisenssi',
-            certification: 'Sertifikaatti',
+            certificate: 'Sertifikaatti',
             skill: 'Taito',
             other: 'Muu',
           },
@@ -565,6 +841,7 @@ const resources = {
       qualifications: {
         title: 'Työntekijän Kelpoisuudet',
         loading: 'Haetaan kelpoisuuksia…',
+        noExpiryDate: 'Ei vanhene',
         columns: {
           myQualifications: 'Omat kelpoisuudet',
           qualifications: 'Kelpoisuudet',
@@ -587,7 +864,7 @@ const resources = {
         competenceTypes: {
           training: 'Koulutus',
           license: 'Lisenssi',
-          certification: 'Sertifikaatti',
+          certificate: 'Sertifikaatti',
           skill: 'Taito',
           other: 'Muu',
         },
@@ -600,6 +877,7 @@ const resources = {
           removeFromOverview: 'Poista {{name}} yleisnäkymästä',
           remove: 'Poista {{name}}',
           criticalCannotRemove: '{{name}} on kriittinen, eikä sitä voi poistaa',
+          criticalNamed: 'Kriittinen: {{name}}',
         },
         explore: {
           title: 'Tutustu kelpoisuuksiin',
@@ -629,6 +907,7 @@ const resources = {
         removeDialog: {
           title: 'Poistetaanko kelpoisuus?',
           message: 'Kelpoisuus poistetaan Omat kelpoisuudet -listalta',
+          criticalWarning: 'Tämä on kriittinen kelpoisuus.',
           confirm: 'Poista',
           cancel: 'Peruuta',
         },

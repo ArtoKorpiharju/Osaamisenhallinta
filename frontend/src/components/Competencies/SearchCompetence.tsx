@@ -13,7 +13,7 @@ type TypeFilter = CompetencyType | 'all'
 
 // Order of the type chips after the "All" chip.
 const typeOrder: CompetencyType[] = [
-  'certification',
+  'certificate',
   'license',
   'skill',
   'training',
@@ -53,7 +53,7 @@ export default function SearchCompetence({
     const result: Record<CompetencyType, number> = {
       training: 0,
       license: 0,
-      certification: 0,
+      certificate: 0,
       skill: 0,
       other: 0,
     }
@@ -67,13 +67,13 @@ export default function SearchCompetence({
   // fall back to "all" so the user does not see an empty result list.
   // The original typeFilter state is not changed.
   const activeFilter: TypeFilter =
-  typeFilter !== 'all' && counts[typeFilter] === 0 ? 'all' : typeFilter
+    typeFilter !== 'all' && counts[typeFilter] === 0 ? 'all' : typeFilter
 
   const filtered = useMemo(
-  () =>
-    activeFilter === 'all'
-      ? [...matchingSearch]
-      : matchingSearch.filter((c) => c.type === activeFilter),
+    () =>
+      activeFilter === 'all'
+        ? [...matchingSearch]
+        : matchingSearch.filter((c) => c.type === activeFilter),
     [matchingSearch, activeFilter]
 )
   // "All" is always shown, while individual types are shown only

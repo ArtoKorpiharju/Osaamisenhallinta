@@ -7,10 +7,12 @@ import { FavoriteStarIcon } from './FavoriteStar'
 interface QualificationLegendProps {
   /** Text next to the star. Defaults to the "My favorite" translation. */
   favoriteLabel?: string
+  showFavorite?: boolean
 }
 
 export default function QualificationLegend({
   favoriteLabel,
+  showFavorite = true,
 }: QualificationLegendProps) {
   const { t } = useTranslation()
 
@@ -30,12 +32,14 @@ export default function QualificationLegend({
           = {t('employeeOverview.qualifications.employerRequirement')}
         </Typography>
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <FavoriteStarIcon />
-        <Typography sx={{ fontSize: 13 }}>
-          = {favoriteLabel ?? t('employeeOverview.qualifications.favorite')}
-        </Typography>
-      </Box>
+      {showFavorite && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <FavoriteStarIcon />
+          <Typography sx={{ fontSize: 13 }}>
+            = {favoriteLabel ?? t('employeeOverview.qualifications.favorite')}
+          </Typography>
+        </Box>
+      )}
     </Box>
   )
 }

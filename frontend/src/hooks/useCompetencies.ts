@@ -79,8 +79,8 @@ export default function useCompetencies(userId: number | undefined) {
     setCompetencies(await fetchEmployeeCompetencies(userId))
   }, [userId])
 
-    const run = useCallback(
-      async (
+  const run = useCallback(
+    async (
       action: () => Promise<unknown>,
       fallbackKey: string,
       statusKeys: Record<number, string> = {}

@@ -1,5 +1,7 @@
 services:
   frontend:
+    image: osaamisenhallinta-frontend:1.0.0
+    # Needed for CI e2e tests. If image does not exist, this will fallback to building it.
     build: ./frontend
     ports:
       - "5173:80" # Frontend UI (nginx listens port 80)
@@ -9,6 +11,8 @@ services:
     restart: unless-stopped
 
   backend:
+    image: osaamisenhallinta-backend:1.0.0
+    # Needed for CI e2e tests. If image does not exist, this will fallback to building it.
     build: ./backend
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}

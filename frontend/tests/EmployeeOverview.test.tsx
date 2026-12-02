@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router'
 import EmployeeOverview from '../src/pages/employee/Overview'
 import MyQualifications from '../src/components/EmployeeOverview/MyQualifications'
 import ActionRequired from '../src/components/EmployeeOverview/ActionRequired'
+import EmployeeOverviewView from '../src/components/EmployeeViews/EmployeeOverviewView'
 import type {
   ActionRequiredItem,
   EmployeeQualification,
@@ -79,6 +80,10 @@ const fakeActionItems: ActionRequiredItem[] = [
   },
 ]
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('EmployeeOverview', () => {
   // Test the page loading
   it('shows the summary, qualifications and required actions', () => {
@@ -105,6 +110,49 @@ describe('EmployeeOverview', () => {
     expect(screen.getByTestId('current-path')).toHaveTextContent(
       '/employee/Qualifications'
     )
+  })
+
+  // The employee's overview has the favorites as well as the critical
+  // qualifications. The supervisor's dialog leaves the favorites out.
+  it('shows the favorite qualifications to the employee', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              id: 3,
+              firstName: 'Mika',
+              lastName: 'Niemi',
+              email: 'mika.niemi@example.com',
+              role: 'EMPLOYEE',
+              qualifications: [
+                {
+                  employeeQualificationId: 101,
+                  qualificationId: 1,
+                  qualificationName: 'Qualification 1',
+                  favourite: true,
+                  critical: false,
+                  validUntil: null,
+                  status: 'NOT_QUALIFIED',
+                  totalRequirementsCount: 0,
+                  metRequirementsCount: 0,
+                  requiredCompetencies: [],
+                },
+              ],
+            }),
+        })
+      )
+    )
+
+    render(
+      <EmployeeOverviewView userId={3} onOpenQualifications={vi.fn()} />
+    )
+
+    expect(await screen.findByText('Qualification 1')).toBeInTheDocument()
+    expect(screen.getByTitle('Primary qualification')).toBeInTheDocument()
   })
 
   // Test qualifications table component

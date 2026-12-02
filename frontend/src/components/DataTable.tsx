@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { Paper, Typography } from '@mui/material'
 import {
   DataGrid,
@@ -6,6 +6,7 @@ import {
   type GridRowParams,
   type GridValidRowModel,
 } from '@mui/x-data-grid'
+import { tones } from '../config/tones'
 
 export interface DataTableColumn<T extends GridValidRowModel> {
   id: string
@@ -17,18 +18,22 @@ export interface DataTableColumn<T extends GridValidRowModel> {
 
 interface DataTableProps<T extends GridValidRowModel> {
   title?: string
+  ariaLabel?: string
   columns: DataTableColumn<T>[]
   rows: T[]
   getRowId: (row: T) => string | number
   onRowClick?: (row: T) => void
+  noRowsOverlay?: ComponentType
 }
 
 function DataTable<T extends GridValidRowModel>({
   title,
+  ariaLabel,
   columns,
   rows,
   getRowId,
   onRowClick,
+  noRowsOverlay,
 }: DataTableProps<T>) {
   const gridColumns: GridColDef<T>[] = columns.map((column) => ({
     field: column.id,
@@ -53,8 +58,8 @@ function DataTable<T extends GridValidRowModel>({
           component="h2"
           variant="h6"
           sx={{
-            backgroundColor: '#e6eef5',
-            color: '#5f6368',
+            backgroundColor: tones.info.background,
+            color: tones.info.main,
             fontWeight: 700,
             paddingX: 3,
             paddingY: 2,
@@ -66,7 +71,9 @@ function DataTable<T extends GridValidRowModel>({
       )}
 
       <DataGrid
+        aria-label={ariaLabel}
         rows={rows}
+        slots={noRowsOverlay ? { noRowsOverlay } : undefined}
         columns={gridColumns}
         getRowId={getRowId}
         hideFooter
@@ -90,6 +97,15 @@ function DataTable<T extends GridValidRowModel>({
           '& .MuiDataGrid-row:hover': {
             backgroundColor: '#dbeafe',
           },
+          ...(onRowClick && {
+            '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
+              outline: 'none',
+            },
+            '& .MuiDataGrid-row:has(:focus-visible)': {
+              outline: `2px solid ${tones.info.main}`,
+              outlineOffset: -2,
+            },
+          }),
         }}
       />
     </Paper>

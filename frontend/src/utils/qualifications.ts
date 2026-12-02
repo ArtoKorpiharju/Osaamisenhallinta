@@ -1,6 +1,6 @@
 import { statusOrder } from '../config/qualifications'
 import { type CatalogueApiResponse } from '../services/qualifications'
-import { mapCompetencyType } from '../services/employee/employee'
+import { mapCompetencyType } from '../services/competencyType'
 import {
   type EmployeeCompetency,
   type EmployeeQualification,
@@ -9,6 +9,16 @@ import { type CatalogueQualification } from '../types/qualifications'
 
 // Qualifications without an expiry date go last.
 const NO_EXPIRY = '9999-12-31'
+
+// Kelpoisuudella on puuttuva tai vanhentunut osaaminen.
+// Silloin "voimassa asti" ei ole mielekäs, ja sen paikalla näytetään "-".
+export const hasInvalidCompetency = (
+  qualification: Pick<EmployeeQualification, 'requiredCompetencies'>
+) =>
+  qualification.requiredCompetencies.some(
+    (competency) =>
+      competency.status === 'missing' || competency.status === 'expired'
+  )
 
 // Critical first, then most urgent status, earliest expiry, and name.
 export const compareQualifications = <T extends EmployeeQualification>(

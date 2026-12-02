@@ -1,21 +1,22 @@
 import { isIsoDate, isRecord } from '../../utils/validators'
 import {
+  isCompetencyTypeApiResponse,
+  mapCompetencyType,
+  type CompetencyTypeApiResponse,
+} from '../competencyType'
+import {
   type EmployeeCompetency,
   type EmployeeQualification,
   type QualificationStatus,
   type RenewalPlan,
   type CompetencyStatus,
-  type CompetencyType,
 } from '../../types/overview'
 
 type QualificationStatusApiResponse =
   'NOT_QUALIFIED' | 'EXPIRING_SOON' | 'QUALIFIED'
 
-type CompetencyStatusApiResponse =
+export type CompetencyStatusApiResponse =
   'EXPIRED' | 'MISSING' | 'EXPIRING_SOON' | 'VALID'
-
-export type CompetencyTypeApiResponse =
-  'TRAINING' | 'LICENSE' | 'CERTIFICATION' | 'SKILL' | 'OTHER'
 
 export interface RenewalPlanApiResponse {
   id: number
@@ -68,18 +69,6 @@ export function isCompetencyStatusApiResponse(
     value === 'MISSING' ||
     value === 'EXPIRING_SOON' ||
     value === 'VALID'
-  )
-}
-
-export function isCompetencyTypeApiResponse(
-  value: unknown
-): value is CompetencyTypeApiResponse {
-  return (
-    value === 'TRAINING' ||
-    value === 'LICENSE' ||
-    value === 'CERTIFICATION' ||
-    value === 'SKILL' ||
-    value === 'OTHER'
   )
 }
 
@@ -163,7 +152,7 @@ function mapQualificationStatus(
 
 // Maps a qualification status from the API response to the frontend
 // QualificationStatus type.
-function mapCompetencyStatus(
+export function mapCompetencyStatus(
   status: CompetencyStatusApiResponse
 ): CompetencyStatus {
   switch (status) {
@@ -175,21 +164,6 @@ function mapCompetencyStatus(
       return 'expiringSoon'
     case 'VALID':
       return 'valid'
-  }
-}
-
-export function mapCompetencyType(type: CompetencyTypeApiResponse): CompetencyType {
-  switch (type) {
-    case 'TRAINING':
-      return 'training'
-    case 'LICENSE':
-      return 'license'
-    case 'CERTIFICATION':
-      return 'certification'
-    case 'SKILL':
-      return 'skill'
-    case 'OTHER':
-      return 'other'
   }
 }
 

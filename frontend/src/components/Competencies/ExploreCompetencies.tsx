@@ -1,11 +1,21 @@
 import { useMemo, useState } from 'react'
 import { alpha } from '@mui/material/styles'
-import {Box, Button, Chip, InputAdornment, TablePagination, TextField, Tooltip, Typography,
+import {
+  Box,
+  Button,
+  Chip,
+  InputAdornment,
+  TablePagination,
+  TextField,
+  Tooltip,
+  Typography,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
-import ExpandableTable, {type ExpandableTableColumn, type SortState,
+import ExpandableTable, {
+  type ExpandableTableColumn,
+  type SortState,
 } from '../ExpandableTable'
 import CompetenceDetailDialog from '../Qualifications/CompetenceDetailDialog'
 import { tones } from '../../config/tones'
@@ -17,7 +27,7 @@ type TypeFilter = CompetencyType | 'all'
 
 // Order of the chips after "All".
 const typeOrder: CompetencyType[] = [
-  'certification',
+  'certificate',
   'license',
   'skill',
   'training',
@@ -63,10 +73,9 @@ export default function ExploreCompetencies({
   }, [competencies, search, t])
 
   const counts = useMemo(() => {
-    const result = Object.fromEntries(typeOrder.map((type) => [type, 0])) as Record<
-      CompetencyType,
-      number
-    >
+    const result = Object.fromEntries(
+      typeOrder.map((type) => [type, 0])
+    ) as Record<CompetencyType, number>
     for (const c of matchingSearch) result[c.type]++
     return result
   }, [matchingSearch])
@@ -241,6 +250,7 @@ export default function ExploreCompetencies({
       >
         <ExpandableTable
           ariaLabel={t('competencies.explore.tableAriaLabel')}
+          minWidth={480}
           rows={pageRows}
           columns={columns}
           getRowId={(c) => String(c.competencyId)}

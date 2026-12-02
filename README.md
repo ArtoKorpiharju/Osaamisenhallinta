@@ -34,6 +34,22 @@ POSTGRES_PASSWORD=password
 docker compose up --build
 ```
 
+Alternatively if downloading the images online (tar.gz):
+
+2.1 move to the same directory with the images.
+
+2.2 Load the images to docker
+
+```bash
+docker load -i <file_name>
+```
+
+2.3 Go back project root folder and run the application:
+
+```bash
+docker compose up --no-build
+```
+
 3. Open `http://localhost:5173`.
 
 ## Tests

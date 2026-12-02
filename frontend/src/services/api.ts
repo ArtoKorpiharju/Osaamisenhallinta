@@ -1,6 +1,7 @@
 // Error thrown when an API request receives a non-success HTTP response.
 // Stores the response status code for status-specific handling.
-class ApiError extends Error {
+// Exported for testing purposes, so that tests can simulate API errors without making real requests.
+export class ApiError extends Error {
   public readonly status: number // HTTP status code returned by the API
 
   constructor(status: number) {
@@ -23,12 +24,25 @@ export function getApiErrorMessage(
   return fallbackMessage
 }
 
-// Fetch data from the API and return it as a Promise of unknown type.
-export async function fetchApiData(path: string): Promise<unknown> {
-  const response = await fetch(path)
+// Send an API request and return its JSON response, or undefined if there is no body.
+export async function fetchApiData(
+  path: string,
+  options?: RequestInit
+): Promise<unknown> {
+  let response: Response
+
+  if (options === undefined) {
+    response = await fetch(path)
+  } else {
+    response = await fetch(path, options)
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status)
+  }
+
+  if (response.status === 204) {
+    return undefined
   }
 
   const data: unknown = await response.json()

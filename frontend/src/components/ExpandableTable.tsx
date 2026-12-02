@@ -1,6 +1,7 @@
 import { Fragment, type KeyboardEvent, type ReactNode, useState } from 'react'
 
 import {
+  Box,
   Collapse,
   Table,
   TableBody,
@@ -42,7 +43,20 @@ interface ExpandableTableProps<T> {
   sort?: SortState
   onSortChange?: (sort: SortState) => void
   defaultExpandedIds?: readonly string[]
+  /** Minimum table width in px. On narrower screens the table scrolls sideways */
+  minWidth?: number
+  /** Keeps the first column in view while the table is scrolled sideways */
+  stickyFirstColumn?: boolean
 }
+
+// The sticky cell needs an opaque background, otherwise the scrolled
+// columns show through it. Body cells inherit the (hoverable) row colour.
+const stickyCellSx = {
+  position: 'sticky',
+  left: 0,
+  zIndex: 1,
+  boxShadow: '1px 0 0 #d5dee7',
+} as const
 
 function sortRows<T>(
   rows: readonly T[],
@@ -94,6 +108,8 @@ export default function ExpandableTable<T>({
   sort,
   onSortChange,
   defaultExpandedIds,
+  minWidth,
+  stickyFirstColumn = false,
 }: ExpandableTableProps<T>) {
   const { t } = useTranslation()
 
@@ -165,148 +181,159 @@ export default function ExpandableTable<T>({
     }
   }
 
+  const isSticky = (index: number) => stickyFirstColumn && index === 0
+
   return (
-    <Table
-      size="small"
-      aria-label={ariaLabel}
-      sx={{
-        tableLayout: 'fixed',
-        backgroundColor: '#ffffff',
-      }}
-    >
-      <colgroup>
-        {columns.map((column) => (
-          <col key={column.id} style={{ width: column.width }} />
-        ))}
-      </colgroup>
+    // Scrolls sideways when the table is wider than its container.
+    <Box sx={{ overflowX: 'auto' }}>
+      <Table
+        size="small"
+        aria-label={ariaLabel}
+        sx={{
+          tableLayout: 'fixed',
+          backgroundColor: '#ffffff',
+          minWidth,
+        }}
+      >
+        <colgroup>
+          {columns.map((column) => (
+            <col key={column.id} style={{ width: column.width }} />
+          ))}
+        </colgroup>
 
-      {!hideHeader && (
-        <TableHead>
-          <TableRow>
-            {columns.map((column) => (
-              <TableCell
-                key={column.id}
-                align={column.align}
-                sortDirection={sortBy === column.id ? sortDirection : false}
-                sx={{
-                  py: 1.5,
-                  bgcolor: '#e4edf5',
-                  color: '#174f83',
-                  typography: 'subtitle2',
-                  borderBottom: '1px solid #e0e3e8',
-                  '& .MuiTableSortLabel-root': {
-                    color: '#174f83',
-                  },
-                  '& .MuiTableSortLabel-root:hover': {
-                    color: '#174f83',
-                  },
-                  '& .MuiTableSortLabel-root.Mui-active': {
-                    color: '#174f83',
-                  },
-                }}
-              >
-                {column.sortValue ? (
-                  <TableSortLabel
-                    active={sortBy === column.id}
-                    direction={sortBy === column.id ? sortDirection : 'asc'}
-                    onClick={() => {
-                      handleSort(column)
-                    }}
-                  >
-                    {column.label}
-                  </TableSortLabel>
-                ) : (
-                  column.label
-                )}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-      )}
-
-      <TableBody>
-        {rows.length === 0 ? (
-          <TableRow>
-            <TableCell
-              colSpan={columns.length}
-              align="center"
-              sx={{ py: 3, borderBottom: 'none' }}
-            >
-              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {emptyMessage ?? t('common.noData')}
-              </Typography>
-            </TableCell>
-          </TableRow>
-        ) : (
-          sortedRows.map((row) => {
-            const id = getRowId(row)
-            const expanded = expandedIds.has(id)
-
-            return (
-              <Fragment key={id}>
-                <TableRow
-                  tabIndex={interactive ? 0 : undefined}
-                  onClick={
-                    interactive
-                      ? () => {
-                          activate(row)
-                        }
-                      : undefined
-                  }
-                  onKeyDown={
-                    interactive
-                      ? (event) => {
-                          handleKeyDown(event, row)
-                        }
-                      : undefined
-                  }
+        {!hideHeader && (
+          <TableHead>
+            <TableRow>
+              {columns.map((column, index) => (
+                <TableCell
+                  key={column.id}
+                  align={column.align}
+                  sortDirection={sortBy === column.id ? sortDirection : false}
                   sx={{
-                    cursor: 'pointer',
-                    backgroundColor: '#ffffff',
-                    '& > .MuiTableCell-root': {
-                      borderBottom: '1px solid #d5dee7',
+                    py: 1.5,
+                    bgcolor: '#e4edf5',
+                    color: '#174f83',
+                    typography: 'subtitle2',
+                    borderBottom: '1px solid #e0e3e8',
+                    '& .MuiTableSortLabel-root': {
+                      color: '#174f83',
                     },
-                    '&:hover': {
-                      backgroundColor: '#d6e5f1',
+                    '& .MuiTableSortLabel-root:hover': {
+                      color: '#174f83',
                     },
-                    '&:focus-visible': {
-                      outline: '2px solid #174f83',
-                      outlineOffset: -2,
+                    '& .MuiTableSortLabel-root.Mui-active': {
+                      color: '#174f83',
                     },
+                    ...(isSticky(index) && stickyCellSx),
                   }}
                 >
-                  {columns.map((column) => (
-                    <TableCell
-                      key={column.id}
-                      align={column.align}
-                      sx={{
-                        py: 1.25,
-                        typography: 'subtitle2',
-                        borderBottom: '1px solid #d5dee7',
+                  {column.sortValue ? (
+                    <TableSortLabel
+                      active={sortBy === column.id}
+                      direction={sortBy === column.id ? sortDirection : 'asc'}
+                      onClick={() => {
+                        handleSort(column)
                       }}
                     >
-                      {column.render(row, { expanded })}
-                    </TableCell>
-                  ))}
-                </TableRow>
-
-                {renderExpanded !== undefined && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      sx={{ p: 0, borderBottom: 'none' }}
-                    >
-                      <Collapse in={expanded} timeout="auto" unmountOnExit>
-                        {renderExpanded(row)}
-                      </Collapse>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </Fragment>
-            )
-          })
+                      {column.label}
+                    </TableSortLabel>
+                  ) : (
+                    column.label
+                  )}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
         )}
-      </TableBody>
-    </Table>
+
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                align="center"
+                sx={{ py: 3, borderBottom: 'none' }}
+              >
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {emptyMessage ?? t('common.noData')}
+                </Typography>
+              </TableCell>
+            </TableRow>
+          ) : (
+            sortedRows.map((row) => {
+              const id = getRowId(row)
+              const expanded = expandedIds.has(id)
+
+              return (
+                <Fragment key={id}>
+                  <TableRow
+                    tabIndex={interactive ? 0 : undefined}
+                    onClick={
+                      interactive
+                        ? () => {
+                            activate(row)
+                          }
+                        : undefined
+                    }
+                    onKeyDown={
+                      interactive
+                        ? (event) => {
+                            handleKeyDown(event, row)
+                          }
+                        : undefined
+                    }
+                    sx={{
+                      cursor: 'pointer',
+                      backgroundColor: '#ffffff',
+                      '& > .MuiTableCell-root': {
+                        borderBottom: '1px solid #d5dee7',
+                      },
+                      '&:hover': {
+                        backgroundColor: '#d6e5f1',
+                      },
+                      '&:focus-visible': {
+                        outline: '2px solid #174f83',
+                        outlineOffset: -2,
+                      },
+                    }}
+                  >
+                    {columns.map((column, index) => (
+                      <TableCell
+                        key={column.id}
+                        align={column.align}
+                        sx={{
+                          py: 1.25,
+                          typography: 'subtitle2',
+                          borderBottom: '1px solid #d5dee7',
+                          ...(isSticky(index) && {
+                            ...stickyCellSx,
+                            backgroundColor: 'inherit',
+                          }),
+                        }}
+                      >
+                        {column.render(row, { expanded })}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+
+                  {renderExpanded !== undefined && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length}
+                        sx={{ p: 0, borderBottom: 'none' }}
+                      >
+                        <Collapse in={expanded} timeout="auto" unmountOnExit>
+                          {renderExpanded(row)}
+                        </Collapse>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
+              )
+            })
+          )}
+        </TableBody>
+      </Table>
+    </Box>
   )
 }

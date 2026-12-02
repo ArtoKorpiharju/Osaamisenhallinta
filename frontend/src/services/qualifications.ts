@@ -3,7 +3,7 @@ import { isRecord } from '../utils/validators'
 import {
   isCompetencyTypeApiResponse,
   type CompetencyTypeApiResponse,
-} from './employee/employee'
+} from './competencyType'
 
 export interface CatalogueApiResponse {
   qualificationId: number
