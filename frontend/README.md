@@ -80,3 +80,4 @@ npm run dev
 - `npm run lint`: run ESLint
 - `npm run format`: run Prettier
 - `npm run test`: run unit tests
+- `npm run coverage`: unit test coverage report
