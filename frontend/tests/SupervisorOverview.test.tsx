@@ -12,6 +12,29 @@ import SupervisorOverview from '../src/pages/supervisor/Overview'
 import UpcomingExpirationsTable, {
   type ExpirationItem,
 } from '../src/components/SupervisorOverview/InvalidAndExpiringCompetenciesTable'
+import { type UnitPerson } from '../src/types/overview'
+
+// The dialog's own views are tested in EmployeeDialog.test
+vi.mock('../src/components/MyUnit/EmployeeDialog', () => ({
+  default: ({
+    employee,
+    competencyId,
+    open,
+    onClose,
+  }: {
+    employee: UnitPerson | null
+    competencyId?: number
+    open: boolean
+    onClose: () => void
+  }) =>
+    open && employee ? (
+      <div role="dialog" aria-label="Employee dialog">
+        Employee {employee.id} {employee.firstName} {employee.lastName},
+        competency {String(competencyId)}
+        <button onClick={onClose}>Close</button>
+      </div>
+    ) : null,
+}))
 
 // Render page at the given path with Router
 function renderWithRouter(page: ReactElement, path: string, unitId?: number) {
@@ -48,19 +71,25 @@ function getSummaryCard(title: string) {
 const fakeExpirations: ExpirationItem[] = [
   {
     id: 1,
+    employeeId: 5,
+    competencyId: 2,
     employee: 'Tere Tellava',
     competency: 'Truck training',
     expires: '15.11.2026',
     urgencyDays: 13,
     renewalPlan: null,
+    status: 'expired',
   },
   {
     id: 2,
+    employeeId: 6,
+    competencyId: 3,
     employee: 'Pena Penava',
     competency: 'Forklift training',
     expires: '10.01.2027',
     urgencyDays: 70,
     renewalPlan: '21.12.2026',
+    status: 'expiringSoon',
   },
 ]
 
@@ -165,7 +194,7 @@ describe('SupervisorOverview', () => {
     // Upcoming expirations table
     expect(
       screen.getByRole('heading', {
-        name: 'Invalid or soon-expiring competencies',
+        name: 'Invalid, soon-expiring, or missing competencies',
       })
     ).toBeInTheDocument()
   })
@@ -182,7 +211,7 @@ describe('SupervisorOverview', () => {
       '/api/units/7/at-risk-critical-qualification-items'
     )
     await waitFor(() => {
-      expect(screen.getAllByRole('row')).toHaveLength(5)
+      expect(screen.getAllByRole('row')).toHaveLength(6)
     })
 
     // Summary counts each employee competency once
@@ -197,9 +226,17 @@ describe('SupervisorOverview', () => {
       within(getSummaryCard('Planned renewals')).getByText('2')
     ).toBeInTheDocument()
 
-    // Missing competencies have no expiration date, so they are not in the table.
-    // Rows are sorted by expiration date, then by employee name.
-    const [, mikaFire, mikaForklift, john, anna] = screen.getAllByRole('row')
+    // Missing competencies appear first, then sorted by expiration date, then by employee name.
+    const [, johnMissing, mikaFire, mikaForklift, john, anna] =
+      screen.getAllByRole('row')
+
+    expect(within(johnMissing).getByText('John Employee')).toBeInTheDocument()
+    expect(
+      within(johnMissing).getByText('Incident Reporting')
+    ).toBeInTheDocument()
+    expect(within(johnMissing).getByText('Not completed')).toBeInTheDocument()
+    expect(within(johnMissing).getByText('0d')).toBeInTheDocument()
+    expect(within(johnMissing).getByText('Not planned')).toBeInTheDocument()
 
     expect(within(mikaFire).getByText('Mika Niemi')).toBeInTheDocument()
     expect(
@@ -224,6 +261,31 @@ describe('SupervisorOverview', () => {
     expect(within(anna).getByText('Anna Korhonen')).toBeInTheDocument()
     expect(within(anna).getByText('15.12.2026')).toBeInTheDocument()
     expect(within(anna).getByText('Not planned')).toBeInTheDocument()
+  })
+
+  it("opens the clicked competency in the employee's dialog", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 15, 12))
+    const fetchMock = mockFetch({ ok: true, data: fakeExpiringCompetencies })
+
+    renderWithRouter(<SupervisorOverview />, '/supervisor/overview', 7)
+
+    fireEvent.click(await screen.findByText('Forklift License'))
+
+    expect(
+      screen.getByRole('heading', { name: 'Supervisor Overview' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('dialog', { name: 'Employee dialog' })
+    ).toHaveTextContent('Employee 3 Mika Niemi, competency 4')
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+    expect(screen.getByText('Forklift License')).toBeInTheDocument()
   })
 
   it('shows an error when the unit cannot be found', async () => {

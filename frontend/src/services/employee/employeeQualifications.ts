@@ -55,3 +55,16 @@ export async function updateQualificationFavourite(
     { favourite }
   )
 }
+
+// Update the critical flag of an assigned qualification.
+export async function updateQualificationCritical(
+  employeeId: number,
+  employeeQualificationId: number,
+  isCritical: boolean
+): Promise<void> {
+  await sendApiRequest(
+    `/api/employees/${String(employeeId)}/qualifications/${String(employeeQualificationId)}/critical`,
+    'PATCH',
+    { isCritical }
+  )
+}

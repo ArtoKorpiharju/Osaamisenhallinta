@@ -6,23 +6,10 @@ import { type OverviewSummary } from '../../types/overview'
 
 interface SummaryCardsProps {
   summary: OverviewSummary
-  onViewDetails?: (key: keyof OverviewSummary) => void
 }
 
-export default function SummaryCards({
-  summary,
-  onViewDetails,
-}: SummaryCardsProps) {
+export default function SummaryCards({ summary }: SummaryCardsProps) {
   const { t } = useTranslation()
-  const actionFor = (key: keyof OverviewSummary) =>
-    onViewDetails
-      ? {
-          actionLabel: t('employeeOverview.viewAllDetails'),
-          onAction: () => {
-            onViewDetails(key)
-          },
-        }
-      : {}
 
   return (
     <Box
@@ -42,28 +29,24 @@ export default function SummaryCards({
         description={t('employeeOverview.summary.invalid.description')}
         highlight={t('employeeOverview.summary.invalid.highlight')}
         tone="danger"
-        {...actionFor('outdated')}
       />
       <StatCard
         title={t('employeeOverview.summary.expiringSoon.title')}
         value={summary.expiring}
         description={t('employeeOverview.summary.expiringSoon.description')}
         tone="warning"
-        {...actionFor('expiring')}
       />
       <StatCard
         title={t('employeeOverview.summary.requireAction.title')}
         value={summary.missingRenewals}
         description={t('employeeOverview.summary.requireAction.description')}
         tone="renewal"
-        {...actionFor('missingRenewals')}
       />
       <StatCard
         title={t('employeeOverview.summary.plannedRenewals.title')}
         value={summary.plannedRenewals}
         description={t('employeeOverview.summary.plannedRenewals.description')}
         tone="success"
-        {...actionFor('plannedRenewals')}
       />
     </Box>
   )

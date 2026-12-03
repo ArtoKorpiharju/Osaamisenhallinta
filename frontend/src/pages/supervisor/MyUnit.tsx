@@ -74,6 +74,7 @@ export default function SupervisorMyUnit() {
 
   const [dialogEmployee, setDialogEmployee] = useState<UnitPerson | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
 
   // Remember the data to lessen the need for API calls
   const items = useMemo(
@@ -85,9 +86,17 @@ export default function SupervisorMyUnit() {
   useEffect(() => {
     if (unitId === undefined) return
 
+    // Ignore a late response if a newer fetch has started.
+    let ignore = false
+
     fetchUnitDetails(unitId)
-      .then(setUnit)
+      .then((data) => {
+        if (ignore) return
+        setUnit(data)
+        setError(null)
+      })
       .catch((err: unknown) => {
+        if (ignore) return
         setError(
           getApiErrorMessage(err, 'Could not load unit data', {
             400: 'Bad request for unit data',
@@ -96,9 +105,13 @@ export default function SupervisorMyUnit() {
         )
       })
       .finally(() => {
-        setLoading(false)
+        if (!ignore) setLoading(false)
       })
-  }, [unitId])
+
+    return () => {
+      ignore = true
+    }
+  }, [unitId, reloadCount])
 
   // Page container
   return (
@@ -107,7 +120,7 @@ export default function SupervisorMyUnit() {
 
       {error && <Alert severity="error">{error}</Alert>}
       {loading && unitId !== undefined && (
-        <Alert severity="info">Fetching unit data…</Alert>
+        <Alert severity="info">{t('myUnit.loading')}</Alert>
       )}
 
       <Stack
@@ -152,6 +165,7 @@ export default function SupervisorMyUnit() {
         open={dialogOpen}
         onClose={() => {
           setDialogOpen(false)
+          setReloadCount((count) => count + 1)
         }}
       />
     </PageContainer>

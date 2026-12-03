@@ -20,6 +20,7 @@ interface MyQualificationsProps {
   qualifications: readonly EmployeeQualification[]
   onViewAll?: () => void
   onQualificationClick?: (qualification: EmployeeQualification) => void
+  showFavorites?: boolean
 }
 
 // Returns true when at least one required competency is missing.
@@ -50,6 +51,7 @@ export default function MyQualifications({
   qualifications,
   onViewAll,
   onQualificationClick,
+  showFavorites = true,
 }: MyQualificationsProps) {
   const { t } = useTranslation()
 
@@ -96,7 +98,7 @@ export default function MyQualifications({
 
           {qualification.name}
 
-          {qualification.isFavourite && (
+          {showFavorites && qualification.isFavourite && (
             <StarIcon
               fontSize="small"
               titleAccess={t(
@@ -178,7 +180,7 @@ export default function MyQualifications({
           height: '100%',
         }}
       >
-        <QualificationLegend />
+        <QualificationLegend showFavorite={showFavorites} />
 
         <Box sx={{ flex: 1, minHeight: 0 }}>
           <GenericTable

@@ -2,7 +2,6 @@ package com.osaamisenhallinta.unit;
 
 import com.osaamisenhallinta.employee.EmployeeCompetency;
 import com.osaamisenhallinta.employee.EmployeeQualification;
-import com.osaamisenhallinta.employee.EmployeeQualificationRepository;
 import com.osaamisenhallinta.qualification.QualificationEvaluationResult;
 import com.osaamisenhallinta.qualification.QualificationEvaluator;
 import com.osaamisenhallinta.qualification.QualificationStatus;
@@ -28,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class UnitService {
 
   private final UserRepository userRepository;
-  private final EmployeeQualificationRepository employeeQualificationRepository;
   private final QualificationEvaluator qualificationEvaluator;
   private final UnitRepository unitRepository;
 

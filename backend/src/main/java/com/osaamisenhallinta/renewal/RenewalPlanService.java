@@ -2,7 +2,6 @@ package com.osaamisenhallinta.renewal;
 
 import com.osaamisenhallinta.employee.EmployeeCompetency;
 import com.osaamisenhallinta.employee.EmployeeCompetencyRepository;
-import com.osaamisenhallinta.employee.EmployeeCompetencyService;
 import com.osaamisenhallinta.renewal.dto.RenewalPlanDto;
 import com.osaamisenhallinta.renewal.dto.RenewalPlanRequestDto;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 public class RenewalPlanService {
-  private final EmployeeCompetencyService employeeCompetencyService;
   private final RenewalPlanRepository renewalPlanRepository;
   private final EmployeeCompetencyRepository employeeCompetencyRepository;
 

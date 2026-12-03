@@ -1,4 +1,4 @@
-import { Box, Link, Paper, Typography } from '@mui/material'
+import { Box, Paper, Typography } from '@mui/material'
 
 import { type Tone, tones } from '../config/tones'
 
@@ -9,8 +9,6 @@ interface StatCardProps {
   tone: Tone
   // Text under the description e.g Requires attention.
   highlight?: string
-  actionLabel?: string
-  onAction?: () => void
 }
 
 export default function StatCard({
@@ -19,8 +17,6 @@ export default function StatCard({
   description,
   tone,
   highlight,
-  actionLabel,
-  onAction,
 }: StatCardProps) {
   const color = tones[tone].main
 
@@ -59,21 +55,6 @@ export default function StatCard({
           )}
         </Box>
       </Box>
-
-      {actionLabel !== undefined && onAction !== undefined && (
-        <Link
-          component="button"
-          type="button"
-          variant="caption"
-          underline="always"
-          onClick={() => {
-            onAction()
-          }}
-          sx={{ alignSelf: 'flex-end', color: '#174f83' }}
-        >
-          {actionLabel}
-        </Link>
-      )}
     </Paper>
   )
 }
