@@ -8,7 +8,6 @@ import {
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'
-
 import { tones } from '../../config/tones'
 
 interface RemoveCompetencyDialogProps {
@@ -26,6 +25,8 @@ export default function RemoveCompetencyDialog({
 }: RemoveCompetencyDialogProps) {
   const { t } = useTranslation()
 
+  // Displays the confirmation dialog only when open is true.
+  // Closing the dialog through the backdrop or Escape also triggers onCancel.
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
       <DialogTitle sx={{ typography: 'h5', textAlign: 'center', pt: 3 }}>
@@ -43,6 +44,7 @@ export default function RemoveCompetencyDialog({
       <DialogActions sx={{ justifyContent: 'center', gap: 4, pb: 3, pt: 2 }}>
         <Button
           variant="contained"
+          // Confirms the removal; the parent component handles the actual action.
           onClick={onConfirm}
           sx={{
             borderRadius: 5,
@@ -55,6 +57,7 @@ export default function RemoveCompetencyDialog({
 
         <Button
           variant="contained"
+          // Closes the dialog without removing the competency.
           onClick={onCancel}
           sx={{
             borderRadius: 5,

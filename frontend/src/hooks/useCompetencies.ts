@@ -25,6 +25,7 @@ export default function useCompetencies(userId: number | undefined) {
   const [catalogueError, setCatalogueError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
+  // Loads the competency catalogue when the hook is mounted.
   useEffect(() => {
     fetchCompetencies()
       .then(setCatalogue)
@@ -35,6 +36,7 @@ export default function useCompetencies(userId: number | undefined) {
       })
   }, [t])
 
+  // Loads competencies assigned to the employee whenever the user ID changes.
   useEffect(() => {
     if (userId === undefined) return
     let ignore = false
@@ -60,6 +62,7 @@ export default function useCompetencies(userId: number | undefined) {
     }
   }, [userId, t])
 
+// Creates a set of competency IDs that are already assigned to the employee.
   const addedIds = useMemo(
     () =>
       new Set(
@@ -70,6 +73,7 @@ export default function useCompetencies(userId: number | undefined) {
     [competencies]
   )
 
+  // Reloads the employee's competencies after a successful API action
   const reload = useCallback(async () => {
     if (userId === undefined) return
     setCompetencies(await fetchEmployeeCompetencies(userId))
@@ -95,6 +99,7 @@ export default function useCompetencies(userId: number | undefined) {
     [reload, t]
   )
 
+  // Assigns a catalogue competency to the employee.
   const addCompetency = useCallback(
     (competency: CatalogueCompetency, issueDate: string) => {
       if (userId === undefined) return Promise.resolve()
@@ -111,6 +116,7 @@ export default function useCompetencies(userId: number | undefined) {
     [userId, run]
   )
 
+  // Removes an assigned competency from the employee.
   const removeCompetency = useCallback(
     (competence: EmployeeCompetency) => {
       const id = competence.employeeCompetencyId
@@ -124,6 +130,7 @@ export default function useCompetencies(userId: number | undefined) {
     [userId, run]
   )
 
+  // Saves a renewal plan or deletes the existing plan when null is provided.
   const saveRenewalPlan = useCallback(
     (competence: EmployeeCompetency, plan: RenewalPlanRequest | null) => {
       const id = competence.employeeCompetencyId
@@ -142,7 +149,7 @@ export default function useCompetencies(userId: number | undefined) {
     },
     [userId, run]
   )
-
+  // Renews a competency by assigning it or updating its issue date.
   const renewCompetency = useCallback(
     (competence: EmployeeCompetency, issueDate: string) => {
       if (userId === undefined) return Promise.resolve()
@@ -165,6 +172,7 @@ export default function useCompetencies(userId: number | undefined) {
     [userId, run]
   )
 
+  // Clears the error shown after an API action.
   const clearActionError = useCallback(() => {
     setActionError(null)
   }, [])

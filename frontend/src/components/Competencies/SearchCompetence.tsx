@@ -1,11 +1,8 @@
 import { type ReactNode, useMemo, useState } from 'react'
-
 import { alpha } from '@mui/material/styles'
 import { Box, Chip, InputAdornment, TextField, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-
 import SearchIcon from '@mui/icons-material/Search'
-
 import { tones } from '../../config/tones'
 import {
   type CompetencyType,
@@ -36,9 +33,12 @@ export default function SearchCompetence({
 }: SearchCompetenceProps) {
   const { t } = useTranslation()
 
+  // Stores the current search query and selected competency type.
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
 
+  // Filters competencies by name or translated competency type.
+  // The result is also used to calculate the counts shown on the filter chips.
   const matchingSearch = useMemo(() => {
     const query = search.trim().toLowerCase()
 
@@ -48,7 +48,7 @@ export default function SearchCompetence({
         t(`competencies.types.${c.type}`).toLowerCase().includes(query)
     )
   }, [competencies, search, t])
-
+  // Calculates how many search results belong to each competency type.
   const counts = useMemo(() => {
     const result: Record<CompetencyType, number> = {
       training: 0,
@@ -63,6 +63,9 @@ export default function SearchCompetence({
     return result
   }, [matchingSearch])
 
+  // If the selected type has no matches after searching,
+  // fall back to "all" so the user does not see an empty result list.
+  // The original typeFilter state is not changed.
   const activeFilter: TypeFilter =
     typeFilter !== 'all' && counts[typeFilter] === 0 ? 'all' : typeFilter
 
@@ -72,14 +75,14 @@ export default function SearchCompetence({
         ? [...matchingSearch]
         : matchingSearch.filter((c) => c.type === activeFilter),
     [matchingSearch, activeFilter]
-  )
-
+)
+  // "All" is always shown, while individual types are shown only
+  // when the current search has at least one matching competency.
   const chips: { value: TypeFilter; label: string }[] = [
     {
       value: 'all',
       label: `${t('competencies.filters.all')} (${String(matchingSearch.length)})`,
     },
-    // Only show types that have at least one competence.
     ...typeOrder
       .filter((type) => counts[type] > 0)
       .map((type) => ({
@@ -113,6 +116,7 @@ export default function SearchCompetence({
         sx={{ maxWidth: 480, bgcolor: 'action.hover' }}
       />
 
+      {/* Type filter chips with the number of matching competencies. */}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
         {chips.map((chip) => {
           const selected = activeFilter === chip.value
