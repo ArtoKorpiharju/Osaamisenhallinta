@@ -44,8 +44,6 @@ class EmployeeCompetencyServiceTest {
 
   @Mock private RenewalPlanRepository renewalPlanRepository;
 
-  // TO-DO TESTDATAMANAGER -> ADD IDS
-
   private User employee = TestDataFactory.userWithId(
       1L,
       "John",

@@ -3,6 +3,7 @@ package com.osaamisenhallinta.testsupport;
 import com.osaamisenhallinta.competency.Competency;
 import com.osaamisenhallinta.competency.CompetencyType;
 import com.osaamisenhallinta.employee.EmployeeCompetency;
+import com.osaamisenhallinta.employee.EmployeeQualification;
 import com.osaamisenhallinta.qualification.Qualification;
 import com.osaamisenhallinta.user.User;
 import com.osaamisenhallinta.user.UserRole;
@@ -47,5 +48,14 @@ public final class TestDataFactory {
     User user = new User(firstName, lastName, email, role);
     ReflectionTestUtils.setField(user, "id", id);
     return user;
+  }
+
+  /** Constructor with id for employee qualification. */
+  public static EmployeeQualification employeeQualificationWithId(
+      Long id, User employee, Qualification qualification) {
+    EmployeeQualification employeeQualification = new EmployeeQualification(
+        employee, qualification);
+    ReflectionTestUtils.setField(employeeQualification, "id", id);
+    return employeeQualification;
   }
 }
