@@ -59,8 +59,8 @@ const resources = {
         },
         summary: {
           invalid: {
-            title: 'Invalid',
-            description: 'Invalid competencies',
+            title: 'Invalid or missing',
+            description: 'Invalid or missing competencies',
             highlight: 'Requires attention',
           },
           expiringSoon: {
@@ -70,7 +70,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid or soon-expiring competencies that require action',
+              'Invalid, missing, or soon-expiring competencies that require action',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -101,6 +101,7 @@ const resources = {
           empty: 'Nothing needs your attention right now.',
           statuses: {
             expired: 'Invalid',
+            missing: 'Missing',
             expiringSoon: 'Expiring soon',
           },
           actions: {
@@ -117,8 +118,8 @@ const resources = {
         loading: 'Fetching supervisor overview data…',
         summary: {
           invalid: {
-            title: 'Invalid',
-            description: 'Invalid competencies',
+            title: 'Invalid or missing',
+            description: 'Invalid or missing competencies',
             highlight: 'Requires attention',
           },
           expiringSoon: {
@@ -128,7 +129,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid or soon-expiring competencies with no planned actions',
+              'Invalid, missing, or soon-expiring competencies with no planned actions',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -553,8 +554,8 @@ const resources = {
         },
         summary: {
           invalid: {
-            title: 'Ei voimassa',
-            description: 'Ei voimassa olevat osaamiset',
+            title: 'Ei voimassa tai puuttuu',
+            description: 'Ei voimassa olevat tai puuttuvat osaamiset',
             highlight: 'Vaatii huomiota',
           },
           expiringSoon: {
@@ -564,7 +565,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
@@ -595,6 +596,7 @@ const resources = {
           empty: 'Mikään ei vaadi huomiotasi tällä hetkellä.',
           statuses: {
             expired: 'Ei voimassa',
+            missing: 'Puuttuu',
             expiringSoon: 'Vanhentumassa',
           },
           actions: {
@@ -611,8 +613,8 @@ const resources = {
         loading: 'Haetaan esihenkilön yleisnäkymän tietoja…',
         summary: {
           invalid: {
-            title: 'Ei voimassa',
-            description: 'Ei voimassa olevat osaamiset',
+            title: 'Ei voimassa tai puuttuu',
+            description: 'Ei voimassa olevat tai puuttuvat osaamiset',
             highlight: 'Vaatii huomiota',
           },
           expiringSoon: {
@@ -622,7 +624,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
