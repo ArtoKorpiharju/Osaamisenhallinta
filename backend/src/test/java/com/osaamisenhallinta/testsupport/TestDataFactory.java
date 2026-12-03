@@ -5,6 +5,7 @@ import com.osaamisenhallinta.competency.CompetencyType;
 import com.osaamisenhallinta.employee.EmployeeCompetency;
 import com.osaamisenhallinta.employee.EmployeeQualification;
 import com.osaamisenhallinta.qualification.Qualification;
+import com.osaamisenhallinta.unit.Unit;
 import com.osaamisenhallinta.user.User;
 import com.osaamisenhallinta.user.UserRole;
 import java.time.LocalDate;
@@ -57,5 +58,13 @@ public final class TestDataFactory {
         employee, qualification);
     ReflectionTestUtils.setField(employeeQualification, "id", id);
     return employeeQualification;
+  }
+
+  /** Constructor with id for unit. */
+  public static Unit unitWithId(
+      Long id, String name) {
+    Unit unit = new Unit(name);
+    ReflectionTestUtils.setField(unit, "id", id);
+    return unit;
   }
 }
