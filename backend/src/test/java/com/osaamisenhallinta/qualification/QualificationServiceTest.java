@@ -242,6 +242,25 @@ class QualificationServiceTest {
   }
 
   @Test 
+  void updateQualification_ShouldReturnUpdatedQualificationWhenNameUnchanged() {
+    when(qualificationRepository.findById(qualificationEntity.getId()))
+        .thenReturn(Optional.of(qualificationEntity));
+
+    when(competencyRepository.findAllById(Set.of(competencyEntity.getId())))
+        .thenReturn(List.of(competencyEntity));
+
+    QualificationDto result = qualificationService.updateQualification(
+        qualificationEntity.getId(),
+        qualificationEntity.getName(),
+        List.of(competencyEntity.getId())
+    );
+
+    assertEquals(qualificationEntity.getName(), result.qualificationName());
+    verify(qualificationRepository, never()).existsByName(qualificationEntity.getName());
+  }
+
+
+  @Test 
   void updateQualification_ShouldBubbleUpExceptionWhenQualificationNotFound() {
     when(qualificationRepository.findById(qualificationEntity.getId()))
         .thenReturn(Optional.empty());
