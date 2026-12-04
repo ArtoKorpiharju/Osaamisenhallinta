@@ -21,28 +21,21 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 class QualificationRepositoryTest {
-    
+
   @Autowired private QualificationRepository qualificationRepository;
 
   @Autowired private TestEntityManager entityManager;
 
-  private Competency competency = new Competency(
-      "TEST Fire Safety Training", 
-      CompetencyType.TRAINING, 
-      12
-  );
+  private Competency competency =
+      new Competency("TEST Fire Safety Training", CompetencyType.TRAINING, 12);
 
-  private Qualification qualification = new Qualification(
-      "TEST Warehouse Operator",
-      Set.of(competency)
-  );
+  private Qualification qualification =
+      new Qualification("TEST Warehouse Operator", Set.of(competency));
 
   private final Long nonExistingQualificationId = 999L;
 
-  @Container
-  @ServiceConnection
-   static PostgreSQLContainer postgres =
-        new PostgreSQLContainer("postgres:16-alpine");
+  @Container @ServiceConnection
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
   @Test
   void findById_ShouldReturnQualificationWithRequiredCompetencies() {
@@ -52,33 +45,27 @@ class QualificationRepositoryTest {
     entityManager.flush(); // sends pending changes to the database
     entityManager.clear(); // removes entitites from the persistence context
 
-    Optional<Qualification> result = 
-        qualificationRepository.findById(qualification.getId());
+    Optional<Qualification> result = qualificationRepository.findById(qualification.getId());
 
     assertThat(result).isPresent();
-    assertThat(result.get().getRequiredCompetencies())
-        .hasSize(1);
+    assertThat(result.get().getRequiredCompetencies()).hasSize(1);
     assertThat(result.get().getRequiredCompetencies())
         .extracting(Competency::getName)
         .containsExactly("TEST Fire Safety Training");
   }
 
-  @Test 
+  @Test
   void findById_ShouldReturnEmptyWhenQualificationDoesntExist() {
     assertThat(qualificationRepository.findById(nonExistingQualificationId)).isEmpty();
   }
 
-  @Test 
+  @Test
   void findAll_ShouldReturnAllQualificationsWithTheirRequiredCompetencies() {
-    Competency competency2 = new Competency(
-        "TEST First Aid Training", 
-        CompetencyType.TRAINING, 
-        null);
+    Competency competency2 =
+        new Competency("TEST First Aid Training", CompetencyType.TRAINING, null);
 
-    Qualification qualification2 = new Qualification(
-        "TEST First Aid Responder",
-        Set.of(competency2)
-    );
+    Qualification qualification2 =
+        new Qualification("TEST First Aid Responder", Set.of(competency2));
 
     entityManager.persist(competency);
     entityManager.persist(competency2);
@@ -95,7 +82,7 @@ class QualificationRepositoryTest {
     assertThat(result)
         .extracting(Qualification::getName)
         .containsExactlyInAnyOrder(qualification.getName(), qualification2.getName());
-    
+
     assertThat(result)
         .extracting(Qualification::getRequiredCompetencies)
         .allSatisfy(competencies -> assertThat(competencies).hasSize(1));
@@ -106,12 +93,10 @@ class QualificationRepositoryTest {
     List<Qualification> result = qualificationRepository.findAll();
     assertThat(result).isEmpty();
   }
-  
+
   @Test
   void getByIdOrThrow_ShouldThrowWhenQualificationDoesNotExist() {
-    assertThatThrownBy(() -> 
-        qualificationRepository.getByIdOrThrow(nonExistingQualificationId)
-    )
+    assertThatThrownBy(() -> qualificationRepository.getByIdOrThrow(nonExistingQualificationId))
         .isInstanceOf(JpaObjectRetrievalFailureException.class)
         .hasMessageContaining("Qualification not found with id: " + nonExistingQualificationId);
   }

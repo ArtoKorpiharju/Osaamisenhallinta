@@ -33,31 +33,18 @@ class QualificationServiceTest {
 
   @Mock private QualificationRepository qualificationRepository;
 
-  private Competency competencyEntity = TestDataFactory.competencyWithId(
-      1L,
-      "Fire Safety Training",
-      CompetencyType.TRAINING,
-      12
-  );
+  private Competency competencyEntity =
+      TestDataFactory.competencyWithId(1L, "Fire Safety Training", CompetencyType.TRAINING, 12);
 
-  private Competency competencyEntity2 = TestDataFactory.competencyWithId(
-      2L,
-      "Fire Aid Training",
-      CompetencyType.TRAINING,
-      null
-  );
+  private Competency competencyEntity2 =
+      TestDataFactory.competencyWithId(2L, "Fire Aid Training", CompetencyType.TRAINING, null);
 
-  private Qualification qualificationEntity = TestDataFactory.qualificationWithId(
-      1L,
-      "Warehouse Operator",
-      Set.of(competencyEntity)
-  );
+  private Qualification qualificationEntity =
+      TestDataFactory.qualificationWithId(1L, "Warehouse Operator", Set.of(competencyEntity));
 
-  private Qualification updatedQualification = TestDataFactory.qualificationWithId(
-      1L,
-      "New name",
-      Set.of(competencyEntity, competencyEntity2)
-  );
+  private Qualification updatedQualification =
+      TestDataFactory.qualificationWithId(
+          1L, "New name", Set.of(competencyEntity, competencyEntity2));
 
   @Mock private EmployeeQualificationRepository employeeQualificationRepository;
 
@@ -65,61 +52,56 @@ class QualificationServiceTest {
 
   private final Long testCompetencyId = 999L;
 
-    
-  @Test 
+  @Test
   void getQualificationById_ShouldReturnQualificationDtoWhenQualificationExists() {
     when(qualificationRepository.findById(qualificationEntity.getId()))
         .thenReturn(Optional.of(qualificationEntity));
 
-    QualificationDto result = qualificationService
-        .getQualificationById(qualificationEntity.getId());
+    QualificationDto result =
+        qualificationService.getQualificationById(qualificationEntity.getId());
 
     assertNotNull(result);
     assertEquals(qualificationEntity.getId(), result.qualificationId());
     assertEquals(qualificationEntity.getName(), result.qualificationName());
-    assertEquals(qualificationEntity.getRequiredCompetencies().size(),
-        result.requiredCompetencies().size());
-    assertEquals(competencyEntity.getName(), 
-        result.requiredCompetencies().get(0).competencyName());
+    assertEquals(
+        qualificationEntity.getRequiredCompetencies().size(), result.requiredCompetencies().size());
+    assertEquals(competencyEntity.getName(), result.requiredCompetencies().get(0).competencyName());
   }
 
-  @Test 
+  @Test
   void getQualificationById_ShouldBubbleUpExceptionWhenQualificationNotFound() {
     when(qualificationRepository.findById(qualificationEntity.getId()))
         .thenReturn(Optional.empty());
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.getQualificationById(qualificationEntity.getId()));
-      
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> qualificationService.getQualificationById(qualificationEntity.getId()));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 
-  @Test 
+  @Test
   void getAllQualifications_ShouldMapAndReturnAllQualificationsWhenOnlyOneExists() {
-    when(qualificationRepository.findAll())
-        .thenReturn(List.of(qualificationEntity));
+    when(qualificationRepository.findAll()).thenReturn(List.of(qualificationEntity));
 
     List<QualificationDto> result = qualificationService.getAllQualifications();
 
     assertEquals(1, result.size());
   }
 
-  @Test 
+  @Test
   void getAllQualifications_ShouldReturnEmptyListWhenNoneExist() {
-    when(qualificationRepository.findAll())
-        .thenReturn(List.of());
+    when(qualificationRepository.findAll()).thenReturn(List.of());
 
     List<QualificationDto> result = qualificationService.getAllQualifications();
 
     assertTrue(result.isEmpty());
   }
 
-  @Test 
+  @Test
   void getAllQualifications_ShouldMapAndReturnAllQualificationsWhenMultipleExist() {
-    Qualification qualificationEntity2 = new Qualification(
-        "Testing",
-        Set.of(competencyEntity)
-    );
+    Qualification qualificationEntity2 = new Qualification("Testing", Set.of(competencyEntity));
     when(qualificationRepository.findAll())
         .thenReturn(List.of(qualificationEntity, qualificationEntity2));
 
@@ -128,39 +110,38 @@ class QualificationServiceTest {
     assertEquals(2, result.size());
   }
 
-  @Test 
+  @Test
   void createQualification_ShouldReturnQualificationDtoWhenQualificationCreated() {
-    when(qualificationRepository.existsByName(qualificationEntity.getName()))
-        .thenReturn(false);
+    when(qualificationRepository.existsByName(qualificationEntity.getName())).thenReturn(false);
 
     when(competencyRepository.findAllById(Set.of(competencyEntity.getId())))
         .thenReturn(List.of(competencyEntity));
 
-    when(qualificationRepository.save(any(Qualification.class)))
-        .thenReturn(qualificationEntity);
+    when(qualificationRepository.save(any(Qualification.class))).thenReturn(qualificationEntity);
 
-    QualificationDto result = qualificationService.createQualification(
-        qualificationEntity.getName(), 
-        List.of(competencyEntity.getId()));
+    QualificationDto result =
+        qualificationService.createQualification(
+            qualificationEntity.getName(), List.of(competencyEntity.getId()));
 
     assertNotNull(result);
     assertEquals(qualificationEntity.getId(), result.qualificationId());
     assertEquals(qualificationEntity.getName(), result.qualificationName());
-    assertEquals(qualificationEntity.getRequiredCompetencies().size(), 
-        result.requiredCompetencies().size());
+    assertEquals(
+        qualificationEntity.getRequiredCompetencies().size(), result.requiredCompetencies().size());
 
     verify(qualificationRepository).save(any(Qualification.class));
   }
 
   @Test
   void createQualification_ShouldBubbleUpExceptionWhenQualificationExists() {
-    when(qualificationRepository.existsByName(qualificationEntity.getName()))
-        .thenReturn(true);
+    when(qualificationRepository.existsByName(qualificationEntity.getName())).thenReturn(true);
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.createQualification(
-          qualificationEntity.getName(), 
-          List.of(competencyEntity.getId())));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                qualificationService.createQualification(
+                    qualificationEntity.getName(), List.of(competencyEntity.getId())));
 
     assertEquals(HttpStatus.CONFLICT, result.getStatusCode());
     verify(qualificationRepository, never()).save(any(Qualification.class));
@@ -168,16 +149,18 @@ class QualificationServiceTest {
 
   @Test
   void createQualification_ShouldBubbleUpWhenSomeRequiredCompetenciesMissing() {
-    when(qualificationRepository.existsByName(qualificationEntity.getName()))
-        .thenReturn(false);
+    when(qualificationRepository.existsByName(qualificationEntity.getName())).thenReturn(false);
 
     when(competencyRepository.findAllById(Set.of(competencyEntity.getId(), testCompetencyId)))
         .thenReturn(List.of(competencyEntity));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.createQualification(
-          qualificationEntity.getName(),
-          List.of(competencyEntity.getId(), testCompetencyId)));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                qualificationService.createQualification(
+                    qualificationEntity.getName(),
+                    List.of(competencyEntity.getId(), testCompetencyId)));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(qualificationRepository, never()).save(any(Qualification.class));
@@ -187,10 +170,12 @@ class QualificationServiceTest {
   void deleteQualification_ShouldBubbleUpExceptionWhenQualificationNotFound() {
     when(qualificationRepository.findById(qualificationEntity.getId()))
         .thenReturn(Optional.empty());
-    
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.deleteQualification(qualificationEntity.getId()));
-      
+
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> qualificationService.deleteQualification(qualificationEntity.getId()));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 
     verify(employeeQualificationRepository, never())
@@ -215,41 +200,45 @@ class QualificationServiceTest {
         .thenReturn(Optional.of(qualificationEntity));
 
     when(competencyRepository.findAllById(
-      Set.of(competencyEntity.getId(), competencyEntity2.getId())))
+            Set.of(competencyEntity.getId(), competencyEntity2.getId())))
         .thenReturn(List.of(competencyEntity, competencyEntity2));
 
-    QualificationDto result = qualificationService
-        .updateQualification(
-          qualificationEntity.getId(),
-          updatedQualification.getName(),
-          List.of(competencyEntity.getId(), competencyEntity2.getId()));
+    QualificationDto result =
+        qualificationService.updateQualification(
+            qualificationEntity.getId(),
+            updatedQualification.getName(),
+            List.of(competencyEntity.getId(), competencyEntity2.getId()));
 
     assertNotNull(result);
 
     // Original entity (qualificationEntity) is identical to updatedQualification
     assertEquals(qualificationEntity.getId(), updatedQualification.getId());
     assertEquals(qualificationEntity.getName(), updatedQualification.getName());
-    assertEquals(qualificationEntity.getRequiredCompetencies().size(),
+    assertEquals(
+        qualificationEntity.getRequiredCompetencies().size(),
         updatedQualification.getRequiredCompetencies().size());
 
     // Results are identical to updated qualification (function returns correct values)
     assertEquals(qualificationEntity.getId(), result.qualificationId());
     assertEquals(qualificationEntity.getName(), result.qualificationName());
-    assertEquals(qualificationEntity.getRequiredCompetencies().size(),
-        result.requiredCompetencies().size());
+    assertEquals(
+        qualificationEntity.getRequiredCompetencies().size(), result.requiredCompetencies().size());
   }
 
-  @Test 
+  @Test
   void updateQualification_ShouldBubbleUpExceptionWhenQualificationNotFound() {
     when(qualificationRepository.findById(qualificationEntity.getId()))
         .thenReturn(Optional.empty());
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.updateQualification(
-          qualificationEntity.getId(),
-          updatedQualification.getName(),
-          List.of(competencyEntity.getId(), competencyEntity2.getId())));
-      
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                qualificationService.updateQualification(
+                    qualificationEntity.getId(),
+                    updatedQualification.getName(),
+                    List.of(competencyEntity.getId(), competencyEntity2.getId())));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(qualificationRepository, never()).save(any(Qualification.class));
   }
@@ -260,20 +249,23 @@ class QualificationServiceTest {
         .thenReturn(Optional.of(qualificationEntity));
 
     when(competencyRepository.findAllById(
-      Set.of(competencyEntity.getId(), competencyEntity2.getId())))
+            Set.of(competencyEntity.getId(), competencyEntity2.getId())))
         .thenReturn(List.of(competencyEntity));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> qualificationService.updateQualification(
-          qualificationEntity.getId(),
-          updatedQualification.getName(),
-          List.of(competencyEntity.getId(), competencyEntity2.getId())));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                qualificationService.updateQualification(
+                    qualificationEntity.getId(),
+                    updatedQualification.getName(),
+                    List.of(competencyEntity.getId(), competencyEntity2.getId())));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(qualificationRepository, never()).save(any(Qualification.class));
   }
 
-  @Test 
+  @Test
   void updateQualification_ShouldBubbleUpExceptionWhenQualificationUnderThisNameExists() {
     String duplicateName = "First Aid Responder";
 
@@ -281,18 +273,19 @@ class QualificationServiceTest {
         .thenReturn(Optional.of(qualificationEntity));
 
     when(competencyRepository.findAllById(
-      Set.of(competencyEntity.getId(), competencyEntity2.getId())))
+            Set.of(competencyEntity.getId(), competencyEntity2.getId())))
         .thenReturn(List.of(competencyEntity, competencyEntity2));
 
-    when(qualificationRepository.existsByName(duplicateName))
-        .thenReturn(true);
+    when(qualificationRepository.existsByName(duplicateName)).thenReturn(true);
 
-    ResponseStatusException response = assertThrows(ResponseStatusException.class, 
-        () -> qualificationService.updateQualification(
-          qualificationEntity.getId(),
-          duplicateName,
-          List.of(competencyEntity.getId(), competencyEntity2.getId()))
-    );
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                qualificationService.updateQualification(
+                    qualificationEntity.getId(),
+                    duplicateName,
+                    List.of(competencyEntity.getId(), competencyEntity2.getId())));
 
     assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
     verify(qualificationRepository, never()).save(any(Qualification.class));
