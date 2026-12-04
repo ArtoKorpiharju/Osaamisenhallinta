@@ -67,7 +67,7 @@ public class User {
   @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY)
   private Set<EmployeeQualification> employeeQualifications = new HashSet<>();
 
-  /** Constructor for creating a new User. */
+  /**  Constructor for creating a new User. */
   public User(String firstName, String lastName, String email, UserRole role) {
     this.firstName = firstName;
     this.lastName = lastName;

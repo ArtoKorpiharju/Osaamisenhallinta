@@ -22,44 +22,29 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 class RenewalPlanRepositoryTest {
-    
+
   @Autowired private RenewalPlanRepository renewalPlanRepository;
 
   @Autowired private TestEntityManager entityManager;
 
-  private User employee = new User(
-      "John",
-      "Employee",
-      "test_EMPLOYEE@email.com",
-      UserRole.EMPLOYEE
-  );
+  private User employee =
+      new User("John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
 
-  private Competency competency = new Competency(
-      "First Aid Certificate", 
-      CompetencyType.CERTIFICATION, 
-      null
-  );
+  private Competency competency =
+      new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private EmployeeCompetency employeeCompetency = new EmployeeCompetency(
-      employee,
-      competency,
-      LocalDate.of(2026, 06, 02),
-      null
-  );
+  private EmployeeCompetency employeeCompetency =
+      new EmployeeCompetency(employee, competency, LocalDate.of(2026, 06, 02), null);
 
-  private RenewalPlan renewalPlan = new RenewalPlan(
-      LocalDate.of(2026, 06, 16),
-      "Please renew this"
-  );
+  private RenewalPlan renewalPlan =
+      new RenewalPlan(LocalDate.of(2026, 06, 16), "Please renew this");
 
   private final Long nonExistingId = 999L;
 
-  @Container
-  @ServiceConnection
-   static PostgreSQLContainer postgres =
-        new PostgreSQLContainer("postgres:16-alpine");
+  @Container @ServiceConnection
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
-  @Test 
+  @Test
   void deleteByCompetencyId_ShouldDeleteRenewalPlan() {
     entityManager.persist(employee);
     entityManager.persist(competency);
@@ -78,17 +63,19 @@ class RenewalPlanRepositoryTest {
     entityManager.flush();
     entityManager.clear();
 
-    List<RenewalPlan> remaining = entityManager.getEntityManager()
-        .createQuery(
-            "SELECT rp FROM RenewalPlan rp WHERE rp.employeeCompetency.competency.id = :id",
-            RenewalPlan.class)
-        .setParameter("id", competency.getId())
-        .getResultList();
-      
+    List<RenewalPlan> remaining =
+        entityManager
+            .getEntityManager()
+            .createQuery(
+                "SELECT rp FROM RenewalPlan rp WHERE rp.employeeCompetency.competency.id = :id",
+                RenewalPlan.class)
+            .setParameter("id", competency.getId())
+            .getResultList();
+
     assertTrue(remaining.isEmpty());
   }
 
-  @Test 
+  @Test
   void deleteByCompetencyId_ShouldNotDeleteWhenNoMatchingRecordsExist() {
     entityManager.persist(employee);
     entityManager.persist(competency);
@@ -107,15 +94,15 @@ class RenewalPlanRepositoryTest {
     entityManager.flush();
     entityManager.clear();
 
-    List<RenewalPlan> remaining = entityManager.getEntityManager()
-        .createQuery(
-            "SELECT rp FROM RenewalPlan rp WHERE rp.employeeCompetency.competency.id = :id",
-            RenewalPlan.class)
-        .setParameter("id", competency.getId())
-        .getResultList();
-      
+    List<RenewalPlan> remaining =
+        entityManager
+            .getEntityManager()
+            .createQuery(
+                "SELECT rp FROM RenewalPlan rp WHERE rp.employeeCompetency.competency.id = :id",
+                RenewalPlan.class)
+            .setParameter("id", competency.getId())
+            .getResultList();
+
     assertEquals(1, remaining.size());
   }
 }
-
-

@@ -29,36 +29,35 @@ import org.springframework.web.server.ResponseStatusException;
 class EmployeeCompetencyControllerTest {
 
   @Autowired private MockMvc mockMvc;
-  @MockitoBean private EmployeeCompetencyService employeeCompetencyService; 
+  @MockitoBean private EmployeeCompetencyService employeeCompetencyService;
 
-  private EmployeeCompetencyDto employeeCompetencyDto = new EmployeeCompetencyDto(
-      9L,
-      3L,
-      "First Aid Certificate",
-      CompetencyType.CERTIFICATION,
-      LocalDate.of(2026, 06, 02),
-      null,
-      CompetencyStatus.VALID,
-      null
-  );
+  private EmployeeCompetencyDto employeeCompetencyDto =
+      new EmployeeCompetencyDto(
+          9L,
+          3L,
+          "First Aid Certificate",
+          CompetencyType.CERTIFICATION,
+          LocalDate.of(2026, 06, 02),
+          null,
+          CompetencyStatus.VALID,
+          null);
 
-  private EmployeeCompetencyDto updatedEmployeeCompetencyDto = new EmployeeCompetencyDto(
-        9L,
-        3L,
-        "First Aid Certificate",
-        CompetencyType.CERTIFICATION,
-        LocalDate.of(2026, 06, 04),
-        null,
-        CompetencyStatus.VALID,
-        null
-    );
+  private EmployeeCompetencyDto updatedEmployeeCompetencyDto =
+      new EmployeeCompetencyDto(
+          9L,
+          3L,
+          "First Aid Certificate",
+          CompetencyType.CERTIFICATION,
+          LocalDate.of(2026, 06, 04),
+          null,
+          CompetencyStatus.VALID,
+          null);
 
-  private AddEmployeeCompetencyRequestDto addRequest = new AddEmployeeCompetencyRequestDto(
-      3L, LocalDate.of(2026, 06, 02));
+  private AddEmployeeCompetencyRequestDto addRequest =
+      new AddEmployeeCompetencyRequestDto(3L, LocalDate.of(2026, 06, 02));
 
-  private UpdateEmployeeCompetencyRequestDto updateRequest = new UpdateEmployeeCompetencyRequestDto(
-      LocalDate.of(2026, 06, 04)
-  );
+  private UpdateEmployeeCompetencyRequestDto updateRequest =
+      new UpdateEmployeeCompetencyRequestDto(LocalDate.of(2026, 06, 04));
 
   private Long employeeId = 1L;
   private Long nonExistingId = 999L;
@@ -68,9 +67,12 @@ class EmployeeCompetencyControllerTest {
     when(employeeCompetencyService.addCompetency(employeeId, addRequest))
         .thenReturn(employeeCompetencyDto);
 
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2026-06-02"
@@ -83,83 +85,98 @@ class EmployeeCompetencyControllerTest {
     verify(employeeCompetencyService).addCompetency(employeeId, addRequest);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(post("/api/employees/abc/competencies"))
-        .andExpect(status().isBadRequest());
+    mockMvc.perform(post("/api/employees/abc/competencies")).andExpect(status().isBadRequest());
 
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnBadRequestWhenCompetencyIdNull() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": null,
                 "issueDate": "2026-06-02"
             }
             """))
         .andExpect(status().isBadRequest());
-  
+
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnBadRequestWhenIssueDateNull() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": null
             }
             """))
         .andExpect(status().isBadRequest());
-  
+
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnBadRequestWhenIssueDateInFuture() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2027-06-02"
             }
             """))
         .andExpect(status().isBadRequest());
-  
+
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnBadRequestWhenJsonMalformed() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2026-06-02
             }
             """))
         .andExpect(status().isBadRequest());
-  
+
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnConflictWhenEmployeeHasThisCompetency() throws Exception {
     when(employeeCompetencyService.addCompetency(employeeId, addRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.CONFLICT, "Employee already has this competency"));
+        .thenThrow(
+            new ResponseStatusException(
+                HttpStatus.CONFLICT, "Employee already has this competency"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2026-06-02"
@@ -170,15 +187,17 @@ class EmployeeCompetencyControllerTest {
     verify(employeeCompetencyService).addCompetency(employeeId, addRequest);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnNotFoundWhenEmployeeDoesNotExist() throws Exception {
     when(employeeCompetencyService.addCompetency(employeeId, addRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Employee not found"));
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2026-06-02"
@@ -189,15 +208,17 @@ class EmployeeCompetencyControllerTest {
     verify(employeeCompetencyService).addCompetency(employeeId, addRequest);
   }
 
-  @Test 
+  @Test
   void addCompetency_ShouldReturnNotFoundWhenCompetencyDoesNotExist() throws Exception {
     when(employeeCompetencyService.addCompetency(employeeId, addRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Competency not found"));
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Competency not found"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/competencies", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/competencies", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "competencyId": 3,
                 "issueDate": "2026-06-02"
@@ -208,34 +229,43 @@ class EmployeeCompetencyControllerTest {
     verify(employeeCompetencyService).addCompetency(employeeId, addRequest);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnOkAndDtoWhenSuccessful() throws Exception {
     when(employeeCompetencyService.updateCompetency(
-      employeeId, employeeCompetencyDto.employeeCompetencyId(), updateRequest))
+            employeeId, employeeCompetencyDto.employeeCompetencyId(), updateRequest))
         .thenReturn(updatedEmployeeCompetencyDto);
 
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, employeeCompetencyDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                    employeeId,
+                    employeeCompetencyDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2026-06-04"
             }
             """))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.issueDate")
-          .value(updatedEmployeeCompetencyDto.issueDate().toString()));
+        .andExpect(
+            jsonPath("$.issueDate").value(updatedEmployeeCompetencyDto.issueDate().toString()));
 
-    verify(employeeCompetencyService).updateCompetency(
-        employeeId, employeeCompetencyDto.employeeCompetencyId(), updateRequest);
+    verify(employeeCompetencyService)
+        .updateCompetency(employeeId, employeeCompetencyDto.employeeCompetencyId(), updateRequest);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(put("/api/employees/abc/competencies/{employeeCompetencyId}", 
-      employeeCompetencyDto.competencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/abc/competencies/{employeeCompetencyId}",
+                    employeeCompetencyDto.competencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2026-06-04"
             }
@@ -245,11 +275,14 @@ class EmployeeCompetencyControllerTest {
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnBadRequestWhenCompetencyIdInvalid() throws Exception {
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/abc", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/employees/{employeeId}/competencies/abc", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2026-06-04"
             }
@@ -259,12 +292,17 @@ class EmployeeCompetencyControllerTest {
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnBadRequestWhenIssueDateNull() throws Exception {
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, employeeCompetencyDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                    employeeId,
+                    employeeCompetencyDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": null
             }
@@ -274,12 +312,17 @@ class EmployeeCompetencyControllerTest {
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnBadRequestWhenIssueDateInFuture() throws Exception {
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, employeeCompetencyDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                    employeeId,
+                    employeeCompetencyDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2027-02-04"
             }
@@ -289,84 +332,103 @@ class EmployeeCompetencyControllerTest {
     verifyNoInteractions(employeeCompetencyService);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnNotFoundWhenCompetencyDoesNotExist() throws Exception {
-    when(employeeCompetencyService.updateCompetency(
-        employeeId, nonExistingId, updateRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Employee's competency not found"));
+    when(employeeCompetencyService.updateCompetency(employeeId, nonExistingId, updateRequest))
+        .thenThrow(
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee's competency not found"));
 
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, nonExistingId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                    employeeId,
+                    nonExistingId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2026-06-04"
             }
             """))
         .andExpect(status().isNotFound());
 
-    verify(employeeCompetencyService).updateCompetency(
-        employeeId, nonExistingId, updateRequest);
+    verify(employeeCompetencyService).updateCompetency(employeeId, nonExistingId, updateRequest);
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldReturnNotFoundWhenEmployeeDoesNotExist() throws Exception {
-    
-    when(employeeCompetencyService.updateCompetency(
-        nonExistingId, employeeCompetencyDto.employeeCompetencyId(), updateRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Employee not found"));
 
-    mockMvc.perform(put("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        nonExistingId, employeeCompetencyDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    when(employeeCompetencyService.updateCompetency(
+            nonExistingId, employeeCompetencyDto.employeeCompetencyId(), updateRequest))
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
+
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                    nonExistingId,
+                    employeeCompetencyDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "issueDate": "2026-06-04"
             }
             """))
         .andExpect(status().isNotFound());
 
-    verify(employeeCompetencyService).updateCompetency(
-        nonExistingId, employeeCompetencyDto.employeeCompetencyId(), updateRequest);
+    verify(employeeCompetencyService)
+        .updateCompetency(
+            nonExistingId, employeeCompetencyDto.employeeCompetencyId(), updateRequest);
   }
 
-  @Test 
+  @Test
   void deleteCompetency_ShouldReturnNoContentWhenDeletionSuccessful() throws Exception {
-    mockMvc.perform(delete("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, employeeCompetencyDto.employeeCompetencyId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                employeeId,
+                employeeCompetencyDto.employeeCompetencyId()))
         .andExpect(status().isNoContent());
 
-    verify(employeeCompetencyService).deleteCompetency(
-        employeeId, employeeCompetencyDto.employeeCompetencyId());
+    verify(employeeCompetencyService)
+        .deleteCompetency(employeeId, employeeCompetencyDto.employeeCompetencyId());
   }
 
-  @Test 
+  @Test
   void deleteCompetency_ShouldReturnNotFoundWhenCompetencyNotFound() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(employeeCompetencyService).deleteCompetency(
-          employeeId, nonExistingId);
+        .when(employeeCompetencyService)
+        .deleteCompetency(employeeId, nonExistingId);
 
-    mockMvc.perform(delete("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        employeeId, nonExistingId))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                employeeId,
+                nonExistingId))
         .andExpect(status().isNotFound());
 
-    verify(employeeCompetencyService).deleteCompetency(
-        employeeId, nonExistingId);
+    verify(employeeCompetencyService).deleteCompetency(employeeId, nonExistingId);
   }
 
-  @Test 
+  @Test
   void deleteCompetency_ShouldReturnNotFoundWhenEmployeeNotFound() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(employeeCompetencyService).deleteCompetency(
-          nonExistingId, employeeCompetencyDto.employeeCompetencyId());
+        .when(employeeCompetencyService)
+        .deleteCompetency(nonExistingId, employeeCompetencyDto.employeeCompetencyId());
 
-    mockMvc.perform(delete("/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
-        nonExistingId, employeeCompetencyDto.employeeCompetencyId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}",
+                nonExistingId,
+                employeeCompetencyDto.employeeCompetencyId()))
         .andExpect(status().isNotFound());
 
-    verify(employeeCompetencyService).deleteCompetency(
-        nonExistingId, employeeCompetencyDto.employeeCompetencyId());
+    verify(employeeCompetencyService)
+        .deleteCompetency(nonExistingId, employeeCompetencyDto.employeeCompetencyId());
   }
 }

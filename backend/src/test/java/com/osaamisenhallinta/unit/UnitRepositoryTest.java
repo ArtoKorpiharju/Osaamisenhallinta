@@ -19,7 +19,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 class UnitRepositoryTest {
-    
+
   @Autowired private UnitRepository unitRepository;
 
   @Autowired private TestEntityManager entityManager;
@@ -28,12 +28,10 @@ class UnitRepositoryTest {
 
   private Long nonExistentId = 999L;
 
-  @Container
-  @ServiceConnection
-   static PostgreSQLContainer postgres =
-        new PostgreSQLContainer("postgres:16-alpine");
+  @Container @ServiceConnection
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
-  @Test 
+  @Test
   void getByIdOrThrow_ShouldReturnUnit() {
     entityManager.persist(unit);
 
@@ -47,11 +45,12 @@ class UnitRepositoryTest {
     assertEquals(result.getName(), unit.getName());
   }
 
-  @Test 
+  @Test
   void getByIdOrThrow_ShouldThrowWhenUnitDoesNotExist() {
-    JpaObjectRetrievalFailureException exception = assertThrows(
-        JpaObjectRetrievalFailureException.class,
-        () -> unitRepository.getByIdOrThrow(nonExistentId));
+    JpaObjectRetrievalFailureException exception =
+        assertThrows(
+            JpaObjectRetrievalFailureException.class,
+            () -> unitRepository.getByIdOrThrow(nonExistentId));
 
     assertInstanceOf(EntityNotFoundException.class, exception.getCause());
   }

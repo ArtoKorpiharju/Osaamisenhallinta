@@ -32,7 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 class EmployeeQualificationServiceTest {
 
   @InjectMocks private EmployeeQualificationService employeeQualificationService;
-    
+
   @Mock private EmployeeQualificationRepository employeeQualificationRepository;
 
   @Mock private UserRepository userRepository;
@@ -41,58 +41,42 @@ class EmployeeQualificationServiceTest {
 
   @Mock private QualificationEvaluator qualificationEvaluator;
 
-  private User employee = TestDataFactory.userWithId(
-      1L,
-      "John",
-      "Employee",
-      "test_EMPLOYEE@email.com",
-      UserRole.EMPLOYEE
-  );
-  private Competency competency = TestDataFactory.competencyWithId(
-      3L,
-      "First Aid Certificate", 
-      CompetencyType.CERTIFICATION, 
-      null
-  );
+  private User employee =
+      TestDataFactory.userWithId(
+          1L, "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
+  private Competency competency =
+      TestDataFactory.competencyWithId(
+          3L, "First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private Qualification qualification = TestDataFactory.qualificationWithId(
-      2L,
-      "First Aid Responder",
-      Set.of(competency)
-  );
-  
-  private EmployeeQualification employeeQualification = TestDataFactory.employeeQualificationWithId(
-      6L,
-      employee,
-      qualification
-  );
+  private Qualification qualification =
+      TestDataFactory.qualificationWithId(2L, "First Aid Responder", Set.of(competency));
+
+  private EmployeeQualification employeeQualification =
+      TestDataFactory.employeeQualificationWithId(6L, employee, qualification);
 
   private QualificationEvaluationResult qualificationEvaluationResult =
-      new QualificationEvaluationResult(
-      null, null, 0, 0, null
-  );
+      new QualificationEvaluationResult(null, null, 0, 0, null);
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnDtoWhenQualificationAssigned() {
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId()))
-        .thenReturn(employee);
-    
-    when(qualificationRepository.getByIdOrThrow(qualification.getId()))
-        .thenReturn(qualification);
+    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
+
+    when(qualificationRepository.getByIdOrThrow(qualification.getId())).thenReturn(qualification);
 
     when(employeeQualificationRepository.existsByEmployeeIdAndQualificationId(
-        employee.getId(), qualification.getId()))
+            employee.getId(), qualification.getId()))
         .thenReturn(false);
 
     when(employeeQualificationRepository.save(any(EmployeeQualification.class)))
         .thenReturn(employeeQualification);
 
     when(qualificationEvaluator.evaluateQualification(
-      qualification, employee.getEmployeeCompetencies()))
+            qualification, employee.getEmployeeCompetencies()))
         .thenReturn(qualificationEvaluationResult);
 
-    EmployeeQualificationDto result = employeeQualificationService.assignQualification(
-        employee.getId(), qualification.getId(), false);
+    EmployeeQualificationDto result =
+        employeeQualificationService.assignQualification(
+            employee.getId(), qualification.getId(), false);
 
     assertNotNull(result);
     assertEquals(employeeQualification.getId(), result.employeeQualificationId());
@@ -102,59 +86,65 @@ class EmployeeQualificationServiceTest {
     verify(employeeQualificationRepository).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldBubbleUpWhenEmployeeNotFound() {
     when(userRepository.getEmployeeByIdOrThrow(employee.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> employeeQualificationService.assignQualification(
-        employee.getId(), qualification.getId(), false));
-
-    assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
-  } 
-
-  @Test 
-  void assignQualification_ShouldBubbleUpWhenQualificationNotFound() {
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId()))
-        .thenReturn(employee);
-    
-    when(qualificationRepository.getByIdOrThrow(qualification.getId()))
-        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> employeeQualificationService.assignQualification(
-        employee.getId(), qualification.getId(), false));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.assignQualification(
+                    employee.getId(), qualification.getId(), false));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
   }
-  
-  @Test 
-  void assignQualification_ShouldBubbleUpWhenEmployeeHasThisQualification() {
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId()))
-        .thenReturn(employee);
-    
+
+  @Test
+  void assignQualification_ShouldBubbleUpWhenQualificationNotFound() {
+    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
+
     when(qualificationRepository.getByIdOrThrow(qualification.getId()))
-        .thenReturn(qualification);
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.assignQualification(
+                    employee.getId(), qualification.getId(), false));
+
+    assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
+  }
+
+  @Test
+  void assignQualification_ShouldBubbleUpWhenEmployeeHasThisQualification() {
+    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
+
+    when(qualificationRepository.getByIdOrThrow(qualification.getId())).thenReturn(qualification);
 
     when(employeeQualificationRepository.existsByEmployeeIdAndQualificationId(
-        employee.getId(), qualification.getId()))
+            employee.getId(), qualification.getId()))
         .thenReturn(true);
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> employeeQualificationService.assignQualification(
-        employee.getId(), qualification.getId(), false));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.assignQualification(
+                    employee.getId(), qualification.getId(), false));
 
     assertEquals(HttpStatus.CONFLICT, result.getStatusCode());
     verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void removeQualification_ShouldRemoveEmployeeQualificationWhenAllowed() {
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
     employeeQualificationService.removeQualification(
@@ -163,44 +153,50 @@ class EmployeeQualificationServiceTest {
     verify(employeeQualificationRepository).delete(employeeQualification);
   }
 
-  @Test 
+  @Test
   void removeQualification_ShouldBubbleUpWhenEmployeeQualificationNotFound() {
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> employeeQualificationService.removeQualification(
-        employee.getId(), employeeQualification.getId()));
-      
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.removeQualification(
+                    employee.getId(), employeeQualification.getId()));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 
     verify(employeeQualificationRepository, never()).delete(employeeQualification);
-  } 
+  }
 
-  @Test 
+  @Test
   void removeQualification_ShouldBubbleUpWhenQualificationCritical() {
     employeeQualification.setCritical(true);
 
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> employeeQualificationService.removeQualification(
-        employee.getId(), employeeQualification.getId()));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.removeQualification(
+                    employee.getId(), employeeQualification.getId()));
 
     assertEquals(HttpStatus.FORBIDDEN, result.getStatusCode());
 
     verify(employeeQualificationRepository, never()).delete(employeeQualification);
   }
 
-  @Test 
+  @Test
   void toggleQualificationFavourite_ShouldSetFavourite() {
     employeeQualification.setFavourite(false);
 
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
     employeeQualificationService.toggleQualificationFavourite(
@@ -211,12 +207,12 @@ class EmployeeQualificationServiceTest {
     verify(employeeQualificationRepository).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void toggleQualificationFavourite_ShouldUnfavourite() {
     employeeQualification.setFavourite(true);
 
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
     employeeQualificationService.toggleQualificationFavourite(
@@ -224,30 +220,33 @@ class EmployeeQualificationServiceTest {
 
     assertEquals(employeeQualification.isFavourite(), false);
 
-    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));    
+    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void toggleQualificationFavourite_ShouldBubbleUpWhenEmployeeQualificationNotFound() {
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> employeeQualificationService.toggleQualificationFavourite(
-        employee.getId(), employeeQualification.getId(), false));
-      
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.toggleQualificationFavourite(
+                    employee.getId(), employeeQualification.getId(), false));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 
-    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));    
+    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void updateQualificationIsCritical_ShouldUpdateToCritical() {
     employeeQualification.setCritical(false);
 
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
     employeeQualificationService.updateQualificationIsCritical(
@@ -255,15 +254,15 @@ class EmployeeQualificationServiceTest {
 
     assertEquals(employeeQualification.isCritical(), true);
 
-    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));    
+    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void updateQualificationIsCritical_ShouldUpdateToUncritical() {
     employeeQualification.setCritical(true);
 
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenReturn(employeeQualification);
 
     employeeQualificationService.updateQualificationIsCritical(
@@ -271,21 +270,24 @@ class EmployeeQualificationServiceTest {
 
     assertEquals(employeeQualification.isCritical(), false);
 
-    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));    
+    verify(employeeQualificationRepository).save(any(EmployeeQualification.class));
   }
 
-  @Test 
+  @Test
   void updateQualificationIsCritical_ShouldBubbleUpWhenEmployeeQualificationNotFound() {
     when(employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
-      employee.getId(), employeeQualification.getId()))
+            employee.getId(), employeeQualification.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class,
-        () -> employeeQualificationService.updateQualificationIsCritical(
-        employee.getId(), employeeQualification.getId(), false));
-      
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeQualificationService.updateQualificationIsCritical(
+                    employee.getId(), employeeQualification.getId(), false));
+
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 
-    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class)); 
+    verify(employeeQualificationRepository, never()).save(any(EmployeeQualification.class));
   }
 }

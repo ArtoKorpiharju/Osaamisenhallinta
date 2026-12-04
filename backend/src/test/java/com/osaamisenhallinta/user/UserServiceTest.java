@@ -25,24 +25,22 @@ class UserServiceTest {
   @Mock private UserRepository userRepository;
 
   // getSeedUsers()
-  private User employee = new User(
-      "Test", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
-  
-  private User supervisor = new User(
-      "Test", "Employee", "test_SUPERVISOR@email.com", UserRole.SUPERVISOR);
+  private User employee =
+      new User("Test", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
 
-  private User administrator = new User(
-      "Test", "Employee", "test_ADMINISTRATOR@email.com", UserRole.ADMINISTRATOR);
+  private User supervisor =
+      new User("Test", "Employee", "test_SUPERVISOR@email.com", UserRole.SUPERVISOR);
+
+  private User administrator =
+      new User("Test", "Employee", "test_ADMINISTRATOR@email.com", UserRole.ADMINISTRATOR);
 
   private Unit unit = new Unit("Test unit");
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldReturnAllSeedUsers() {
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.of(supervisor));
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
 
     when(userRepository.findByEmail(administrator.getEmail()))
         .thenReturn(Optional.of(administrator));
@@ -62,13 +60,11 @@ class UserServiceTest {
     assertEquals(administrator.getRole(), result.get(2).role());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldReturnNullSupervisedUnitIdWhenSupervisorHasNoUnit() {
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.of(supervisor));
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
 
     when(userRepository.findByEmail(administrator.getEmail()))
         .thenReturn(Optional.of(administrator));
@@ -78,15 +74,13 @@ class UserServiceTest {
     assertNull(result.get(1).supervisedUnit());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldReturnUnitIdIdWhenSupervisorHasUnit() {
     ReflectionTestUtils.setField(supervisor, "supervisedUnit", unit);
 
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.of(supervisor));
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
 
     when(userRepository.findByEmail(administrator.getEmail()))
         .thenReturn(Optional.of(administrator));
@@ -96,15 +90,13 @@ class UserServiceTest {
     assertEquals(unit.getId(), result.get(1).supervisedUnit());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldReturnNullSupervisedUnitIdWhenNonSupervisorHasUnit() {
     employee.getUnits().add(unit);
 
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.of(supervisor));
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
 
     when(userRepository.findByEmail(administrator.getEmail()))
         .thenReturn(Optional.of(administrator));
@@ -114,44 +106,38 @@ class UserServiceTest {
     assertNull(result.get(0).supervisedUnit());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldBubbleUpWhenEmployeeNotFound() {
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.empty());
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.empty());
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> userService.getSeedUsers());
+    ResponseStatusException result =
+        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldBubbleUpWhenSupervisorNotFound() {
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.empty());
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.empty());
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> userService.getSeedUsers());
+    ResponseStatusException result =
+        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 
-  @Test 
+  @Test
   void getSeedUsers_ShouldBubbleUpWhenAdministratorNotFound() {
-    when(userRepository.findByEmail(employee.getEmail()))
-        .thenReturn(Optional.of(employee));
+    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
 
-    when(userRepository.findByEmail(supervisor.getEmail()))
-        .thenReturn(Optional.of(supervisor));
+    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
 
-    when(userRepository.findByEmail(administrator.getEmail()))
-        .thenReturn(Optional.empty());
+    when(userRepository.findByEmail(administrator.getEmail())).thenReturn(Optional.empty());
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> userService.getSeedUsers());
+    ResponseStatusException result =
+        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }

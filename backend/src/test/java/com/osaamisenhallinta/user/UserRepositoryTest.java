@@ -30,40 +30,28 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 class UserRepositoryTest {
-    
+
   @Autowired private UserRepository userRepository;
 
   @Autowired private TestEntityManager entityManager;
 
   private Unit unit = new Unit("Test Unit");
 
-  private Competency competency = new Competency(
-      "First Aid Certificate",
-      CompetencyType.CERTIFICATION, 
-      null
-  );
+  private Competency competency =
+      new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private Qualification qualification = new Qualification(
-      "First Aid Responder",
-      Set.of(competency)
-  );
+  private Qualification qualification =
+      new Qualification("First Aid Responder", Set.of(competency));
 
-  private User createEmployee(String email, Unit unit){
+  private User createEmployee(String email, Unit unit) {
     User employee = new User("Test", "Employee", email, UserRole.EMPLOYEE);
     employee.getUnits().add(unit);
 
-    EmployeeCompetency employeeCompetency = new EmployeeCompetency(
-        employee, 
-        competency, 
-        LocalDate.of(2026, 06, 02),
-         null
-    );
+    EmployeeCompetency employeeCompetency =
+        new EmployeeCompetency(employee, competency, LocalDate.of(2026, 06, 02), null);
 
-    EmployeeQualification employeeQualification = new EmployeeQualification(
-        employee,
-        qualification,
-        true
-    );
+    EmployeeQualification employeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeCompetencies().add(employeeCompetency);
     employee.getEmployeeQualifications().add(employeeQualification);
@@ -77,7 +65,7 @@ class UserRepositoryTest {
     return employee;
   }
 
-  private User createSupervisor(String email, Unit unit){
+  private User createSupervisor(String email, Unit unit) {
     User supervisor = new User("Test", "Supervisor", email, UserRole.SUPERVISOR);
     supervisor.getUnits().add(unit);
     ReflectionTestUtils.setField(supervisor, "supervisedUnit", unit);
@@ -87,13 +75,10 @@ class UserRepositoryTest {
 
   private Long nonExistentId = 999L;
 
-  @Container
-  @ServiceConnection
-   static PostgreSQLContainer postgres =
-        new PostgreSQLContainer("postgres:16-alpine");
+  @Container @ServiceConnection
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
-  
-  @Test 
+  @Test
   void findAllByUnitIdWithDetails_ShouldReturnListWithOnlyOneUser() {
     final User employee = createEmployee("one@employee.com", unit);
 
@@ -110,7 +95,7 @@ class UserRepositoryTest {
     assertThat(result.get(0).getEmployeeQualifications()).hasSize(1);
   }
 
-  @Test 
+  @Test
   void findAllByUnitIdWithDetails_ShouldReturnListWithMultipleUsers() {
     final User employee1 = createEmployee("one@employee.com", unit);
     final User employee2 = createEmployee("two@employee.com", unit);
@@ -122,7 +107,8 @@ class UserRepositoryTest {
 
     List<User> result = userRepository.findAllByUnitIdWithDetails(unit.getId());
 
-    assertThat(result).hasSize(2)
+    assertThat(result)
+        .hasSize(2)
         .extracting(User::getId)
         .containsExactlyInAnyOrder(employee1.getId(), employee2.getId());
 
@@ -132,7 +118,7 @@ class UserRepositoryTest {
     }
   }
 
-  @Test 
+  @Test
   void findAllByUnitIdWithDetails_ShouldReturnEmptyWhenNoUsersExist() {
     entityManager.persist(unit);
     entityManager.flush(); // sends pending changes to the database
@@ -141,12 +127,12 @@ class UserRepositoryTest {
     assertThat(userRepository.findAllByUnitIdWithDetails(unit.getId())).isEmpty();
   }
 
-  @Test 
+  @Test
   void findAllByUnitIdWithDetails_ShouldReturnEmptyWhenUnitDoesNotExist() {
     assertThat(userRepository.findAllByUnitIdWithDetails(nonExistentId)).isEmpty();
   }
 
-  @Test 
+  @Test
   void findAllByUnitId_ShouldReturnListWithOnlyOneUser() {
     final User employee = createEmployee("one@employee.com", unit);
 
@@ -161,7 +147,7 @@ class UserRepositoryTest {
     assertEquals(result.get(0).getId(), employee.getId());
   }
 
-  @Test 
+  @Test
   void findAllByUnitId_ShouldReturnListWithMultipleUsers() {
     final User employee = createEmployee("one@employee.com", unit);
     final User supervisor = createSupervisor("one@supervisor", unit);
@@ -173,12 +159,13 @@ class UserRepositoryTest {
 
     List<User> result = userRepository.findAllByUnitId(unit.getId());
 
-    assertThat(result).hasSize(2)
+    assertThat(result)
+        .hasSize(2)
         .extracting(User::getId)
         .containsExactlyInAnyOrder(employee.getId(), supervisor.getId());
   }
 
-  @Test 
+  @Test
   void findAllByUnitId_ShouldReturnEmptyWhenNoUsersExist() {
     entityManager.persist(unit);
     entityManager.flush(); // sends pending changes to the database
@@ -187,12 +174,12 @@ class UserRepositoryTest {
     assertThat(userRepository.findAllByUnitId(unit.getId())).isEmpty();
   }
 
-  @Test 
+  @Test
   void findAllByUnitId_ShouldReturnEmptyWhenUnitDoesNotExist() {
     assertThat(userRepository.findAllByUnitId(nonExistentId)).isEmpty();
   }
 
-  @Test 
+  @Test
   void findSupervisorsByUnitId_ShouldReturnListWithOnlyOneSupervisor() {
     final User supervisor = createSupervisor("one@supervisor.com", unit);
 
@@ -207,7 +194,7 @@ class UserRepositoryTest {
     assertEquals(result.get(0).getId(), supervisor.getId());
   }
 
-  @Test 
+  @Test
   void findSupervisorsByUnitId_ShouldReturnListWithMultipleSupervisors() {
     final User supervisor1 = createSupervisor("one@supervisor.com", unit);
     final User supervisor2 = createSupervisor("two@supervisor.com", unit);
@@ -219,12 +206,13 @@ class UserRepositoryTest {
 
     List<User> result = userRepository.findSupervisorsByUnitId(unit.getId());
 
-    assertThat(result).hasSize(2)
+    assertThat(result)
+        .hasSize(2)
         .extracting(User::getId)
         .containsExactlyInAnyOrder(supervisor1.getId(), supervisor2.getId());
   }
 
-  @Test 
+  @Test
   void findSupervisorsByUnitId_ShouldReturnEmptyWhenNoSupervisorsExist() {
     entityManager.persist(unit);
     entityManager.flush(); // sends pending changes to the database
@@ -233,12 +221,12 @@ class UserRepositoryTest {
     assertThat(userRepository.findSupervisorsByUnitId(unit.getId())).isEmpty();
   }
 
-  @Test 
+  @Test
   void findSupervisorsByUnitId_ShouldReturnEmptyWhenUnitDoesNotExist() {
     assertThat(userRepository.findSupervisorsByUnitId(nonExistentId)).isEmpty();
   }
 
-  @Test 
+  @Test
   void getEmployeeByIdOrThrow_ShouldReturnUser() {
     User employee = createEmployee("one@employee.com", unit);
 
@@ -254,16 +242,17 @@ class UserRepositoryTest {
     assertEquals(result.getRole(), employee.getRole());
   }
 
-  @Test 
+  @Test
   void getEmployeeByIdOrThrow_ShouldThrowWhenEmployeeDoesNotExist() {
-    JpaObjectRetrievalFailureException exception = assertThrows(
-        JpaObjectRetrievalFailureException.class,
-        () -> userRepository.getEmployeeByIdOrThrow(nonExistentId));
+    JpaObjectRetrievalFailureException exception =
+        assertThrows(
+            JpaObjectRetrievalFailureException.class,
+            () -> userRepository.getEmployeeByIdOrThrow(nonExistentId));
 
     assertInstanceOf(EntityNotFoundException.class, exception.getCause());
   }
 
-  @Test 
+  @Test
   void getEmployeeByIdOrThrow_ShouldThrowWhenUserIsNotEmployee() {
     User supervisor = createSupervisor("one@supervisor.com", unit);
 
@@ -272,9 +261,10 @@ class UserRepositoryTest {
     entityManager.flush(); // sends pending changes to the database
     entityManager.clear(); // removes entitites from the persistence context
 
-    JpaObjectRetrievalFailureException exception = assertThrows(
-        JpaObjectRetrievalFailureException.class,
-        () -> userRepository.getEmployeeByIdOrThrow(supervisor.getId()));
+    JpaObjectRetrievalFailureException exception =
+        assertThrows(
+            JpaObjectRetrievalFailureException.class,
+            () -> userRepository.getEmployeeByIdOrThrow(supervisor.getId()));
 
     assertInstanceOf(EntityNotFoundException.class, exception.getCause());
   }

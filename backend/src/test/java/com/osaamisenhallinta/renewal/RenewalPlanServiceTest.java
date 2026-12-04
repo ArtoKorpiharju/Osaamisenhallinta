@@ -41,68 +41,56 @@ class RenewalPlanServiceTest {
 
   @Mock private RenewalPlanRepository renewalPlanRepository;
 
-  private User employee = TestDataFactory.userWithId(
-      1L,
-      "John",
-      "Employee",
-      "test_EMPLOYEE@email.com",
-      UserRole.EMPLOYEE
-  );
-  private Competency competency = TestDataFactory.competencyWithId(
-      3L,
-      "First Aid Certificate", 
-      CompetencyType.CERTIFICATION, 
-      null
-  );
-  
-  private EmployeeCompetency employeeCompetency = TestDataFactory.employeeCompetencyWithId(
-      9L,
-      employee,
-      competency,
-      LocalDate.of(2026, 06, 02),
-      null
-  );
-  
-  private RenewalPlan renewalPlan = new RenewalPlan(
-      LocalDate.of(2026, 06, 12),
-      "Book the next session"
-  );
+  private User employee =
+      TestDataFactory.userWithId(
+          1L, "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
+  private Competency competency =
+      TestDataFactory.competencyWithId(
+          3L, "First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private RenewalPlanRequestDto updateRequest = new RenewalPlanRequestDto(
-      LocalDate.of(2026, 06, 22),
-        "Book the session after the next session"
-  );
+  private EmployeeCompetency employeeCompetency =
+      TestDataFactory.employeeCompetencyWithId(
+          9L, employee, competency, LocalDate.of(2026, 06, 02), null);
 
-  @Test 
+  private RenewalPlan renewalPlan =
+      new RenewalPlan(LocalDate.of(2026, 06, 12), "Book the next session");
+
+  private RenewalPlanRequestDto updateRequest =
+      new RenewalPlanRequestDto(
+          LocalDate.of(2026, 06, 22), "Book the session after the next session");
+
+  @Test
   void addOrUpdateRenewalPlan_ShouldAddNewRenewalPlanWhenNoneExist() {
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenReturn(employeeCompetency);
 
     when(renewalPlanRepository.save(any(RenewalPlan.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
 
-    RenewalPlanDto result = renewalPlanService.addOrUpdateRenewalPlan(
-        employee.getId(), employeeCompetency.getId(), updateRequest);
+    RenewalPlanDto result =
+        renewalPlanService.addOrUpdateRenewalPlan(
+            employee.getId(), employeeCompetency.getId(), updateRequest);
 
     assertNotNull(result);
     assertEquals(updateRequest.renewalDate(), result.renewalDate());
     assertEquals(updateRequest.renewalComment(), result.renewalComment());
   }
 
-  @Test 
+  @Test
   void addOrUpdateRenewalPlan_ShouldUpdateExistingRenewalPlan() {
-    final RenewalPlanRequestDto creationRequest = new RenewalPlanRequestDto(
-        renewalPlan.getRenewalDate(), renewalPlan.getRenewalComment());
+    final RenewalPlanRequestDto creationRequest =
+        new RenewalPlanRequestDto(renewalPlan.getRenewalDate(), renewalPlan.getRenewalComment());
 
     employeeCompetency.setRenewalPlan(renewalPlan);
 
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenReturn(employeeCompetency);
 
-    RenewalPlanDto result = renewalPlanService.addOrUpdateRenewalPlan(
-        employee.getId(), employeeCompetency.getId(), creationRequest);
+    RenewalPlanDto result =
+        renewalPlanService.addOrUpdateRenewalPlan(
+            employee.getId(), employeeCompetency.getId(), creationRequest);
 
     assertNotNull(result);
     assertEquals(creationRequest.renewalDate(), result.renewalDate());
@@ -111,57 +99,60 @@ class RenewalPlanServiceTest {
     verify(renewalPlanRepository, never()).save(any(RenewalPlan.class));
   }
 
-  @Test 
+  @Test
   void addOrUpdateRenewalPlan_ShouldBubbleUpWhenEmployeeCompetencyNotFound() {
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> renewalPlanService.addOrUpdateRenewalPlan(
-        employee.getId(), employeeCompetency.getId(), updateRequest));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                renewalPlanService.addOrUpdateRenewalPlan(
+                    employee.getId(), employeeCompetency.getId(), updateRequest));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(renewalPlanRepository, never()).save(any(RenewalPlan.class));
   }
-  
-  @Test 
+
+  @Test
   void deleteRenewalPlan_ShouldDeleteRenewalPlanWhenAllowed() {
     employeeCompetency.setRenewalPlan(renewalPlan);
 
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenReturn(employeeCompetency);
 
-    renewalPlanService.deleteRenewalPlan(
-        employee.getId(), employeeCompetency.getId());
+    renewalPlanService.deleteRenewalPlan(employee.getId(), employeeCompetency.getId());
 
     assertNull(employeeCompetency.getRenewalPlan());
     verify(renewalPlanRepository).delete(renewalPlan);
   }
 
-  @Test 
+  @Test
   void deleteRenewalPlan_ShouldDoNothingWhenRenewalPlanDoesNotExist() {
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenReturn(employeeCompetency);
 
-    renewalPlanService.deleteRenewalPlan(
-        employee.getId(), employeeCompetency.getId());
+    renewalPlanService.deleteRenewalPlan(employee.getId(), employeeCompetency.getId());
 
     assertNull(employeeCompetency.getRenewalPlan());
     verify(renewalPlanRepository, never()).delete(any(RenewalPlan.class));
   }
 
-  @Test 
+  @Test
   void deleteRenewalPlan_ShouldBubbleUpWhenEmployeeCompetencyNotFound() {
     when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-      employeeCompetency.getId(), employee.getId()))
+            employeeCompetency.getId(), employee.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> renewalPlanService.deleteRenewalPlan(
-        employee.getId(), employeeCompetency.getId()));
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                renewalPlanService.deleteRenewalPlan(employee.getId(), employeeCompetency.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(renewalPlanRepository, never()).delete(renewalPlan);

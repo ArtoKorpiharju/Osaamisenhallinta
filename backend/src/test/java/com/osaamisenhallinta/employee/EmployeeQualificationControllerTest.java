@@ -30,58 +30,62 @@ import org.springframework.web.server.ResponseStatusException;
 class EmployeeQualificationControllerTest {
 
   @Autowired private MockMvc mockMvc;
-  @MockitoBean private EmployeeQualificationService employeeQualificationService; 
+  @MockitoBean private EmployeeQualificationService employeeQualificationService;
 
-  private EmployeeCompetencyDto employeeCompetencyDto = new EmployeeCompetencyDto(
-      9L,
-      3L,
-      "First Aid Certificate",
-      CompetencyType.CERTIFICATION,
-      LocalDate.of(2026, 06, 02),
-      null,
-      CompetencyStatus.VALID,
-      null
-  );
+  private EmployeeCompetencyDto employeeCompetencyDto =
+      new EmployeeCompetencyDto(
+          9L,
+          3L,
+          "First Aid Certificate",
+          CompetencyType.CERTIFICATION,
+          LocalDate.of(2026, 06, 02),
+          null,
+          CompetencyStatus.VALID,
+          null);
 
-  private EmployeeQualificationDto employeeQualificationDto = new EmployeeQualificationDto(
-      6L,
-      2L,
-      "First Aid Responder",
-      false,
-      true,
-      null,
-      QualificationStatus.QUALIFIED,
-      1,
-      1,
-      List.of(employeeCompetencyDto)
-  );
+  private EmployeeQualificationDto employeeQualificationDto =
+      new EmployeeQualificationDto(
+          6L,
+          2L,
+          "First Aid Responder",
+          false,
+          true,
+          null,
+          QualificationStatus.QUALIFIED,
+          1,
+          1,
+          List.of(employeeCompetencyDto));
 
-  private EmployeeQualificationDto uncriticalQualificationDto = new EmployeeQualificationDto(
-      7L,
-      3L,
-      "Uncritical Test Qualification",
-      false,
-      false,
-      null,
-      QualificationStatus.QUALIFIED,
-      1,
-      1,
-      List.of(employeeCompetencyDto)
-  );
+  private EmployeeQualificationDto uncriticalQualificationDto =
+      new EmployeeQualificationDto(
+          7L,
+          3L,
+          "Uncritical Test Qualification",
+          false,
+          false,
+          null,
+          QualificationStatus.QUALIFIED,
+          1,
+          1,
+          List.of(employeeCompetencyDto));
 
   private Long employeeId = 1L;
   private Long nonExistingId = 999L;
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnCreatedAndDtoWhenSuccessful() throws Exception {
     when(employeeQualificationService.assignQualification(
-        employeeId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical()))
+            employeeId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical()))
         .thenReturn(employeeQualificationDto);
 
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId": 2,
                 "isCritical": true
@@ -91,24 +95,28 @@ class EmployeeQualificationControllerTest {
         .andExpect(jsonPath("$.qualificationId").value(employeeQualificationDto.qualificationId()))
         .andExpect(jsonPath("$.critical").value(employeeQualificationDto.critical()));
 
-    verify(employeeQualificationService).assignQualification(
-        employeeId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical());
+    verify(employeeQualificationService)
+        .assignQualification(
+            employeeId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical());
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(post("/api/employees/abc/qualifications"))
-        .andExpect(status().isBadRequest());
+    mockMvc.perform(post("/api/employees/abc/qualifications")).andExpect(status().isBadRequest());
 
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnBadRequestWhenQualificationIdNull() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId": null,
                 "isCritical": true
@@ -119,11 +127,14 @@ class EmployeeQualificationControllerTest {
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnBadRequestWhenJsonMalformed() throws Exception {
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId: 2,
                 "isCritical": true
@@ -134,63 +145,73 @@ class EmployeeQualificationControllerTest {
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnNotFoundWhenEmployeeDoesNotExist() throws Exception {
     when(employeeQualificationService.assignQualification(
-        nonExistingId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical()))
-        .thenThrow(
-          new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
+            nonExistingId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical()))
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", nonExistingId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", nonExistingId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId": 2,
                 "isCritical": true
             }
             """))
         .andExpect(status().isNotFound());
-        
-    verify(employeeQualificationService).assignQualification(
-        nonExistingId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical());
+
+    verify(employeeQualificationService)
+        .assignQualification(
+            nonExistingId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical());
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     when(employeeQualificationService.assignQualification(
-        employeeId, nonExistingId, 
-        employeeQualificationDto.critical()))
-        .thenThrow(
-          new ResponseStatusException(HttpStatus.NOT_FOUND, "Qualification not found"));
+            employeeId, nonExistingId, employeeQualificationDto.critical()))
+        .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Qualification not found"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId": 999,
                 "isCritical": true
             }
             """))
         .andExpect(status().isNotFound());
-        
-    verify(employeeQualificationService).assignQualification(
-        employeeId, nonExistingId, employeeQualificationDto.critical());
+
+    verify(employeeQualificationService)
+        .assignQualification(employeeId, nonExistingId, employeeQualificationDto.critical());
   }
 
-  @Test 
+  @Test
   void assignQualification_ShouldReturnConflictWhenEmployeeHasThisQualification() throws Exception {
     when(employeeQualificationService.assignQualification(
-        employeeId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical()))
+            employeeId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical()))
         .thenThrow(
-          new ResponseStatusException(HttpStatus.CONFLICT,
-             "Employee already holds this qualification"));
+            new ResponseStatusException(
+                HttpStatus.CONFLICT, "Employee already holds this qualification"));
 
-    mockMvc.perform(post("/api/employees/{employeeId}/qualifications", employeeId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/employees/{employeeId}/qualifications", employeeId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "qualificationId": 2,
                 "isCritical": true
@@ -198,198 +219,239 @@ class EmployeeQualificationControllerTest {
             """))
         .andExpect(status().isConflict());
 
-    verify(employeeQualificationService).assignQualification(
-        employeeId, employeeQualificationDto.qualificationId(), 
-        employeeQualificationDto.critical());
+    verify(employeeQualificationService)
+        .assignQualification(
+            employeeId,
+            employeeQualificationDto.qualificationId(),
+            employeeQualificationDto.critical());
   }
 
-  @Test 
+  @Test
   void removeQualification_ShouldReturnNoContentWhenRemovingSuccessful() throws Exception {
-    mockMvc.perform(delete("/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
-      employeeId, uncriticalQualificationDto.employeeQualificationId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
+                employeeId,
+                uncriticalQualificationDto.employeeQualificationId()))
         .andExpect(status().isNoContent());
 
-    verify(employeeQualificationService).removeQualification(employeeId,
-        uncriticalQualificationDto.employeeQualificationId());
+    verify(employeeQualificationService)
+        .removeQualification(employeeId, uncriticalQualificationDto.employeeQualificationId());
   }
 
-  @Test 
-  void removeQualification_ShouldReturnForbiddenWhenCannotRemoveQualification() 
-      throws Exception {
+  @Test
+  void removeQualification_ShouldReturnForbiddenWhenCannotRemoveQualification() throws Exception {
 
     doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN))
-        .when(employeeQualificationService).removeQualification(employeeId,
-        employeeQualificationDto.employeeQualificationId());
+        .when(employeeQualificationService)
+        .removeQualification(employeeId, employeeQualificationDto.employeeQualificationId());
 
-    mockMvc.perform(delete("/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
-      employeeId, employeeQualificationDto.employeeQualificationId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
+                employeeId,
+                employeeQualificationDto.employeeQualificationId()))
         .andExpect(status().isForbidden());
 
-    verify(employeeQualificationService).removeQualification(employeeId,
-        employeeQualificationDto.employeeQualificationId());
+    verify(employeeQualificationService)
+        .removeQualification(employeeId, employeeQualificationDto.employeeQualificationId());
   }
 
-  @Test 
+  @Test
   void removeQualification_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(employeeQualificationService).removeQualification(employeeId,
-          nonExistingId);
+        .when(employeeQualificationService)
+        .removeQualification(employeeId, nonExistingId);
 
-    mockMvc.perform(delete("/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
-      employeeId, nonExistingId))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/qualifications/{employeeQualificationId}",
+                employeeId,
+                nonExistingId))
         .andExpect(status().isNotFound());
 
-    verify(employeeQualificationService).removeQualification(employeeId,
-        nonExistingId);
+    verify(employeeQualificationService).removeQualification(employeeId, nonExistingId);
   }
 
-  @Test 
-  void toggleQualificationFavourite_ShouldReturnNoContentWhenStatusUpdatedSuccessfully() 
+  @Test
+  void toggleQualificationFavourite_ShouldReturnNoContentWhenStatusUpdatedSuccessfully()
       throws Exception {
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
-      employeeId, employeeQualificationDto.employeeQualificationId())
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
+                    employeeId,
+                    employeeQualificationDto.employeeQualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
               {
                   "favourite": true
               }
               """))
-        .andExpect(status().isNoContent());  
-      
-    verify(employeeQualificationService).toggleQualificationFavourite(
-        employeeId, employeeQualificationDto.employeeQualificationId(),
-        true);
+        .andExpect(status().isNoContent());
+
+    verify(employeeQualificationService)
+        .toggleQualificationFavourite(
+            employeeId, employeeQualificationDto.employeeQualificationId(), true);
   }
 
-  @Test 
-  void toggleQualificationFavourite_ShouldReturnBadRequestWhenEmployeeIdInvalid() 
-      throws Exception {
-    mockMvc.perform(patch("/api/employees/abc/qualifications/{employeeQualificationId}/favourite",
-      employeeQualificationDto.employeeQualificationId()))
+  @Test
+  void toggleQualificationFavourite_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
+    mockMvc
+        .perform(
+            patch(
+                "/api/employees/abc/qualifications/{employeeQualificationId}/favourite",
+                employeeQualificationDto.employeeQualificationId()))
         .andExpect(status().isBadRequest());
 
-    verifyNoInteractions(employeeQualificationService);
-  }
-
-  @Test 
-  void toggleQualificationFavourite_ShouldReturnBadRequestWhenQualificationIdInvalid() 
-      throws Exception {
-    mockMvc.perform(patch("/api/employees/{employeeId}/qualifications/abc/favourite",
-      employeeId))
-        .andExpect(status().isBadRequest());
-
-    verifyNoInteractions(employeeQualificationService);
-  }
-
-  @Test 
-  void toggleQualificationFavourite_ShouldReturnBadRequestWhenFavouriteNull() throws Exception {
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
-      employeeId, employeeQualificationDto.employeeQualificationId())
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
-              {
-                  "favourite": null
-              }
-              """))
-        .andExpect(status().isBadRequest());  
-      
     verifyNoInteractions(employeeQualificationService);
   }
 
   @Test
-  void toggleQualificationFavourite_ShouldReturnNotFoundWhenQualificationDoesNotExist() 
+  void toggleQualificationFavourite_ShouldReturnBadRequestWhenQualificationIdInvalid()
+      throws Exception {
+    mockMvc
+        .perform(patch("/api/employees/{employeeId}/qualifications/abc/favourite", employeeId))
+        .andExpect(status().isBadRequest());
+
+    verifyNoInteractions(employeeQualificationService);
+  }
+
+  @Test
+  void toggleQualificationFavourite_ShouldReturnBadRequestWhenFavouriteNull() throws Exception {
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
+                    employeeId,
+                    employeeQualificationDto.employeeQualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+              {
+                  "favourite": null
+              }
+              """))
+        .andExpect(status().isBadRequest());
+
+    verifyNoInteractions(employeeQualificationService);
+  }
+
+  @Test
+  void toggleQualificationFavourite_ShouldReturnNotFoundWhenQualificationDoesNotExist()
       throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(employeeQualificationService).toggleQualificationFavourite(employeeId,
-          nonExistingId, true);
+        .when(employeeQualificationService)
+        .toggleQualificationFavourite(employeeId, nonExistingId, true);
 
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
-      employeeId, nonExistingId)
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/favourite",
+                    employeeId,
+                    nonExistingId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
               {
                   "favourite": true
               }
               """))
-        .andExpect(status().isNotFound());  
+        .andExpect(status().isNotFound());
 
-    verify(employeeQualificationService).toggleQualificationFavourite(
-        employeeId, nonExistingId, true);
+    verify(employeeQualificationService)
+        .toggleQualificationFavourite(employeeId, nonExistingId, true);
   }
 
-  @Test 
+  @Test
   void updateCriticalFlag_ShouldReturnNoContentWhenStatusUpdatedSuccessfully() throws Exception {
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
-      employeeId, employeeQualificationDto.employeeQualificationId())
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
+                    employeeId,
+                    employeeQualificationDto.employeeQualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
               {
                   "isCritical": true
               }
               """))
-        .andExpect(status().isNoContent());  
-      
-    verify(employeeQualificationService).updateQualificationIsCritical(
-        employeeId, employeeQualificationDto.employeeQualificationId(),
-        true);
+        .andExpect(status().isNoContent());
+
+    verify(employeeQualificationService)
+        .updateQualificationIsCritical(
+            employeeId, employeeQualificationDto.employeeQualificationId(), true);
   }
 
-  @Test 
+  @Test
   void updateCriticalFlag_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(patch("/api/employees/abc/qualifications/{employeeQualificationId}/critical",
-      employeeQualificationDto.employeeQualificationId()))
+    mockMvc
+        .perform(
+            patch(
+                "/api/employees/abc/qualifications/{employeeQualificationId}/critical",
+                employeeQualificationDto.employeeQualificationId()))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void updateCriticalFlag_ShouldReturnBadRequestWhenQualificationIdInvalid() throws Exception {
-    mockMvc.perform(patch("/api/employees/{employeeId}/qualifications/abc/critical",
-      employeeId))
+    mockMvc
+        .perform(patch("/api/employees/{employeeId}/qualifications/abc/critical", employeeId))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void updateCriticalFlag_ShouldReturnBadRequestWhenCriticalNull() throws Exception {
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
-      employeeId, employeeQualificationDto.employeeQualificationId())
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
+                    employeeId,
+                    employeeQualificationDto.employeeQualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
               {
                   "isCritical": null
               }
               """))
-        .andExpect(status().isBadRequest());  
-      
+        .andExpect(status().isBadRequest());
+
     verifyNoInteractions(employeeQualificationService);
   }
 
-  @Test 
+  @Test
   void updateCriticalFlag_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(employeeQualificationService).updateQualificationIsCritical(
-          employeeId, nonExistingId, true);
+        .when(employeeQualificationService)
+        .updateQualificationIsCritical(employeeId, nonExistingId, true);
 
-    mockMvc.perform(patch(
-      "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
-      employeeId, nonExistingId)
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("""
+    mockMvc
+        .perform(
+            patch(
+                    "/api/employees/{employeeId}/qualifications/{employeeQualificationId}/critical",
+                    employeeId,
+                    nonExistingId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
               {
                   "isCritical": true
               }
               """))
-        .andExpect(status().isNotFound());  
+        .andExpect(status().isNotFound());
 
-    verify(employeeQualificationService).updateQualificationIsCritical(
-        employeeId, nonExistingId, true);
+    verify(employeeQualificationService)
+        .updateQualificationIsCritical(employeeId, nonExistingId, true);
   }
 }

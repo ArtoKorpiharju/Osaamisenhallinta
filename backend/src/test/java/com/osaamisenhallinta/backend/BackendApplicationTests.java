@@ -11,8 +11,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Testcontainers
 class BackendApplicationTests {
 
-  @Container
-  @ServiceConnection
+  @Container @ServiceConnection
   static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
   @Test

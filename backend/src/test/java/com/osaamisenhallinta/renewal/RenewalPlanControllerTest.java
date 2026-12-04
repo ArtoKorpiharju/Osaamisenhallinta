@@ -27,42 +27,38 @@ class RenewalPlanControllerTest {
 
   @MockitoBean private RenewalPlanService renewalPlanService;
 
-  private RenewalPlanDto renewalPlanDto = new RenewalPlanDto(
-      1L,
-      10L, 
-      LocalDate.of(2026, 06, 12),
-      "Book the next session"
-  );
+  private RenewalPlanDto renewalPlanDto =
+      new RenewalPlanDto(1L, 10L, LocalDate.of(2026, 06, 12), "Book the next session");
 
-  private RenewalPlanDto updatedRenewalPlanDto = new RenewalPlanDto(
-      1L,
-      10L, 
-      LocalDate.of(2026, 06, 22),
-       "Book the session after the next session"
-  );
+  private RenewalPlanDto updatedRenewalPlanDto =
+      new RenewalPlanDto(
+          1L, 10L, LocalDate.of(2026, 06, 22), "Book the session after the next session");
 
-  private RenewalPlanRequestDto updateRequest = new RenewalPlanRequestDto(
-      LocalDate.of(2026, 06, 22),
-       "Book the session after the next session"
-  );
-  
+  private RenewalPlanRequestDto updateRequest =
+      new RenewalPlanRequestDto(
+          LocalDate.of(2026, 06, 22), "Book the session after the next session");
+
   private Long employeeId = 1L;
   private Long nonExistingId = 999L;
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnOkAndDtoWhenCreationSuccessful() throws Exception {
-    RenewalPlanRequestDto creationRequest = new RenewalPlanRequestDto(
-        renewalPlanDto.renewalDate(), renewalPlanDto.renewalComment());
+    RenewalPlanRequestDto creationRequest =
+        new RenewalPlanRequestDto(renewalPlanDto.renewalDate(), renewalPlanDto.renewalComment());
 
     when(renewalPlanService.addOrUpdateRenewalPlan(
-      employeeId, renewalPlanDto.employeeCompetencyId(), creationRequest))
+            employeeId, renewalPlanDto.employeeCompetencyId(), creationRequest))
         .thenReturn(renewalPlanDto);
 
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, renewalPlanDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    employeeId,
+                    renewalPlanDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate": "2026-06-12",
                 "renewalComment": "Book the next session"
@@ -72,21 +68,25 @@ class RenewalPlanControllerTest {
         .andExpect(jsonPath("$.renewalDate").value(renewalPlanDto.renewalDate().toString()))
         .andExpect(jsonPath("$.renewalComment").value(renewalPlanDto.renewalComment()));
 
-    verify(renewalPlanService).addOrUpdateRenewalPlan(
-        employeeId, renewalPlanDto.employeeCompetencyId(), creationRequest);
+    verify(renewalPlanService)
+        .addOrUpdateRenewalPlan(employeeId, renewalPlanDto.employeeCompetencyId(), creationRequest);
   }
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnOkAndDtoWhenUpdateSuccessful() throws Exception {
     when(renewalPlanService.addOrUpdateRenewalPlan(
-      employeeId, renewalPlanDto.employeeCompetencyId(), updateRequest))
+            employeeId, renewalPlanDto.employeeCompetencyId(), updateRequest))
         .thenReturn(updatedRenewalPlanDto);
 
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, renewalPlanDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    employeeId,
+                    renewalPlanDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate": "2026-06-22",
                 "renewalComment": "Book the session after the next session"
@@ -96,38 +96,43 @@ class RenewalPlanControllerTest {
         .andExpect(jsonPath("$.renewalDate").value(updatedRenewalPlanDto.renewalDate().toString()))
         .andExpect(jsonPath("$.renewalComment").value(updatedRenewalPlanDto.renewalComment()));
 
-    verify(renewalPlanService).addOrUpdateRenewalPlan(
-        employeeId, renewalPlanDto.employeeCompetencyId(), updateRequest);
+    verify(renewalPlanService)
+        .addOrUpdateRenewalPlan(employeeId, renewalPlanDto.employeeCompetencyId(), updateRequest);
   }
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(put(
-      "/api/employees/abc/competencies/{employeeCompetencyId}/renewal-plan",
-      renewalPlanDto.employeeCompetencyId()))
+    mockMvc
+        .perform(
+            put(
+                "/api/employees/abc/competencies/{employeeCompetencyId}/renewal-plan",
+                renewalPlanDto.employeeCompetencyId()))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(renewalPlanService);
   }
 
-  @Test 
-  void createOrUpdateRenewalPlan_ShouldReturnBadRequestWhenEmployeeCompetencyIdInvalid() 
+  @Test
+  void createOrUpdateRenewalPlan_ShouldReturnBadRequestWhenEmployeeCompetencyIdInvalid()
       throws Exception {
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/abc/renewal-plan",
-      employeeId))
+    mockMvc
+        .perform(put("/api/employees/{employeeId}/competencies/abc/renewal-plan", employeeId))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(renewalPlanService);
   }
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnBadRequestWhenRenewalDateNull() throws Exception {
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, renewalPlanDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    employeeId,
+                    renewalPlanDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate": null,
                 "renewalComment": "Book the session after the next session"
@@ -138,13 +143,17 @@ class RenewalPlanControllerTest {
     verifyNoInteractions(renewalPlanService);
   }
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnBadRequestWhenJsonMalformed() throws Exception {
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, renewalPlanDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    employeeId,
+                    renewalPlanDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate: "2026-06-22",
                 "renewalComment": "Book the session after the next session"
@@ -155,17 +164,21 @@ class RenewalPlanControllerTest {
     verifyNoInteractions(renewalPlanService);
   }
 
-  @Test 
+  @Test
   void createOrUpdateRenewalPlan_ShouldReturnNotFoundWhenEmployeeDoesNotExist() throws Exception {
     when(renewalPlanService.addOrUpdateRenewalPlan(
-      nonExistingId, renewalPlanDto.employeeCompetencyId(), updateRequest))
+            nonExistingId, renewalPlanDto.employeeCompetencyId(), updateRequest))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
 
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      nonExistingId, renewalPlanDto.employeeCompetencyId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    nonExistingId,
+                    renewalPlanDto.employeeCompetencyId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate": "2026-06-22",
                 "renewalComment": "Book the session after the next session"
@@ -173,23 +186,27 @@ class RenewalPlanControllerTest {
             """))
         .andExpect(status().isNotFound());
 
-    verify(renewalPlanService).addOrUpdateRenewalPlan(
-        nonExistingId, renewalPlanDto.employeeCompetencyId(), updateRequest);
+    verify(renewalPlanService)
+        .addOrUpdateRenewalPlan(
+            nonExistingId, renewalPlanDto.employeeCompetencyId(), updateRequest);
   }
 
-  @Test 
-  void createOrUpdateRenewalPlan_ShouldReturnNotFoundWhenEmployeeCompetencyDoesNotExist() 
+  @Test
+  void createOrUpdateRenewalPlan_ShouldReturnNotFoundWhenEmployeeCompetencyDoesNotExist()
       throws Exception {
-    when(renewalPlanService.addOrUpdateRenewalPlan(
-        employeeId, nonExistingId, updateRequest))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Employee competency not found"));
+    when(renewalPlanService.addOrUpdateRenewalPlan(employeeId, nonExistingId, updateRequest))
+        .thenThrow(
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee competency not found"));
 
-    mockMvc.perform(put(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, nonExistingId)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put(
+                    "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                    employeeId,
+                    nonExistingId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "renewalDate": "2026-06-22",
                 "renewalComment": "Book the session after the next session"
@@ -197,44 +214,52 @@ class RenewalPlanControllerTest {
             """))
         .andExpect(status().isNotFound());
 
-    verify(renewalPlanService).addOrUpdateRenewalPlan(
-        employeeId, nonExistingId, updateRequest);
+    verify(renewalPlanService).addOrUpdateRenewalPlan(employeeId, nonExistingId, updateRequest);
   }
-  
-  @Test 
+
+  @Test
   void deleteRenewalPlan_ShouldReturnNoContentWhenDeletionSuccessful() throws Exception {
-    mockMvc.perform(delete(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, renewalPlanDto.employeeCompetencyId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                employeeId,
+                renewalPlanDto.employeeCompetencyId()))
         .andExpect(status().isNoContent());
 
     verify(renewalPlanService).deleteRenewalPlan(employeeId, renewalPlanDto.employeeCompetencyId());
   }
 
-  @Test 
+  @Test
   void deleteRenewalPlan_ShouldReturnNotFoundWhenEmployeeDoesNotExist() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(renewalPlanService).deleteRenewalPlan(
-          nonExistingId, renewalPlanDto.employeeCompetencyId());
+        .when(renewalPlanService)
+        .deleteRenewalPlan(nonExistingId, renewalPlanDto.employeeCompetencyId());
 
-    mockMvc.perform(delete(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      nonExistingId, renewalPlanDto.employeeCompetencyId()))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                nonExistingId,
+                renewalPlanDto.employeeCompetencyId()))
         .andExpect(status().isNotFound());
 
-    verify(renewalPlanService).deleteRenewalPlan(
-        nonExistingId, renewalPlanDto.employeeCompetencyId());
+    verify(renewalPlanService)
+        .deleteRenewalPlan(nonExistingId, renewalPlanDto.employeeCompetencyId());
   }
 
-  @Test 
+  @Test
   void deleteRenewalPlan_ShouldReturnNotFoundWhenEmployeeCompetencyDoesNotExist() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(renewalPlanService).deleteRenewalPlan(
-          employeeId, nonExistingId);
+        .when(renewalPlanService)
+        .deleteRenewalPlan(employeeId, nonExistingId);
 
-    mockMvc.perform(delete(
-      "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
-      employeeId, nonExistingId))
+    mockMvc
+        .perform(
+            delete(
+                "/api/employees/{employeeId}/competencies/{employeeCompetencyId}/renewal-plan",
+                employeeId,
+                nonExistingId))
         .andExpect(status().isNotFound());
 
     verify(renewalPlanService).deleteRenewalPlan(employeeId, nonExistingId);

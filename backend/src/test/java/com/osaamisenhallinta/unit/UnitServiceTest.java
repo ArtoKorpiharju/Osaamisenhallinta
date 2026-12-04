@@ -52,61 +52,49 @@ class UnitServiceTest {
 
   @Mock private QualificationEvaluator qualificationEvaluator;
 
-  private Unit unit = TestDataFactory.unitWithId(
-      1L, "Test unit"
-  );
+  private Unit unit = TestDataFactory.unitWithId(1L, "Test unit");
 
-  private Competency competency = new Competency(
-      "First Aid Certificate",
-      CompetencyType.CERTIFICATION, 
-      null
-  );
+  private Competency competency =
+      new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private Qualification qualification = new Qualification(
-      "First Aid Responder",
-      Set.of(competency)
-  );
+  private Qualification qualification =
+      new Qualification("First Aid Responder", Set.of(competency));
 
-  private User createEmployee(String email, Unit unit){
+  private User createEmployee(String email, Unit unit) {
     User employee = new User("Test", "Employee", email, UserRole.EMPLOYEE);
     employee.getUnits().add(unit);
     return employee;
   }
 
-  private User createSupervisor(String email, Unit unit){
+  private User createSupervisor(String email, Unit unit) {
     User supervisor = new User("Test", "Supervisor", email, UserRole.SUPERVISOR);
     supervisor.getUnits().add(unit);
     ReflectionTestUtils.setField(supervisor, "supervisedUnit", unit);
     return supervisor;
   }
 
-  
   private Long employeeCompetencyId = 1L;
 
   // getAtRiskCriticalQualificationItems
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenUnitHasNoEmployees() {
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of());
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of());
 
     List<AtRiskItemDto> result = unitService.getAtRiskCriticalQualificationItems(unit.getId());
 
     assertTrue(result.isEmpty());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenEmployeeHasNoQualifications() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
+
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
 
     List<AtRiskItemDto> result = unitService.getAtRiskCriticalQualificationItems(unit.getId());
 
@@ -114,19 +102,17 @@ class UnitServiceTest {
     verify(qualificationEvaluator, never()).evaluateQualification(any(), anySet());
   }
 
-  @Test 
-  void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenEmployeeHasNoCriticalQualifications() {
+  @Test
+  void
+      getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenEmployeeHasNoCriticalQualifications() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification uncriticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, false
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification uncriticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, false);
 
     employee.getEmployeeQualifications().add(uncriticalEmployeeQualification);
 
@@ -136,25 +122,21 @@ class UnitServiceTest {
     verify(qualificationEvaluator, never()).evaluateQualification(any(), anySet());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenQualificationsQualified() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.QUALIFIED, null, 0, 0, null
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(QualificationStatus.QUALIFIED, null, 0, 0, null);
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -163,39 +145,34 @@ class UnitServiceTest {
 
     assertTrue(result.isEmpty());
   }
-  
-  @Test 
+
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenExpirationDateNull() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, null,
-        CompetencyStatus.EXPIRING_SOON, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            null,
+            CompetencyStatus.EXPIRING_SOON,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        1, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 1, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -205,41 +182,36 @@ class UnitServiceTest {
     assertTrue(result.isEmpty());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnEmptyWhenExpirationDateAfterWarningDate() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    LocalDate expirationDate = LocalDate.now().plusDays(
-        QualificationEvaluator.WARNING_DAYS_THRESHOLD + 1);
+    LocalDate expirationDate =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD + 1);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, expirationDate,
-        CompetencyStatus.EXPIRING_SOON, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            expirationDate,
+            CompetencyStatus.EXPIRING_SOON,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        1, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 1, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -249,38 +221,33 @@ class UnitServiceTest {
     assertTrue(result.isEmpty());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnRiskWhenCompetencyMissing() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, null,
-        CompetencyStatus.MISSING, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            null,
+            CompetencyStatus.MISSING,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        0, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 0, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -294,38 +261,33 @@ class UnitServiceTest {
     assertEquals(CompetencyStatus.MISSING, result.get(0).competencyStatus());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnRiskWhenCompetencyExpired() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, null,
-        CompetencyStatus.EXPIRED, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            null,
+            CompetencyStatus.EXPIRED,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        0, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 0, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -338,42 +300,37 @@ class UnitServiceTest {
     assertEquals(competency.getId(), result.get(0).competencyId());
     assertEquals(CompetencyStatus.EXPIRED, result.get(0).competencyStatus());
   }
-  
-  @Test 
+
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnRiskWhenExpirationDateWithinWarningPeriod() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    LocalDate expirationDate = LocalDate.now().plusDays(
-        QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
+    LocalDate expirationDate =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, expirationDate,
-        CompetencyStatus.EXPIRING_SOON, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            expirationDate,
+            CompetencyStatus.EXPIRING_SOON,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        1, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 1, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -386,42 +343,37 @@ class UnitServiceTest {
     assertEquals(competency.getId(), result.get(0).competencyId());
     assertEquals(CompetencyStatus.EXPIRING_SOON, result.get(0).competencyStatus());
   }
-  
-  @Test 
+
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnRiskWhenExpirationDateIsWarningDate() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    LocalDate expirationDate = LocalDate.now().plusDays(
-        QualificationEvaluator.WARNING_DAYS_THRESHOLD);
+    LocalDate expirationDate =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD);
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, expirationDate,
-        CompetencyStatus.EXPIRING_SOON, null
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            expirationDate,
+            CompetencyStatus.EXPIRING_SOON,
+            null);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        1, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 1, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -435,47 +387,39 @@ class UnitServiceTest {
     assertEquals(CompetencyStatus.EXPIRING_SOON, result.get(0).competencyStatus());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldReturnRiskWhenRenewalPlanExists() {
     User employee = createEmployee("one@employee.com", unit);
-    
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
 
-    when(userRepository.findAllByUnitIdWithDetails(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    EmployeeQualification criticalEmployeeQualification = new EmployeeQualification(
-        employee, qualification, true
-    );
+    when(userRepository.findAllByUnitIdWithDetails(unit.getId())).thenReturn(List.of(employee));
+
+    EmployeeQualification criticalEmployeeQualification =
+        new EmployeeQualification(employee, qualification, true);
 
     employee.getEmployeeQualifications().add(criticalEmployeeQualification);
 
-    LocalDate expirationDate = LocalDate.now().plusDays(
-        QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
+    LocalDate expirationDate =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
 
-    RenewalPlanDto renewalPlanDto = new RenewalPlanDto(
-        1L, employeeCompetencyId,
-        expirationDate, "Renew"
-    );
+    RenewalPlanDto renewalPlanDto =
+        new RenewalPlanDto(1L, employeeCompetencyId, expirationDate, "Renew");
 
-    EmployeeCompetencyDto requirement = new EmployeeCompetencyDto(
-        employeeCompetencyId,
-        competency.getId(),
-        competency.getName(),
-        competency.getType(),
-        null, expirationDate,
-        CompetencyStatus.EXPIRING_SOON,
-        renewalPlanDto
-    );
+    EmployeeCompetencyDto requirement =
+        new EmployeeCompetencyDto(
+            employeeCompetencyId,
+            competency.getId(),
+            competency.getName(),
+            competency.getType(),
+            null,
+            expirationDate,
+            CompetencyStatus.EXPIRING_SOON,
+            renewalPlanDto);
 
-    QualificationEvaluationResult evaluationResult = new QualificationEvaluationResult(
-        QualificationStatus.NOT_QUALIFIED,
-        null,
-        1, 
-        1, 
-        List.of(requirement)
-    );
+    QualificationEvaluationResult evaluationResult =
+        new QualificationEvaluationResult(
+            QualificationStatus.NOT_QUALIFIED, null, 1, 1, List.of(requirement));
 
     when(qualificationEvaluator.evaluateQualification(eq(qualification), anySet()))
         .thenReturn(evaluationResult);
@@ -490,30 +434,29 @@ class UnitServiceTest {
     assertEquals(renewalPlanDto.renewalDate(), result.get(0).renewalDate());
   }
 
-  @Test 
+  @Test
   void getAtRiskCriticalQualificationItems_ShouldBubbleUpWhenUnitNotFound() {
     when(unitRepository.getByIdOrThrow(unit.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
-    
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> unitService.getAtRiskCriticalQualificationItems(unit.getId()));
+
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> unitService.getAtRiskCriticalQualificationItems(unit.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 
-  @Test 
+  @Test
   void getUnitOverview_ShouldReturnDtoWhenUnitHasEmployeeAndSupervisor() {
     User employee = createEmployee("one@employee.com", unit);
     User supervisor = createSupervisor("one@supervisor.com", unit);
 
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    when(userRepository.findAllByUnitId(unit.getId()))
-        .thenReturn(List.of(employee));
+    when(userRepository.findAllByUnitId(unit.getId())).thenReturn(List.of(employee));
 
-    when(userRepository.findSupervisorsByUnitId(unit.getId()))
-        .thenReturn(List.of(supervisor));
+    when(userRepository.findSupervisorsByUnitId(unit.getId())).thenReturn(List.of(supervisor));
 
     UnitOverviewDto result = unitService.getUnitOverview(unit.getId());
 
@@ -528,18 +471,16 @@ class UnitServiceTest {
     assertEquals(supervisor.getId(), result.supervisors().get(0).id());
   }
 
-  @Test 
+  @Test
   void getUnitOverview_ShouldReturnDtoWhenUnitHasEmployeesAndSupervisors() {
     User employee1 = createEmployee("one@employee.com", unit);
     User employee2 = createEmployee("two@employee.com", unit);
     User supervisor1 = createSupervisor("one@supervisor.com", unit);
     User supervisor2 = createSupervisor("two@supervisor.com", unit);
 
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    when(userRepository.findAllByUnitId(unit.getId()))
-        .thenReturn(List.of(employee1, employee2));
+    when(userRepository.findAllByUnitId(unit.getId())).thenReturn(List.of(employee1, employee2));
 
     when(userRepository.findSupervisorsByUnitId(unit.getId()))
         .thenReturn(List.of(supervisor1, supervisor2));
@@ -561,16 +502,13 @@ class UnitServiceTest {
         .containsExactlyInAnyOrder(supervisor1.getId(), supervisor2.getId());
   }
 
-  @Test 
+  @Test
   void getUnitOverview_ShouldReturnEmptyWhenUnitHasNoEmployeesOrSupervisors() {
-    when(unitRepository.getByIdOrThrow(unit.getId()))
-        .thenReturn(unit);
+    when(unitRepository.getByIdOrThrow(unit.getId())).thenReturn(unit);
 
-    when(userRepository.findAllByUnitId(unit.getId()))
-        .thenReturn(List.of());
+    when(userRepository.findAllByUnitId(unit.getId())).thenReturn(List.of());
 
-    when(userRepository.findSupervisorsByUnitId(unit.getId()))
-        .thenReturn(List.of());
+    when(userRepository.findSupervisorsByUnitId(unit.getId())).thenReturn(List.of());
 
     UnitOverviewDto result = unitService.getUnitOverview(unit.getId());
 
@@ -582,15 +520,15 @@ class UnitServiceTest {
     assertEquals(0, result.supervisors().size());
   }
 
-  @Test 
+  @Test
   void getUnitOverview_ShouldBubbleUpWhenUnitNotFound() {
     when(unitRepository.getByIdOrThrow(unit.getId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
-    
-    ResponseStatusException result = assertThrows(ResponseStatusException.class, 
-        () -> unitService.getUnitOverview(unit.getId()));
+
+    ResponseStatusException result =
+        assertThrows(
+            ResponseStatusException.class, () -> unitService.getUnitOverview(unit.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 }
-

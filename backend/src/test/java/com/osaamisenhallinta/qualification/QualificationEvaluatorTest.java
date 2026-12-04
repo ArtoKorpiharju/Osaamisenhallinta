@@ -24,19 +24,18 @@ import org.springframework.test.util.ReflectionTestUtils;
 class QualificationEvaluatorTest {
   @InjectMocks private QualificationEvaluator qualificationEvaluator;
 
-  private User employee = TestDataFactory.userWithId(
-        1L, "Test", "Employee", "test@email.com", UserRole.EMPLOYEE);
+  private User employee =
+      TestDataFactory.userWithId(1L, "Test", "Employee", "test@email.com", UserRole.EMPLOYEE);
 
-  private Competency competency1 = TestDataFactory.competencyWithId(
-        1L, "Fire Safety", CompetencyType.TRAINING, 12);
+  private Competency competency1 =
+      TestDataFactory.competencyWithId(1L, "Fire Safety", CompetencyType.TRAINING, 12);
 
-  private Competency competency2 = TestDataFactory.competencyWithId(
-        2L, "First Aid", CompetencyType.TRAINING, 12);
+  private Competency competency2 =
+      TestDataFactory.competencyWithId(2L, "First Aid", CompetencyType.TRAINING, 12);
 
-  @Test 
+  @Test
   void evaluateQualification_ShouldReturnQualifiedWhenRequirementsNull() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of());
+    Qualification qualification = TestDataFactory.qualificationWithId(1L, "Test", Set.of());
 
     ReflectionTestUtils.setField(qualification, "requiredCompetencies", null);
 
@@ -49,10 +48,9 @@ class QualificationEvaluatorTest {
     assertTrue(result.requirementStatuses().isEmpty());
   }
 
-  @Test 
+  @Test
   void evaluateQualification_ShouldReturnQualifiedWhenRequirementsEmpty() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of());
+    Qualification qualification = TestDataFactory.qualificationWithId(1L, "Test", Set.of());
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of());
@@ -64,21 +62,20 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnNotQualifiedWhenCompetencyIsMissing() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of());
 
     assertEquals(QualificationStatus.NOT_QUALIFIED, result.status());
-    assertEquals(CompetencyStatus.MISSING,
-        result.requirementStatuses().get(0).status());
+    assertEquals(CompetencyStatus.MISSING, result.requirementStatuses().get(0).status());
   }
 
   @Test
   void evaluateQualification_ShouldReturnNotQualifiedWhenCompetencyIsExpired() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
     EmployeeCompetency ec =
         TestDataFactory.employeeCompetencyWithId(
@@ -97,11 +94,11 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnQualifiedWhenExpirationIsNull() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
-    EmployeeCompetency ec = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), null);
+    EmployeeCompetency ec =
+        TestDataFactory.employeeCompetencyWithId(1L, employee, competency1, LocalDate.now(), null);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec));
@@ -112,14 +109,15 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnQualifiedWhenExpirationIsOutsideWarningPeriod() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
-    LocalDate expiration = LocalDate.now()
-        .plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD + 1);
+    LocalDate expiration =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD + 1);
 
-    EmployeeCompetency ec = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), expiration);
+    EmployeeCompetency ec =
+        TestDataFactory.employeeCompetencyWithId(
+            1L, employee, competency1, LocalDate.now(), expiration);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec));
@@ -129,14 +127,15 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnExpiringSoonWhenExpirationIsWithinWarningPeriod() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
-    LocalDate expiration = LocalDate.now()
-        .plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
+    LocalDate expiration =
+        LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD - 1);
 
-    EmployeeCompetency ec = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), expiration);
+    EmployeeCompetency ec =
+        TestDataFactory.employeeCompetencyWithId(
+            1L, employee, competency1, LocalDate.now(), expiration);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec));
@@ -147,14 +146,14 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnExpiringSoonWhenExpirationEqualsWarningDate() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1));
 
-    LocalDate expiration = LocalDate.now()
-        .plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD);
+    LocalDate expiration = LocalDate.now().plusDays(QualificationEvaluator.WARNING_DAYS_THRESHOLD);
 
-    EmployeeCompetency ec = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), expiration);
+    EmployeeCompetency ec =
+        TestDataFactory.employeeCompetencyWithId(
+            1L, employee, competency1, LocalDate.now(), expiration);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec));
@@ -164,8 +163,7 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldSetEarliestExpirationForFirstCompetency() {
-    Competency competency =
-        TestDataFactory.competencyWithId(1L, "Test", CompetencyType.SKILL, 12);
+    Competency competency = TestDataFactory.competencyWithId(1L, "Test", CompetencyType.SKILL, 12);
 
     Qualification qualification =
         TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency));
@@ -179,27 +177,25 @@ class QualificationEvaluatorTest {
             LocalDate.now().plusMonths(6));
 
     QualificationEvaluationResult result =
-        qualificationEvaluator.evaluateQualification(
-            qualification, List.of(employeeCompetency));
+        qualificationEvaluator.evaluateQualification(qualification, List.of(employeeCompetency));
 
-    assertEquals(
-        employeeCompetency.getExpirationDate(),
-        result.validUntil());
+    assertEquals(employeeCompetency.getExpirationDate(), result.validUntil());
   }
 
   @Test
   void evaluateQualification_ShouldUseEarliestExpirationDate() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1, competency2));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1, competency2));
 
     LocalDate later = LocalDate.now().plusDays(100);
     LocalDate earlier = LocalDate.now().plusDays(80);
 
-    EmployeeCompetency ec1 = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), later);
+    EmployeeCompetency ec1 =
+        TestDataFactory.employeeCompetencyWithId(1L, employee, competency1, LocalDate.now(), later);
 
-    EmployeeCompetency ec2 = TestDataFactory.employeeCompetencyWithId(
-        2L, employee, competency2, LocalDate.now(), earlier);
+    EmployeeCompetency ec2 =
+        TestDataFactory.employeeCompetencyWithId(
+            2L, employee, competency2, LocalDate.now(), earlier);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec1, ec2));
@@ -209,11 +205,11 @@ class QualificationEvaluatorTest {
 
   @Test
   void evaluateQualification_ShouldReturnNotQualifiedWhenOnlySomeRequirementsAreMet() {
-    Qualification qualification = TestDataFactory.qualificationWithId(
-        1L, "Test", Set.of(competency1, competency2));
+    Qualification qualification =
+        TestDataFactory.qualificationWithId(1L, "Test", Set.of(competency1, competency2));
 
-    EmployeeCompetency ec = TestDataFactory.employeeCompetencyWithId(
-        1L, employee, competency1, LocalDate.now(), null);
+    EmployeeCompetency ec =
+        TestDataFactory.employeeCompetencyWithId(1L, employee, competency1, LocalDate.now(), null);
 
     QualificationEvaluationResult result =
         qualificationEvaluator.evaluateQualification(qualification, List.of(ec));

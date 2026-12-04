@@ -33,17 +33,20 @@ public final class TestDataFactory {
     return qualification;
   }
 
-  /** Constructor with id for employee competency.  */
+  /** Constructor with id for employee competency. */
   public static EmployeeCompetency employeeCompetencyWithId(
-      Long id, User employee, Competency competency, 
-      LocalDate issueDate, LocalDate expirationDate) {
-    EmployeeCompetency employeeCompetency = new EmployeeCompetency(
-        employee, competency, issueDate, expirationDate);
+      Long id,
+      User employee,
+      Competency competency,
+      LocalDate issueDate,
+      LocalDate expirationDate) {
+    EmployeeCompetency employeeCompetency =
+        new EmployeeCompetency(employee, competency, issueDate, expirationDate);
     ReflectionTestUtils.setField(employeeCompetency, "id", id);
     return employeeCompetency;
   }
 
-  /** Constructor with id for an user.  */
+  /** Constructor with id for an user. */
   public static User userWithId(
       Long id, String firstName, String lastName, String email, UserRole role) {
     User user = new User(firstName, lastName, email, role);
@@ -54,15 +57,14 @@ public final class TestDataFactory {
   /** Constructor with id for employee qualification. */
   public static EmployeeQualification employeeQualificationWithId(
       Long id, User employee, Qualification qualification) {
-    EmployeeQualification employeeQualification = new EmployeeQualification(
-        employee, qualification);
+    EmployeeQualification employeeQualification =
+        new EmployeeQualification(employee, qualification);
     ReflectionTestUtils.setField(employeeQualification, "id", id);
     return employeeQualification;
   }
 
   /** Constructor with id for unit. */
-  public static Unit unitWithId(
-      Long id, String name) {
+  public static Unit unitWithId(Long id, String name) {
     Unit unit = new Unit(name);
     ReflectionTestUtils.setField(unit, "id", id);
     return unit;
