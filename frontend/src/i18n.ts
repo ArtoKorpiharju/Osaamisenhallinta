@@ -22,11 +22,8 @@ const resources = {
         renewals: 'Renewals',
         myUnit: 'My unit',
         log: 'Log',
-        settings: 'Settings',
       },
       profile: {
-        showProfile: 'Show profile',
-        signOut: 'Sign out',
         switchRole: 'Switch role',
       },
       common: {
@@ -516,11 +513,8 @@ const resources = {
         renewals: 'Uusimiset',
         myUnit: 'Oma yksikkö',
         log: 'Loki',
-        settings: 'Asetukset',
       },
       profile: {
-        showProfile: 'Näytä profiili',
-        signOut: 'Kirjaudu ulos',
         switchRole: 'Vaihda roolia',
       },
       common: {

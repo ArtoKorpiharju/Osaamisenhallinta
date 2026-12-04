@@ -17,10 +17,8 @@ import {
 } from '@mui/material'
 
 import CloseIcon from '@mui/icons-material/Close'
-import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LanguageIcon from '@mui/icons-material/Language'
-import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
 
 import { type Role, roles } from '../config/roles'
@@ -159,29 +157,6 @@ export default function TopBar({
             setProfileAnchor(null)
           }}
         >
-          <MenuItem
-            onClick={() => {
-              setProfileAnchor(null)
-            }}
-          >
-            <ListItemIcon>
-              <AccountCircleIcon />
-            </ListItemIcon>
-            <ListItemText primary={t('profile.showProfile')} />
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setProfileAnchor(null)
-            }}
-          >
-            <ListItemIcon>
-              <LogoutIcon />
-            </ListItemIcon>
-            <ListItemText primary={t('profile.signOut')} />
-          </MenuItem>
-
-          <Divider />
-
           <MenuItem
             onClick={(event) => {
               setSwitchRoleAnchor(event.currentTarget)
