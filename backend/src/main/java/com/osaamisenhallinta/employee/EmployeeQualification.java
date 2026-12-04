@@ -14,7 +14,14 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 
-/** Represents the relationship between an employee and a qualification. */
+/**
+ * Represents the relationship between an employee and a qualification.
+ *
+ * <p>FIX? Consider moving all EmployeeQualification related classes to Qualification package for
+ * better coupling. The current separation of concerns does not work well. For example, creating an
+ * EmployeeQualification requires checking if qualification exists. Similarly, deleting
+ * qualification requires EmployeeQualification related operations.
+ */
 @Entity
 @Getter
 @Table(

@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.any;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.osaamisenhallinta.competency.Competency;
@@ -25,6 +27,8 @@ import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -34,8 +38,6 @@ import org.springframework.web.server.ResponseStatusException;
 @ExtendWith(MockitoExtension.class)
 class EmployeeCompetencyServiceTest {
 
-  @InjectMocks private EmployeeCompetencyService employeeCompetencyService;
-
   @Mock private EmployeeCompetencyRepository employeeCompetencyRepository;
 
   @Mock private UserRepository userRepository;
@@ -44,237 +46,221 @@ class EmployeeCompetencyServiceTest {
 
   @Mock private RenewalPlanRepository renewalPlanRepository;
 
-  private User employee =
+  @InjectMocks private EmployeeCompetencyService employeeCompetencyService;
+
+  private final User employee =
       TestDataFactory.userWithId(
-          1L, "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
-  private Competency competency =
+          1L, "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE, null);
+
+  private final Competency permanentCompetency =
       TestDataFactory.competencyWithId(
           3L, "First Aid Certificate", CompetencyType.CERTIFICATION, null);
 
-  private EmployeeCompetency employeeCompetency =
+  private final EmployeeCompetency employeeCompetency =
       TestDataFactory.employeeCompetencyWithId(
-          9L, employee, competency, LocalDate.of(2026, 06, 02), null);
+          9L, employee, permanentCompetency, LocalDate.of(2026, 6, 2), null);
 
-  private EmployeeCompetency updatedEmployeeCompetency =
-      TestDataFactory.employeeCompetencyWithId(
-          9L, employee, competency, LocalDate.of(2026, 6, 4), null);
+  private final AddEmployeeCompetencyRequestDto addRequest =
+      new AddEmployeeCompetencyRequestDto(3L, LocalDate.of(2026, 6, 2));
 
-  private AddEmployeeCompetencyRequestDto addRequest =
-      new AddEmployeeCompetencyRequestDto(3L, LocalDate.of(2026, 06, 02));
-
-  private UpdateEmployeeCompetencyRequestDto updateRequest =
-      new UpdateEmployeeCompetencyRequestDto(LocalDate.of(2026, 06, 04));
+  private final UpdateEmployeeCompetencyRequestDto updateRequest =
+      new UpdateEmployeeCompetencyRequestDto(LocalDate.of(2026, 6, 4));
 
   @Test
-  void addCompetency_ShouldReturnDtoWhenEmployeeCompetencyAdded() {
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(false);
-
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
-
-    when(competencyRepository.findById(addRequest.competencyId()))
-        .thenReturn(Optional.of(competency));
-
+  void addCompetency_ShouldSaveEntityAndReturnDtoWhenAdded() {
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(false);
+    when(userRepository.getEmployeeByIdOrThrow(1L)).thenReturn(employee);
+    when(competencyRepository.findById(3L)).thenReturn(Optional.of(permanentCompetency));
     when(employeeCompetencyRepository.save(any(EmployeeCompetency.class)))
         .thenReturn(employeeCompetency);
 
-    EmployeeCompetencyDto result =
-        employeeCompetencyService.addCompetency(employee.getId(), addRequest);
+    EmployeeCompetencyDto result = employeeCompetencyService.addCompetency(1L, addRequest);
+
+    ArgumentCaptor<EmployeeCompetency> captor = ArgumentCaptor.forClass(EmployeeCompetency.class);
+    verify(employeeCompetencyRepository).save(captor.capture());
+    EmployeeCompetency savedEntity = captor.getValue();
+    assertEquals(employee, savedEntity.getEmployee());
+    assertEquals(permanentCompetency, savedEntity.getCompetency());
+    assertEquals(LocalDate.of(2026, 6, 2), savedEntity.getIssueDate());
+    assertNull(savedEntity.getExpirationDate());
 
     assertNotNull(result);
-    assertEquals(employeeCompetency.getId(), result.employeeCompetencyId());
-    assertEquals(employeeCompetency.getCompetency().getId(), result.competencyId());
-    assertEquals(employeeCompetency.getCompetency().getName(), result.competencyName());
-    assertEquals(employeeCompetency.getCompetency().getType(), result.competencyType());
-
-    verify(employeeCompetencyRepository).save(any(EmployeeCompetency.class));
+    assertEquals(9L, result.employeeCompetencyId());
+    assertEquals(3L, result.competencyId());
+    assertEquals("First Aid Certificate", result.competencyName());
+    assertEquals(CompetencyType.CERTIFICATION, result.competencyType());
+    assertEquals(LocalDate.of(2026, 6, 2), result.issueDate());
+    assertNull(result.expirationDate());
   }
 
   @Test
-  void addCompetency_ShouldBubbleUpWhenEmployeeHasThisCompetency() {
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(true);
+  void addCompetency_ShouldThrowConflictWhenEmployeeAlreadyHasCompetency() {
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(true);
 
     ResponseStatusException result =
         assertThrows(
             ResponseStatusException.class,
-            () -> employeeCompetencyService.addCompetency(employee.getId(), addRequest));
+            () -> employeeCompetencyService.addCompetency(1L, addRequest));
 
     assertEquals(HttpStatus.CONFLICT, result.getStatusCode());
+    verifyNoInteractions(userRepository, competencyRepository);
     verify(employeeCompetencyRepository, never()).save(any(EmployeeCompetency.class));
   }
 
   @Test
-  void addCompetency_ShouldBubbleUpWhenEmployeeNotFound() {
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(false);
-
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId()))
+  void addCompetency_ShouldThrowNotFoundWhenEmployeeDoesNotExist() {
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(false);
+    when(userRepository.getEmployeeByIdOrThrow(1L))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
     ResponseStatusException result =
         assertThrows(
             ResponseStatusException.class,
-            () -> employeeCompetencyService.addCompetency(employee.getId(), addRequest));
+            () -> employeeCompetencyService.addCompetency(1L, addRequest));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+    verifyNoInteractions(competencyRepository);
     verify(employeeCompetencyRepository, never()).save(any(EmployeeCompetency.class));
   }
 
   @Test
-  void addCompetency_ShouldBubbleUpWhenCompetencyNotFound() {
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(false);
-
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
-
-    when(competencyRepository.findById(addRequest.competencyId())).thenReturn(Optional.empty());
+  void addCompetency_ShouldThrowNotFoundWhenCompetencyDoesNotExist() {
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(false);
+    when(userRepository.getEmployeeByIdOrThrow(1L)).thenReturn(employee);
+    when(competencyRepository.findById(3L)).thenReturn(Optional.empty());
 
     ResponseStatusException result =
         assertThrows(
             ResponseStatusException.class,
-            () -> employeeCompetencyService.addCompetency(employee.getId(), addRequest));
+            () -> employeeCompetencyService.addCompetency(1L, addRequest));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     verify(employeeCompetencyRepository, never()).save(any(EmployeeCompetency.class));
   }
 
   @Test
-  void addCompetency_ShouldCalculateExpirationDate() {
-    Competency competency =
+  void addCompetency_ShouldCalculateExpirationDateWhenValidityMonthsPresent() {
+    Competency expiringCompetency =
         TestDataFactory.competencyWithId(
             3L, "First Aid Certificate", CompetencyType.CERTIFICATION, 12);
 
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(false);
-
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
-
-    when(competencyRepository.findById(addRequest.competencyId()))
-        .thenReturn(Optional.of(competency));
-
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(false);
+    when(userRepository.getEmployeeByIdOrThrow(1L)).thenReturn(employee);
+    when(competencyRepository.findById(3L)).thenReturn(Optional.of(expiringCompetency));
     when(employeeCompetencyRepository.save(any(EmployeeCompetency.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
 
-    EmployeeCompetencyDto result =
-        employeeCompetencyService.addCompetency(employee.getId(), addRequest);
+    EmployeeCompetencyDto result = employeeCompetencyService.addCompetency(1L, addRequest);
 
     assertNotNull(result);
-    assertEquals(result.expirationDate(), LocalDate.of(2027, 06, 02));
+    assertEquals(LocalDate.of(2027, 6, 2), result.expirationDate());
   }
 
   @Test
-  void addCompetency_ShouldHaveNoExpirationDateWhenValidityMonthsNull() {
-    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(
-            employee.getId(), addRequest.competencyId()))
-        .thenReturn(false);
-
-    when(userRepository.getEmployeeByIdOrThrow(employee.getId())).thenReturn(employee);
-
-    when(competencyRepository.findById(addRequest.competencyId()))
-        .thenReturn(Optional.of(competency));
-
+  void addCompetency_ShouldLeaveExpirationDateNullWhenValidityMonthsNull() {
+    when(employeeCompetencyRepository.existsByEmployeeIdAndCompetencyId(1L, 3L)).thenReturn(false);
+    when(userRepository.getEmployeeByIdOrThrow(1L)).thenReturn(employee);
+    when(competencyRepository.findById(3L)).thenReturn(Optional.of(permanentCompetency));
     when(employeeCompetencyRepository.save(any(EmployeeCompetency.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
 
-    EmployeeCompetencyDto result =
-        employeeCompetencyService.addCompetency(employee.getId(), addRequest);
+    EmployeeCompetencyDto result = employeeCompetencyService.addCompetency(1L, addRequest);
 
     assertNotNull(result);
     assertNull(result.expirationDate());
   }
 
   @Test
-  void updateCompetency_ShouldReturnDtoWhenEmployeeCompetencyUpdated() {
-    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-            employeeCompetency.getId(), employee.getId()))
+  void updateCompetency_ShouldUpdateIssueDateAndKeepNullExpirationWhenPermanent() {
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
         .thenReturn(employeeCompetency);
 
     EmployeeCompetencyDto result =
-        employeeCompetencyService.updateCompetency(
-            employee.getId(), employeeCompetency.getId(), updateRequest);
+        employeeCompetencyService.updateCompetency(1L, 9L, updateRequest);
 
     assertNotNull(result);
+    assertEquals(9L, result.employeeCompetencyId());
+    assertEquals(LocalDate.of(2026, 6, 4), result.issueDate());
+    assertNull(result.expirationDate());
 
-    // Original entity is identical to updatedEmployeeCompetency
-    assertEquals(employeeCompetency.getId(), updatedEmployeeCompetency.getId());
-    assertEquals(employeeCompetency.getIssueDate(), updatedEmployeeCompetency.getIssueDate());
-    assertEquals(
-        employeeCompetency.getExpirationDate(), updatedEmployeeCompetency.getExpirationDate());
-
-    // Results are identical to the updated employee competency (function returns correct values)
-    assertEquals(employeeCompetency.getId(), result.employeeCompetencyId());
-    assertEquals(employeeCompetency.getIssueDate(), result.issueDate());
-    assertEquals(employeeCompetency.getExpirationDate(), result.expirationDate());
+    assertEquals(LocalDate.of(2026, 6, 4), employeeCompetency.getIssueDate());
+    assertNull(employeeCompetency.getExpirationDate());
   }
 
   @Test
-  void updateCompetency_ShouldBubbleWhenEmployeeCompetencyNotFound() {
-    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-            employeeCompetency.getId(), employee.getId()))
+  void updateCompetency_ShouldRecalculateExpirationDateWhenValidityMonthsPresent() {
+    Competency expiringCompetency =
+        TestDataFactory.competencyWithId(
+            3L, "First Aid Certificate", CompetencyType.CERTIFICATION, 12);
+    EmployeeCompetency expiringRecord =
+        TestDataFactory.employeeCompetencyWithId(
+            9L, employee, expiringCompetency, LocalDate.of(2026, 6, 2), LocalDate.of(2027, 6, 2));
+
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
+        .thenReturn(expiringRecord);
+
+    EmployeeCompetencyDto result =
+        employeeCompetencyService.updateCompetency(1L, 9L, updateRequest);
+
+    assertNotNull(result);
+    assertEquals(LocalDate.of(2026, 6, 4), result.issueDate());
+    assertEquals(LocalDate.of(2027, 6, 4), result.expirationDate());
+    assertEquals(LocalDate.of(2027, 6, 4), expiringRecord.getExpirationDate());
+  }
+
+  @Test
+  void updateCompetency_ShouldThrowNotFoundWhenEmployeeCompetencyDoesNotExist() {
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
     ResponseStatusException result =
         assertThrows(
             ResponseStatusException.class,
-            () ->
-                employeeCompetencyService.updateCompetency(
-                    employee.getId(), employeeCompetency.getId(), updateRequest));
+            () -> employeeCompetencyService.updateCompetency(1L, 9L, updateRequest));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
   }
 
   @Test
-  void deleteCompetency_ShouldBubbleUpWhenEmployeeCompetencyNotFound() {
-    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-            employeeCompetency.getId(), employee.getId()))
+  void deleteCompetency_ShouldThrowNotFoundWhenEmployeeCompetencyDoesNotExist() {
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
     ResponseStatusException result =
         assertThrows(
             ResponseStatusException.class,
-            () ->
-                employeeCompetencyService.deleteCompetency(
-                    employee.getId(), employeeCompetency.getId()));
+            () -> employeeCompetencyService.deleteCompetency(1L, 9L));
 
     assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-
-    verify(renewalPlanRepository, never()).delete(employeeCompetency.getRenewalPlan());
-    verify(employeeCompetencyRepository, never()).delete(employeeCompetency);
+    verify(renewalPlanRepository, never()).delete(any());
+    verify(employeeCompetencyRepository, never()).delete(any());
   }
 
   @Test
-  void deleteCompetency_ShouldDeleteRenewalPlanAndEmployeeCompetencyWhenAllowed() {
+  void deleteCompetency_ShouldDeleteRenewalPlanAndEmployeeCompetencyWhenPlanExists() {
     RenewalPlan renewalPlan = new RenewalPlan(null, null);
     employeeCompetency.setRenewalPlan(renewalPlan);
 
-    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-            employeeCompetency.getId(), employee.getId()))
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
         .thenReturn(employeeCompetency);
 
-    employeeCompetencyService.deleteCompetency(employee.getId(), employeeCompetency.getId());
+    employeeCompetencyService.deleteCompetency(1L, 9L);
 
-    verify(renewalPlanRepository).delete(renewalPlan);
-    verify(employeeCompetencyRepository).delete(employeeCompetency);
-
+    InOrder order = inOrder(renewalPlanRepository, employeeCompetencyRepository);
+    order.verify(renewalPlanRepository).delete(renewalPlan);
+    order.verify(employeeCompetencyRepository).delete(employeeCompetency);
     assertNull(employeeCompetency.getRenewalPlan());
   }
 
   @Test
-  void deleteCompetency_ShouldDeleteEmployeeCompetencyWhenAllowed() {
-    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
-            employeeCompetency.getId(), employee.getId()))
+  void deleteCompetency_ShouldDeleteEmployeeCompetencyWithoutTouchingRenewalPlanWhenNoneExists() {
+    when(employeeCompetencyRepository.getEmployeeCompetencyOrThrow(9L, 1L))
         .thenReturn(employeeCompetency);
 
-    employeeCompetencyService.deleteCompetency(employee.getId(), employeeCompetency.getId());
+    employeeCompetencyService.deleteCompetency(1L, 9L);
 
     verify(employeeCompetencyRepository).delete(employeeCompetency);
-
+    verifyNoInteractions(renewalPlanRepository);
     assertNull(employeeCompetency.getRenewalPlan());
   }
 }

@@ -9,61 +9,73 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.osaamisenhallinta.competency.Competency;
 import com.osaamisenhallinta.competency.CompetencyType;
 import com.osaamisenhallinta.qualification.Qualification;
+import com.osaamisenhallinta.testsupport.AbstractRepositoryTest;
+import com.osaamisenhallinta.testsupport.TestDataFactory;
 import com.osaamisenhallinta.user.User;
 import com.osaamisenhallinta.user.UserRole;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
-@Testcontainers
-class EmployeeQualificationRepositoryTest {
+class EmployeeQualificationRepositoryTest extends AbstractRepositoryTest {
+
   @Autowired private EmployeeQualificationRepository employeeQualificationRepository;
 
   @Autowired private TestEntityManager entityManager;
 
-  private User employee =
-      new User("John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
-
-  private Competency competency =
-      new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
-
-  private Qualification qualification =
-      new Qualification("First Aid Responder", Set.of(competency));
-
-  private EmployeeQualification employeeQualification =
-      new EmployeeQualification(employee, qualification, true);
+  private User employee;
+  private Competency competency;
+  private Qualification qualification;
+  private EmployeeQualification employeeQualification;
 
   private final Long nonExistingId = 999L;
 
-  @Container @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+  @BeforeEach
+  void setUp() {
+    employee =
+        TestDataFactory.createUser(
+            "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
+    competency = new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
+    qualification = new Qualification("First Aid Responder", Set.of(competency));
+    employeeQualification = new EmployeeQualification(employee, qualification, true);
 
-  @Test
-  void deleteByQualificationId_ShouldDeleteEmployeeQualification() {
     entityManager.persist(employee);
     entityManager.persist(competency);
     entityManager.persist(qualification);
     entityManager.persist(employeeQualification);
+    entityManager.flush();
+    entityManager.clear();
+  }
 
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
+  @Test
+  void deleteByQualificationId_ShouldDeleteMatchingRecordsAndKeepOtherQualifications() {
+    User secondEmployee =
+        TestDataFactory.createUser("Jane", "Worker", "jane_WORKER@email.com", UserRole.EMPLOYEE);
+    Qualification otherQualification = new Qualification("Fire Safety Officer", Set.of(competency));
+    EmployeeQualification secondEmployeeSameQualification =
+        new EmployeeQualification(secondEmployee, qualification, false);
+    EmployeeQualification unrelatedQualificationRecord =
+        new EmployeeQualification(employee, otherQualification, true);
 
-    employeeQualificationRepository.deleteByQualificationId(qualification.getId());
-
+    entityManager.persist(secondEmployee);
+    entityManager.persist(otherQualification);
+    entityManager.persist(secondEmployeeSameQualification);
+    entityManager.persist(unrelatedQualificationRecord);
     entityManager.flush();
     entityManager.clear();
 
-    List<EmployeeQualification> remaining =
+    employeeQualificationRepository.deleteByQualificationId(qualification.getId());
+    entityManager.flush();
+    entityManager.clear();
+
+    List<EmployeeQualification> deletedQualificationRecords =
         entityManager
             .getEntityManager()
             .createQuery(
@@ -72,21 +84,22 @@ class EmployeeQualificationRepositoryTest {
             .setParameter("id", qualification.getId())
             .getResultList();
 
-    assertTrue(remaining.isEmpty());
+    List<EmployeeQualification> otherQualificationRecords =
+        entityManager
+            .getEntityManager()
+            .createQuery(
+                "SELECT e FROM EmployeeQualification e WHERE e.qualification.id = :id",
+                EmployeeQualification.class)
+            .setParameter("id", otherQualification.getId())
+            .getResultList();
+
+    assertTrue(deletedQualificationRecords.isEmpty());
+    assertEquals(1, otherQualificationRecords.size());
   }
 
   @Test
   void deleteByQualificationId_ShouldNotDeleteWhenNoMatchingRecordsExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(qualification);
-    entityManager.persist(employeeQualification);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
     employeeQualificationRepository.deleteByQualificationId(nonExistingId);
-
     entityManager.flush();
     entityManager.clear();
 
@@ -103,15 +116,7 @@ class EmployeeQualificationRepositoryTest {
   }
 
   @Test
-  void getByEmployeeIdAndEmployeeQualificationIdOrThrow_ShouldReturnQualificationWhenExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(qualification);
-    entityManager.persist(employeeQualification);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
+  void getByEmployeeIdAndEmployeeQualificationIdOrThrow_ShouldReturnQualificationWhenExists() {
     EmployeeQualification result =
         employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
             employee.getId(), employeeQualification.getId());
@@ -124,14 +129,6 @@ class EmployeeQualificationRepositoryTest {
 
   @Test
   void getByEmployeeIdAndEmployeeQualificationIdOrThrow_ShouldThrowWhenQualificationDoesNotExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(qualification);
-    entityManager.persist(employeeQualification);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
     JpaObjectRetrievalFailureException exception =
         assertThrows(
             JpaObjectRetrievalFailureException.class,
@@ -144,20 +141,31 @@ class EmployeeQualificationRepositoryTest {
 
   @Test
   void getByEmployeeIdAndEmployeeQualificationIdOrThrow_ShouldThrowWhenEmployeeDoesNotExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(qualification);
-    entityManager.persist(employeeQualification);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
     JpaObjectRetrievalFailureException exception =
         assertThrows(
             JpaObjectRetrievalFailureException.class,
             () ->
                 employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
                     nonExistingId, employeeQualification.getId()));
+
+    assertInstanceOf(EntityNotFoundException.class, exception.getCause());
+  }
+
+  @Test
+  void
+      getByEmployeeIdAndEmployeeQualificationIdOrThrow_ShouldThrowWhenQualificationBelongsToAnotherEmployee() {
+    User otherEmployee =
+        TestDataFactory.createUser("Jane", "Worker", "jane_WORKER@email.com", UserRole.EMPLOYEE);
+    entityManager.persist(otherEmployee);
+    entityManager.flush();
+    entityManager.clear();
+
+    JpaObjectRetrievalFailureException exception =
+        assertThrows(
+            JpaObjectRetrievalFailureException.class,
+            () ->
+                employeeQualificationRepository.getByEmployeeIdAndEmployeeQualificationIdOrThrow(
+                    otherEmployee.getId(), employeeQualification.getId()));
 
     assertInstanceOf(EntityNotFoundException.class, exception.getCause());
   }

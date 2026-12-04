@@ -5,44 +5,38 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.osaamisenhallinta.testsupport.AbstractRepositoryTest;
+import com.osaamisenhallinta.testsupport.TestDataFactory;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
-@Testcontainers
-class UnitRepositoryTest {
+class UnitRepositoryTest extends AbstractRepositoryTest {
 
   @Autowired private UnitRepository unitRepository;
 
   @Autowired private TestEntityManager entityManager;
 
-  private Unit unit = new Unit("Test unit");
-
-  private Long nonExistentId = 999L;
-
-  @Container @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+  private final Long nonExistentId = 999L;
 
   @Test
-  void getByIdOrThrow_ShouldReturnUnit() {
-    entityManager.persist(unit);
+  void getByIdOrThrow_ShouldReturnMatchingUnitWhenExists() {
+    Unit targetUnit = TestDataFactory.createUnit("Test unit");
+    Unit otherUnit = TestDataFactory.createUnit("Other unit");
+    entityManager.persist(targetUnit);
+    entityManager.persist(otherUnit);
+    entityManager.flush();
+    entityManager.clear();
 
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence
-
-    Unit result = unitRepository.getByIdOrThrow(unit.getId());
+    Unit result = unitRepository.getByIdOrThrow(targetUnit.getId());
 
     assertNotNull(result);
-    assertEquals(result.getId(), unit.getId());
-    assertEquals(result.getName(), unit.getName());
+    assertEquals(targetUnit.getId(), result.getId());
+    assertEquals("Test unit", result.getName());
   }
 
   @Test

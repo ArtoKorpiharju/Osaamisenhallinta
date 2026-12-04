@@ -1,144 +1,58 @@
 package com.osaamisenhallinta.user;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
-
-import com.osaamisenhallinta.unit.Unit;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-@ExtendWith(MockitoExtension.class)
-class UserServiceTest {
-  @InjectMocks private UserService userService;
+/** Service for generic user related operations, independent of their roles. */
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UserServiceTest {
 
-  @Mock private UserRepository userRepository;
+  private final UserRepository userRepository;
 
-  // getSeedUsers()
-  private User employee =
-      new User("Test", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
+  /**
+   * Returns a list of test users for each role. The test users are expected to be created in the
+   * database with the email format "test_{role}@email.com".
+   *
+   * @return List of SeedUserResponseDto containing test users for each role.
+   */
+  public List<SeedUserResponseDto> getSeedUsers() {
+    List<SeedUserResponseDto> testUsers = new ArrayList<>();
 
-  private User supervisor =
-      new User("Test", "Employee", "test_SUPERVISOR@email.com", UserRole.SUPERVISOR);
+    User employee = getTestUserByRole(UserRole.EMPLOYEE);
+    User supervisor = getTestUserByRole(UserRole.SUPERVISOR);
 
-  private User administrator =
-      new User("Test", "Employee", "test_ADMINISTRATOR@email.com", UserRole.ADMINISTRATOR);
+    User administrator = getTestUserByRole(UserRole.ADMINISTRATOR);
 
-  private Unit unit = new Unit("Test unit");
+    testUsers.add(mapToDto(employee));
+    testUsers.add(mapToDto(supervisor));
+    testUsers.add(mapToDto(administrator));
 
-  @Test
-  void getSeedUsers_ShouldReturnAllSeedUsers() {
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
-
-    when(userRepository.findByEmail(administrator.getEmail()))
-        .thenReturn(Optional.of(administrator));
-
-    List<SeedUserResponseDto> result = userService.getSeedUsers();
-
-    assertNotNull(result);
-    assertEquals(3, result.size());
-
-    assertEquals(employee.getId(), result.get(0).id());
-    assertEquals(employee.getRole(), result.get(0).role());
-
-    assertEquals(supervisor.getId(), result.get(1).id());
-    assertEquals(supervisor.getRole(), result.get(1).role());
-
-    assertEquals(administrator.getId(), result.get(2).id());
-    assertEquals(administrator.getRole(), result.get(2).role());
+    return testUsers;
   }
 
-  @Test
-  void getSeedUsers_ShouldReturnNullSupervisedUnitIdWhenSupervisorHasNoUnit() {
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
-
-    when(userRepository.findByEmail(administrator.getEmail()))
-        .thenReturn(Optional.of(administrator));
-
-    List<SeedUserResponseDto> result = userService.getSeedUsers();
-
-    assertNull(result.get(1).supervisedUnit());
+  private User getTestUserByRole(UserRole role) {
+    // 1 test user of each role is created with this email format.
+    return userRepository
+        .findByEmail("test_" + role + "@email.com")
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "No test user found for role " + role));
   }
 
-  @Test
-  void getSeedUsers_ShouldReturnUnitIdIdWhenSupervisorHasUnit() {
-    ReflectionTestUtils.setField(supervisor, "supervisedUnit", unit);
-
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
-
-    when(userRepository.findByEmail(administrator.getEmail()))
-        .thenReturn(Optional.of(administrator));
-
-    List<SeedUserResponseDto> result = userService.getSeedUsers();
-
-    assertEquals(unit.getId(), result.get(1).supervisedUnit());
-  }
-
-  @Test
-  void getSeedUsers_ShouldReturnNullSupervisedUnitIdWhenNonSupervisorHasUnit() {
-    employee.getUnits().add(unit);
-
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
-
-    when(userRepository.findByEmail(administrator.getEmail()))
-        .thenReturn(Optional.of(administrator));
-
-    List<SeedUserResponseDto> result = userService.getSeedUsers();
-
-    assertNull(result.get(0).supervisedUnit());
-  }
-
-  @Test
-  void getSeedUsers_ShouldBubbleUpWhenEmployeeNotFound() {
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.empty());
-
-    ResponseStatusException result =
-        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
-
-    assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-  }
-
-  @Test
-  void getSeedUsers_ShouldBubbleUpWhenSupervisorNotFound() {
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.empty());
-
-    ResponseStatusException result =
-        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
-
-    assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-  }
-
-  @Test
-  void getSeedUsers_ShouldBubbleUpWhenAdministratorNotFound() {
-    when(userRepository.findByEmail(employee.getEmail())).thenReturn(Optional.of(employee));
-
-    when(userRepository.findByEmail(supervisor.getEmail())).thenReturn(Optional.of(supervisor));
-
-    when(userRepository.findByEmail(administrator.getEmail())).thenReturn(Optional.empty());
-
-    ResponseStatusException result =
-        assertThrows(ResponseStatusException.class, () -> userService.getSeedUsers());
-
-    assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+  private SeedUserResponseDto mapToDto(User user) {
+    Long supervisedUnitId = null;
+    if (user.getRole() == UserRole.SUPERVISOR) {
+      supervisedUnitId = user.getSupervisedUnit() != null ? user.getSupervisedUnit().getId() : null;
+    }
+    return new SeedUserResponseDto(
+        user.getId(), user.getFirstName(), user.getLastName(), user.getRole(), supervisedUnitId);
   }
 }

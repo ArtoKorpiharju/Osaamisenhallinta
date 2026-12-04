@@ -184,9 +184,9 @@ WITH scenarios(email, competency_name, expiration_offset_days) AS (
 
         -- Warehouse Operator: valid with expiring soon competencies
         ('test_EMPLOYEE@email.com',
-         'Fire Safety Training', 30),
+         'Fire Safety Training', 90),
         ('test_EMPLOYEE@email.com',
-         'Forklift License', 90),
+         'Forklift License', 190),
 
         -- First Aid Responder: valid with competencies without expiry
         ('test_EMPLOYEE@email.com',
@@ -214,9 +214,9 @@ WITH scenarios(email, competency_name, expiration_offset_days) AS (
         -- Anna Korhonen: qualified for Warehouse Operator
         -- and First Aid Responder; some expiry dates are approaching
         ('anna.korhonen@example.com',
-         'Fire Safety Training', 30),
+         'Fire Safety Training', 90),
         ('anna.korhonen@example.com',
-         'Forklift License', 90),
+         'Forklift License', 190),
         ('anna.korhonen@example.com',
          'First Aid Training', NULL),
         ('anna.korhonen@example.com',
@@ -226,23 +226,23 @@ WITH scenarios(email, competency_name, expiration_offset_days) AS (
         ('mika.niemi@example.com',
          'Fire Safety Training', -30),
         ('mika.niemi@example.com',
-         'Forklift License', 30),
+         'Forklift License', 90),
         ('mika.niemi@example.com',
-         'Incident Reporting', 90),
+         'Incident Reporting', 190),
 
         -- Laura Virtanen: meets Maintenance Technician requirements
         ('laura.virtanen@example.com',
-         'Electrical Safety Training', 75),
+         'Electrical Safety Training', 175),
         ('laura.virtanen@example.com',
-         'Maintenance Safety Certificate', 75),
+         'Maintenance Safety Certificate', 175),
         ('laura.virtanen@example.com',
-         'Equipment Inspection Skill', 75),
+         'Equipment Inspection Skill', 175),
 
         -- Oskari Laine: expired and expiring competencies for maintenance technician
         ('oskari.laine@example.com',
          'Electrical Safety Training', -30),
         ('oskari.laine@example.com',
-         'Maintenance Safety Certificate', 45),
+         'Maintenance Safety Certificate', 175),
 
         -- Emma Heikkinen: expired certificate and logistics competencies
         ('emma.heikkinen@example.com',
@@ -252,7 +252,7 @@ WITH scenarios(email, competency_name, expiration_offset_days) AS (
         ('emma.heikkinen@example.com',
          'Incident Reporting', -90),
         ('emma.heikkinen@example.com',
-         'Equipment Inspection Skill', 90)
+         'Equipment Inspection Skill', 170)
 ),
 -- resolved is another temporary table, but with the user_id and competency_id values resolved from the email and competency_name.
 resolved AS (

@@ -1,5 +1,6 @@
 package com.osaamisenhallinta.employee;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -29,20 +30,24 @@ import org.springframework.web.server.ResponseStatusException;
 class EmployeeControllerTest {
 
   @Autowired private MockMvc mockMvc;
+
   @MockitoBean private EmployeeService employeeService;
 
-  private EmployeeCompetencyDto employeeCompetencyDto =
+  private final Long employeeId = 1L;
+  private final Long nonExistingId = 999L;
+
+  private final EmployeeCompetencyDto employeeCompetencyDto =
       new EmployeeCompetencyDto(
           9L,
           3L,
           "First Aid Certificate",
           CompetencyType.CERTIFICATION,
-          LocalDate.of(2026, 06, 02),
+          LocalDate.of(2026, 6, 2),
           null,
           CompetencyStatus.VALID,
           null);
 
-  private EmployeeQualificationDto employeeQualificationDto =
+  private final EmployeeQualificationDto employeeQualificationDto =
       new EmployeeQualificationDto(
           6L,
           2L,
@@ -55,17 +60,14 @@ class EmployeeControllerTest {
           1,
           List.of(employeeCompetencyDto));
 
-  private EmployeeOverviewDto employeeOverviewDto =
+  private final EmployeeOverviewDto employeeOverviewDto =
       new EmployeeOverviewDto(
-          1L,
+          employeeId,
           "John",
           "Employee",
           "test_EMPLOYEE@email.com",
           UserRole.EMPLOYEE,
           List.of(employeeQualificationDto));
-
-  private Long employeeId = 1L;
-  private Long nonExistingId = 999L;
 
   @Test
   void getEmployeeById_ShouldReturnOkAndDtoWhenSuccessful() throws Exception {
@@ -79,14 +81,20 @@ class EmployeeControllerTest {
         .andExpect(jsonPath("$.lastName").value(employeeOverviewDto.lastName()))
         .andExpect(jsonPath("$.email").value(employeeOverviewDto.email()))
         .andExpect(jsonPath("$.role").value(employeeOverviewDto.role().name()))
-        .andExpect(jsonPath("$.qualifications.length()").value(1));
+        .andExpect(jsonPath("$.qualifications.length()").value(1))
+        .andExpect(
+            jsonPath("$.qualifications[0].qualificationName")
+                .value(employeeQualificationDto.qualificationName()));
 
     verify(employeeService).getEmployeeById(employeeId);
   }
 
   @Test
   void getEmployeeById_ShouldReturnBadRequestWhenEmployeeIdInvalid() throws Exception {
-    mockMvc.perform(get("/api/employees/abc/overview")).andExpect(status().isBadRequest());
+    mockMvc
+        .perform(get("/api/employees/abc/overview"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail", containsString("Failed to convert")));
 
     verifyNoInteractions(employeeService);
   }
@@ -122,7 +130,7 @@ class EmployeeControllerTest {
   @Test
   void getEmployeeQualifications_ShouldReturnOkAndCorrectListWithMultipleQualifications()
       throws Exception {
-    EmployeeQualificationDto mockQualificationDto =
+    EmployeeQualificationDto secondQualificationDto =
         new EmployeeQualificationDto(
             5L,
             5L,
@@ -136,14 +144,16 @@ class EmployeeControllerTest {
             List.of(employeeCompetencyDto));
 
     when(employeeService.getEmployeeQualifications(employeeId))
-        .thenReturn(List.of(employeeQualificationDto, mockQualificationDto));
+        .thenReturn(List.of(employeeQualificationDto, secondQualificationDto));
 
     mockMvc
         .perform(get("/api/employees/{id}/qualifications", employeeId))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(2))
         .andExpect(
-            jsonPath("$[0].qualificationName").value(employeeQualificationDto.qualificationName()));
+            jsonPath("$[0].qualificationName").value(employeeQualificationDto.qualificationName()))
+        .andExpect(
+            jsonPath("$[1].qualificationName").value(secondQualificationDto.qualificationName()));
 
     verify(employeeService).getEmployeeQualifications(employeeId);
   }
@@ -162,7 +172,10 @@ class EmployeeControllerTest {
 
   @Test
   void getEmployeeQualifications_ShouldReturnBadRequestWhenIdInvalid() throws Exception {
-    mockMvc.perform(get("/api/employees/abc/qualifications")).andExpect(status().isBadRequest());
+    mockMvc
+        .perform(get("/api/employees/abc/qualifications"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail", containsString("Failed to convert")));
 
     verifyNoInteractions(employeeService);
   }
@@ -197,25 +210,26 @@ class EmployeeControllerTest {
   @Test
   void getEmployeeCompetencies_ShouldReturnOkAndCorrectListWithMultipleCompetencies()
       throws Exception {
-
-    EmployeeCompetencyDto mockCompetencyDto =
+    EmployeeCompetencyDto secondCompetencyDto =
         new EmployeeCompetencyDto(
             4L,
             4L,
             "Testing",
             CompetencyType.CERTIFICATION,
-            LocalDate.of(2026, 06, 02),
+            LocalDate.of(2026, 6, 2),
             null,
             CompetencyStatus.VALID,
             null);
+
     when(employeeService.getEmployeeCompetencies(employeeId))
-        .thenReturn(List.of(employeeCompetencyDto, mockCompetencyDto));
+        .thenReturn(List.of(employeeCompetencyDto, secondCompetencyDto));
 
     mockMvc
         .perform(get("/api/employees/{id}/competencies", employeeId))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(2))
-        .andExpect(jsonPath("$[0].competencyName").value(employeeCompetencyDto.competencyName()));
+        .andExpect(jsonPath("$[0].competencyName").value(employeeCompetencyDto.competencyName()))
+        .andExpect(jsonPath("$[1].competencyName").value(secondCompetencyDto.competencyName()));
 
     verify(employeeService).getEmployeeCompetencies(employeeId);
   }
@@ -234,7 +248,10 @@ class EmployeeControllerTest {
 
   @Test
   void getEmployeeCompetencies_ShouldReturnBadRequestWhenIdInvalid() throws Exception {
-    mockMvc.perform(get("/api/employees/abc/competencies")).andExpect(status().isBadRequest());
+    mockMvc
+        .perform(get("/api/employees/abc/competencies"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail", containsString("Failed to convert")));
 
     verifyNoInteractions(employeeService);
   }

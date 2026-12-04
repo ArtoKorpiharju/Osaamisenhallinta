@@ -7,56 +7,73 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.osaamisenhallinta.competency.Competency;
 import com.osaamisenhallinta.competency.CompetencyType;
+import com.osaamisenhallinta.testsupport.AbstractRepositoryTest;
+import com.osaamisenhallinta.testsupport.TestDataFactory;
 import com.osaamisenhallinta.user.User;
 import com.osaamisenhallinta.user.UserRole;
 import java.time.LocalDate;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
-@Testcontainers
-class EmployeeCompetencyRepositoryTest {
+class EmployeeCompetencyRepositoryTest extends AbstractRepositoryTest {
+
   @Autowired private EmployeeCompetencyRepository employeeCompetencyRepository;
 
   @Autowired private TestEntityManager entityManager;
 
-  private User employee =
-      new User("John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
-  private Competency competency =
-      new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
-
-  private EmployeeCompetency employeeCompetency =
-      new EmployeeCompetency(employee, competency, LocalDate.of(2026, 06, 02), null);
+  private User employee;
+  private Competency competency;
+  private EmployeeCompetency employeeCompetency;
 
   private final Long nonExistingId = 999L;
 
-  @Container @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+  @BeforeEach
+  void setUp() {
+    employee =
+        TestDataFactory.createUser(
+            "John", "Employee", "test_EMPLOYEE@email.com", UserRole.EMPLOYEE);
+    competency = new Competency("First Aid Certificate", CompetencyType.CERTIFICATION, null);
+    employeeCompetency =
+        new EmployeeCompetency(employee, competency, LocalDate.of(2026, 6, 2), null);
 
-  @Test
-  void deleteByCompetencyId_ShouldDeleteEmployeeCompetency() {
     entityManager.persist(employee);
     entityManager.persist(competency);
     entityManager.persist(employeeCompetency);
+    entityManager.flush();
+    entityManager.clear();
+  }
 
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
+  @Test
+  void deleteByCompetencyId_ShouldDeleteMatchingRecordsAndKeepOtherCompetencies() {
+    User secondEmployee =
+        TestDataFactory.createUser("Jane", "Worker", "jane_WORKER@email.com", UserRole.EMPLOYEE);
+    Competency otherCompetency =
+        new Competency("Fire Safety Training", CompetencyType.TRAINING, 12);
+    EmployeeCompetency secondEmployeeSameCompetency =
+        new EmployeeCompetency(secondEmployee, competency, LocalDate.of(2026, 6, 2), null);
+    EmployeeCompetency unrelatedCompetencyRecord =
+        new EmployeeCompetency(
+            employee, otherCompetency, LocalDate.of(2026, 6, 2), LocalDate.of(2027, 6, 2));
 
-    employeeCompetencyRepository.deleteByCompetencyId(competency.getId());
-
+    entityManager.persist(secondEmployee);
+    entityManager.persist(otherCompetency);
+    entityManager.persist(secondEmployeeSameCompetency);
+    entityManager.persist(unrelatedCompetencyRecord);
     entityManager.flush();
     entityManager.clear();
 
-    List<EmployeeCompetency> remaining =
+    employeeCompetencyRepository.deleteByCompetencyId(competency.getId());
+    entityManager.flush();
+    entityManager.clear();
+
+    List<EmployeeCompetency> deletedCompetencyRecords =
         entityManager
             .getEntityManager()
             .createQuery(
@@ -65,20 +82,22 @@ class EmployeeCompetencyRepositoryTest {
             .setParameter("id", competency.getId())
             .getResultList();
 
-    assertTrue(remaining.isEmpty());
+    List<EmployeeCompetency> otherCompetencyRecords =
+        entityManager
+            .getEntityManager()
+            .createQuery(
+                "SELECT e FROM EmployeeCompetency e WHERE e.competency.id = :id",
+                EmployeeCompetency.class)
+            .setParameter("id", otherCompetency.getId())
+            .getResultList();
+
+    assertTrue(deletedCompetencyRecords.isEmpty());
+    assertEquals(1, otherCompetencyRecords.size());
   }
 
   @Test
   void deleteByCompetencyId_ShouldNotDeleteWhenNoMatchingRecordsExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(employeeCompetency);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
     employeeCompetencyRepository.deleteByCompetencyId(nonExistingId);
-
     entityManager.flush();
     entityManager.clear();
 
@@ -96,13 +115,6 @@ class EmployeeCompetencyRepositoryTest {
 
   @Test
   void getEmployeeCompetencyOrThrow_ShouldReturnEmployeeCompetencyWhenExists() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(employeeCompetency);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
     EmployeeCompetency result =
         employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
             employeeCompetency.getId(), employee.getId());
@@ -114,14 +126,7 @@ class EmployeeCompetencyRepositoryTest {
   }
 
   @Test
-  void getEmployeeCompetencyOrThrow_ShouldBubbleUpWhenEmployeeCompetencyDoesNotExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(employeeCompetency);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
+  void getEmployeeCompetencyOrThrow_ShouldThrowNotFoundWhenEmployeeCompetencyDoesNotExist() {
     ResponseStatusException exception =
         assertThrows(
             ResponseStatusException.class,
@@ -133,20 +138,31 @@ class EmployeeCompetencyRepositoryTest {
   }
 
   @Test
-  void getEmployeeCompetencyOrThrow_ShouldBubbleUpWhenEmployeeDoesNotExist() {
-    entityManager.persist(employee);
-    entityManager.persist(competency);
-    entityManager.persist(employeeCompetency);
-
-    entityManager.flush(); // sends pending changes to the database
-    entityManager.clear(); // removes entitites from the persistence context
-
+  void getEmployeeCompetencyOrThrow_ShouldThrowNotFoundWhenEmployeeDoesNotExist() {
     ResponseStatusException exception =
         assertThrows(
             ResponseStatusException.class,
             () ->
                 employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
                     employeeCompetency.getId(), nonExistingId));
+
+    assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+  }
+
+  @Test
+  void getEmployeeCompetencyOrThrow_ShouldThrowNotFoundWhenCompetencyBelongsToAnotherEmployee() {
+    User otherEmployee =
+        TestDataFactory.createUser("Jane", "Worker", "jane_WORKER@email.com", UserRole.EMPLOYEE);
+    entityManager.persist(otherEmployee);
+    entityManager.flush();
+    entityManager.clear();
+
+    ResponseStatusException exception =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                employeeCompetencyRepository.getEmployeeCompetencyOrThrow(
+                    employeeCompetency.getId(), otherEmployee.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
   }
