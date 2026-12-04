@@ -203,12 +203,11 @@ describe('SupervisorMyUnit', () => {
       screen.getByRole('heading', { level: 2, name: 'Unit supervisors' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Unit employees' })
+      screen.getByRole('region', { name: 'My Employees' })
     ).toBeInTheDocument()
-    // The section title names the table, so the table has no own header.
     expect(
-      screen.queryByRole('heading', { name: 'Employees' })
-    ).not.toBeInTheDocument()
+      screen.getByRole('heading', { level: 2, name: 'My Employees' })
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: 'Employee name' })
     ).toBeInTheDocument()
