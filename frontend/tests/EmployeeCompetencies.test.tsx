@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import EmployeeCompetenciesView from '../src/components/EmployeeViews/EmployeeCompetenciesView'
 import ExploreCompetencies from '../src/components/Competencies/ExploreCompetencies'
 import { fetchCompetencies } from '../src/services/competencies'
@@ -74,7 +80,9 @@ describe('Competencies', () => {
     ).toBeInTheDocument()
 
     // Empty tables
-    expect(screen.getByText('You have no competencies yet.')).toBeInTheDocument()
+    expect(
+      screen.getByText('You have no competencies yet.')
+    ).toBeInTheDocument()
     expect(screen.getByText('No competencies found.')).toBeInTheDocument()
 
     // Wait for the mocked catalogue fetch to finish.
