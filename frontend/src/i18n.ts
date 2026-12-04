@@ -37,6 +37,8 @@ const resources = {
         },
         loadingSeedUsers: 'Fetching seed users…',
         unknownUser: 'Unknown User',
+        viewDetails: 'View details',
+        clearFilter: 'Clear filter: {{name}}',
         errors: {
           loadSeedUsers: 'Could not load seed users.',
           seedUsersNotFound: 'Seed users could not be found.',
@@ -528,6 +530,8 @@ const resources = {
         },
         loadingSeedUsers: 'Haetaan käyttäjiä…',
         unknownUser: 'Tuntematon käyttäjä',
+        viewDetails: 'Näytä tiedot',
+        clearFilter: 'Poista suodatin: {{name}}',
         errors: {
           loadSeedUsers: 'Käyttäjien lataaminen epäonnistui.',
           seedUsersNotFound: 'Käyttäjiä ei löytynyt.',

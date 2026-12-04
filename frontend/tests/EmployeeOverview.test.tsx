@@ -80,6 +80,54 @@ const fakeActionItems: ActionRequiredItem[] = [
   },
 ]
 
+// Get the summary card with the given title.
+function getSummaryCard(title: string) {
+  const card = screen.getByRole('heading', { name: title }).closest('article')
+  if (!card) throw new Error(`Summary card ${title} not found`)
+  return card
+}
+
+// A required competency in the API format.
+function apiCompetency(id: number, status: string, hasRenewalPlan: boolean) {
+  return {
+    employeeCompetencyId: id,
+    competencyId: id,
+    competencyName: `Competency ${String(id)}`,
+    competencyType: 'TRAINING',
+    issueDate: '2025-01-01',
+    expirationDate: '2026-12-01',
+    status,
+    renewalPlan: hasRenewalPlan
+      ? {
+          id,
+          employeeCompetencyId: id,
+          renewalDate: '2026-11-20',
+          renewalComment: null,
+        }
+      : null,
+  }
+}
+
+// A qualification in the API format.
+function apiQualification(
+  id: number,
+  name: string,
+  requiredCompetencies: ReturnType<typeof apiCompetency>[]
+) {
+  return {
+    employeeQualificationId: id,
+    qualificationId: id,
+    qualificationName: name,
+    favourite: false,
+    critical: true,
+    validUntil: null,
+    status: 'QUALIFIED',
+    totalRequirementsCount: requiredCompetencies.length,
+    metRequirementsCount: 0,
+    requiredCompetencies,
+  }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -154,6 +202,81 @@ describe('EmployeeOverview', () => {
     expect(await screen.findByText('Qualification 1')).toBeInTheDocument()
     expect(screen.getByTitle('Primary qualification')).toBeInTheDocument()
   })
+
+  // Renders the whole overview several times, so it gets a longer timeout.
+  it('filters the qualifications to those with competencies counted on a card', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              id: 3,
+              firstName: 'Mika',
+              lastName: 'Niemi',
+              email: 'mika.niemi@example.com',
+              role: 'EMPLOYEE',
+              qualifications: [
+                apiQualification(1, 'Forklift operator', [
+                  apiCompetency(1, 'EXPIRING_SOON', false),
+                ]),
+                apiQualification(2, 'First aid', [
+                  apiCompetency(2, 'EXPIRED', true),
+                ]),
+                apiQualification(3, 'Welding', [
+                  apiCompetency(3, 'VALID', false),
+                ]),
+              ],
+            }),
+        })
+      )
+    )
+
+    render(<EmployeeOverviewView userId={3} onOpenQualifications={vi.fn()} />)
+
+    expect(await screen.findByText('Welding')).toBeInTheDocument()
+    expect(screen.getAllByRole('row')).toHaveLength(4)
+
+    const viewDetails = (title: string) =>
+      within(getSummaryCard(title)).getByRole('button', {
+        name: 'View details',
+      })
+    const qualificationRows = () => screen.getAllByRole('row').slice(1)
+
+    fireEvent.click(viewDetails('Expiring soon'))
+    expect(viewDetails('Expiring soon')).toHaveAttribute('aria-pressed', 'true')
+    expect(qualificationRows()).toHaveLength(1)
+    expect(
+      within(qualificationRows()[0]).getByText('Forklift operator')
+    ).toBeVisible()
+
+    fireEvent.click(viewDetails('Require action'))
+    expect(qualificationRows()).toHaveLength(1)
+    expect(
+      within(qualificationRows()[0]).getByText('Forklift operator')
+    ).toBeVisible()
+
+    fireEvent.click(viewDetails('Invalid or missing'))
+    expect(qualificationRows()).toHaveLength(1)
+    expect(within(qualificationRows()[0]).getByText('First aid')).toBeVisible()
+
+    fireEvent.click(viewDetails('Planned renewals'))
+    expect(qualificationRows()).toHaveLength(1)
+    expect(within(qualificationRows()[0]).getByText('First aid')).toBeVisible()
+
+    // Clicking the selected card again shows all qualifications.
+    fireEvent.click(viewDetails('Planned renewals'))
+    expect(qualificationRows()).toHaveLength(3)
+
+    // The chip in the table header clears the filter.
+    fireEvent.click(viewDetails('Expiring soon'))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear filter: Expiring soon' })
+    )
+    expect(qualificationRows()).toHaveLength(3)
+  }, 20000)
 
   // Test qualifications table component
   it('renders rows in the qualifications table', () => {
