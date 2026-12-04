@@ -7,7 +7,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public abstract class AbstractRepositoryTest {
 
   @ServiceConnection
-  static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
+  static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine");
 
   static {
     postgres.start();
