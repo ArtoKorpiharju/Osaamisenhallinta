@@ -9,8 +9,6 @@ import {
   ListItemText,
 } from '@mui/material'
 
-import SettingsIcon from '@mui/icons-material/Settings'
-
 import { type Role, pagesPerRole } from '../config/roles'
 
 interface NavigationProps {
@@ -80,23 +78,6 @@ export default function Navigation({
             <ListItemText primary={t(item.labelKey)} />
           </ListItemButton>
         ))}
-      </List>
-
-      <List sx={{ px: 1, pb: 1 }}>
-        <ListItemButton
-          sx={{
-            borderRadius: 1,
-            '&.active': {
-              backgroundColor: '#d6e5f1',
-              color: '#174f83',
-            },
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
-            <SettingsIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary={t('navigation.settings')} />
-        </ListItemButton>
       </List>
     </Drawer>
   )

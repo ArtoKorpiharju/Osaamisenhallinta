@@ -292,6 +292,57 @@ describe('SupervisorOverview', () => {
     expect(screen.getByText('Forklift License')).toBeInTheDocument()
   })
 
+  it('filters the table to the competencies counted on a card', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 15, 12))
+    mockFetch({ ok: true, data: fakeExpiringCompetencies })
+
+    renderWithRouter(<SupervisorOverview />, '/supervisor/overview', 7)
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('row')).toHaveLength(6)
+    })
+
+    const viewDetails = (title: string) =>
+      within(getSummaryCard(title)).getByRole('button', {
+        name: 'View details',
+      })
+
+    fireEvent.click(viewDetails('Expiring soon'))
+    expect(viewDetails('Expiring soon')).toHaveAttribute('aria-pressed', 'true')
+    const expiringRows = screen.getAllByRole('row')
+    expect(expiringRows).toHaveLength(4)
+    expect(within(expiringRows[1]).getByText('Forklift License')).toBeVisible()
+    expect(within(expiringRows[2]).getByText('John Employee')).toBeVisible()
+    expect(within(expiringRows[3]).getByText('Anna Korhonen')).toBeVisible()
+
+    fireEvent.click(viewDetails('Planned renewals'))
+    expect(viewDetails('Expiring soon')).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
+    const plannedRows = screen.getAllByRole('row')
+    expect(plannedRows).toHaveLength(3)
+    expect(within(plannedRows[1]).getByText('Forklift License')).toBeVisible()
+    expect(within(plannedRows[2]).getByText('John Employee')).toBeVisible()
+
+    // Clicking the selected card again shows all rows.
+    fireEvent.click(viewDetails('Planned renewals'))
+    expect(screen.getAllByRole('row')).toHaveLength(6)
+
+    fireEvent.click(viewDetails('Invalid or missing'))
+    const invalidRows = screen.getAllByRole('row')
+    expect(invalidRows).toHaveLength(3)
+    expect(within(invalidRows[1]).getByText('Incident Reporting')).toBeVisible()
+    expect(within(invalidRows[2]).getByText('Mika Niemi')).toBeVisible()
+
+    // The chip in the table header clears the filter.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear filter: Invalid or missing' })
+    )
+    expect(screen.getAllByRole('row')).toHaveLength(6)
+  })
+
   it('shows an error when the unit cannot be found', async () => {
     mockFetch({ ok: false, status: 404 })
 

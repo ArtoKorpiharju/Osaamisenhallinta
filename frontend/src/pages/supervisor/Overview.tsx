@@ -13,6 +13,7 @@ import EmployeeDialog from '../../components/MyUnit/EmployeeDialog'
 import {
   type ExpiringCompetency,
   type OverviewSummary,
+  type SummaryFilter,
   type UnitPerson,
 } from '../../types/overview'
 import { fetchExpiringCompetencies } from '../../services/supervisor/supervisorOverview'
@@ -36,33 +37,45 @@ function uniqueEmployeeCompetencies(
   return [...unique.values()]
 }
 
+// The competencies each summary card counts. View details uses the same
+// rules to filter the table.
+const summaryFilters: Record<
+  SummaryFilter,
+  (competency: ExpiringCompetency) => boolean
+> = {
+  invalid: (competency) =>
+    competency.status === 'expired' || competency.status === 'missing',
+  expiringSoon: (competency) => competency.status === 'expiringSoon',
+  requireAction: (competency) =>
+    (competency.status === 'missing' ||
+      competency.status === 'expired' ||
+      competency.status === 'expiringSoon') &&
+    competency.renewalDate === null,
+  plannedRenewals: (competency) => competency.renewalDate !== null,
+}
+
 // Get summary-card counts from the unit's expiring competencies
 function calculateSummary(competencies: ExpiringCompetency[]): OverviewSummary {
-  return competencies.reduce(
-    (counts, competency) => {
-      if (competency.status === 'expired' || competency.status === 'missing') {
-        counts.outdated++
-      }
+  const count = (filter: SummaryFilter) =>
+    competencies.filter(summaryFilters[filter]).length
 
-      if (competency.status === 'expiringSoon') {
-        counts.expiring++
-      }
+  return {
+    outdated: count('invalid'),
+    expiring: count('expiringSoon'),
+    missingRenewals: count('requireAction'),
+    plannedRenewals: count('plannedRenewals'),
+  }
+}
 
-      if (
-        (competency.status === 'missing' ||
-          competency.status === 'expired' ||
-          competency.status === 'expiringSoon') &&
-        competency.renewalDate === null
-      ) {
-        counts.missingRenewals++
-      }
+// Competencies shown in the table when no card is selected
+function needsAttention(competency: ExpiringCompetency): boolean {
+  const isInvalid = competency.status === 'expired'
+  const isExpiringSoon = competency.status === 'expiringSoon'
+  const isMissing = competency.status === 'missing'
 
-      if (competency.renewalDate !== null) {
-        counts.plannedRenewals++
-      }
-      return counts
-    },
-    { outdated: 0, expiring: 0, missingRenewals: 0, plannedRenewals: 0 }
+  return (
+    (isInvalid || isExpiringSoon || isMissing) &&
+    (competency.expirationDate !== null || isMissing)
   )
 }
 
@@ -77,27 +90,15 @@ function daysUntil(isoDate: string): number {
   )
 }
 
-// Create table rows for expiring competencies
+// Create table rows for expiring competencies.
+// With a card selected, show the competencies that the card counts.
 function createExpirationItems(
-  competencies: ExpiringCompetency[]
+  competencies: ExpiringCompetency[],
+  filter: SummaryFilter | null
 ): ExpirationItem[] {
   return (
     competencies
-      .flatMap((competency) => {
-        const isInvalid = competency.status === 'expired'
-        const isExpiringSoon = competency.status === 'expiringSoon'
-        const isMissing = competency.status === 'missing'
-
-        // These statuses don't need attention.
-        if (
-          (!isInvalid && !isExpiringSoon && !isMissing) ||
-          (competency.expirationDate === null && !isMissing)
-        ) {
-          return []
-        }
-
-        return [competency]
-      })
+      .filter(filter === null ? needsAttention : summaryFilters[filter])
       // Show missing competencies first, then sort by expiration date, then by employee name
       .sort((a, b) => {
         if (a.expirationDate === null) {
@@ -152,10 +153,19 @@ export default function SupervisorOverview() {
   const [dialogCompetencyId, setDialogCompetencyId] = useState<number>()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [reloadCount, setReloadCount] = useState(0)
+  const [summaryFilter, setSummaryFilter] = useState<SummaryFilter | null>(null)
 
   const competencies = uniqueEmployeeCompetencies(expiringCompetencies)
   const summary = calculateSummary(competencies)
-  const expirationItems = createExpirationItems(competencies)
+  const expirationItems = createExpirationItems(competencies, summaryFilter)
+
+  // Clicking the selected card again shows all rows.
+  const detailsProps = (filter: SummaryFilter) => ({
+    selected: summaryFilter === filter,
+    onViewDetails: () => {
+      setSummaryFilter((current) => (current === filter ? null : filter))
+    },
+  })
 
   // Fetch the expiring competencies data. Reloads after the employee
   // dialog closes, since renewal plans may have changed in it.
@@ -223,6 +233,7 @@ export default function SupervisorOverview() {
               : undefined
           }
           tone="danger"
+          {...detailsProps('invalid')}
         />
 
         <GenericStatCard
@@ -230,6 +241,7 @@ export default function SupervisorOverview() {
           value={summary.expiring}
           description={t('supervisorOverview.summary.expiringSoon.description')}
           tone="warning"
+          {...detailsProps('expiringSoon')}
         />
 
         <GenericStatCard
@@ -239,6 +251,7 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.requireAction.description'
           )}
           tone="renewal"
+          {...detailsProps('requireAction')}
         />
 
         <GenericStatCard
@@ -248,12 +261,21 @@ export default function SupervisorOverview() {
             'supervisorOverview.summary.plannedRenewals.description'
           )}
           tone="success"
+          {...detailsProps('plannedRenewals')}
         />
       </Box>
 
       <InvalidAndExpiringCompetenciesTable
         items={expirationItems}
         onItemClick={openCompetency}
+        filterLabel={
+          summaryFilter === null
+            ? undefined
+            : t(`supervisorOverview.summary.${summaryFilter}.title`)
+        }
+        onClearFilter={() => {
+          setSummaryFilter(null)
+        }}
       />
 
       <EmployeeDialog

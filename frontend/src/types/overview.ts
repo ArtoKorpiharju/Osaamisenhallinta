@@ -108,6 +108,9 @@ export interface OverviewSummary {
   plannedRenewals: number
 }
 
+export type SummaryFilter =
+  'invalid' | 'expiringSoon' | 'requireAction' | 'plannedRenewals'
+
 export interface ActionRequiredItem {
   id: string
   title: string
