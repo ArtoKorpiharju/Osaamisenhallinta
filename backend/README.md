@@ -79,7 +79,7 @@ Or cmd / Powershell:
 On Windows, use `mvnw.cmd` instead of `./mvnw`. For example: `mvnw.cmd clean spring-boot:run`.
 
 - `./mvnw clean spring-boot:run -Dspring-boot.run.profiles=local`: start the backend
-- `./mvnw clean test -Dspring.profiles.active=local`: run tests
+- `./mvnw clean test`: run tests
 - `./mvnw clean verify -Dspring.profiles.active=local`: build and verify the project
 - `./mvnw clean compile`: compile the project
 - `./mvnw clean spotless:check`: check code formatting
