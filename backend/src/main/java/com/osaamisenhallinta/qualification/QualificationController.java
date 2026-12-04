@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-
 /** A controller for qualification information. */
 @RestController
 @RequestMapping("/api/qualifications")
@@ -37,10 +36,7 @@ public class QualificationController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "200", description = "Successful operation"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "Qualification not found",
@@ -61,20 +57,18 @@ public class QualificationController {
   @Operation(summary = "Create a new qualification")
   @ApiResponses(
       value = {
-          @ApiResponse(
-            responseCode = "201", 
-            description = "Qualification created successfully"),
-          @ApiResponse(
+        @ApiResponse(responseCode = "201", description = "Qualification created successfully"),
+        @ApiResponse(
             responseCode = "400",
             description = "Missing or invalid parameter(s)",
             content = @Content),
-          @ApiResponse(
+        @ApiResponse(
             responseCode = "404",
             description = "One or more required competencies not found",
             content = @Content),
-          @ApiResponse(
-            responseCode = "409", 
-            description = "Qualification already exists", 
+        @ApiResponse(
+            responseCode = "409",
+            description = "Qualification already exists",
             content = @Content)
       })
   @PostMapping()
@@ -86,13 +80,8 @@ public class QualificationController {
   @Operation(summary = "Delete a qualification")
   @ApiResponses(
       value = {
-        @ApiResponse(
-          responseCode = "204", 
-          description = "Qualification successfully deleted"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "204", description = "Qualification successfully deleted"),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "Some required competencies not found",
@@ -108,13 +97,8 @@ public class QualificationController {
   @Operation(summary = "Update an existing qualification")
   @ApiResponses(
       value = {
-        @ApiResponse(
-          responseCode = "200", 
-          description = "Qualification successfully updated"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "200", description = "Qualification successfully updated"),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "Qualification not found; One or more competencies not found",

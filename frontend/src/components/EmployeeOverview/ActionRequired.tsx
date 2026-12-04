@@ -26,9 +26,11 @@ export default function ActionRequired({
     status: {
       ...item.status,
       label:
-        item.status.tone === 'danger'
-          ? t('employeeOverview.actionRequired.statuses.expired')
-          : t('employeeOverview.actionRequired.statuses.expiringSoon'),
+        item.status.label === 'Missing'
+          ? t('employeeOverview.actionRequired.statuses.missing')
+          : item.status.tone === 'danger'
+            ? t('employeeOverview.actionRequired.statuses.expired')
+            : t('employeeOverview.actionRequired.statuses.expiringSoon'),
     },
     actions: item.actions.map((action) => ({
       ...action,

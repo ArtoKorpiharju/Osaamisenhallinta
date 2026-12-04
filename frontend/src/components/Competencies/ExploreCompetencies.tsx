@@ -20,7 +20,9 @@ import ExpandableTable, {
 import CompetenceDetailDialog from '../Qualifications/CompetenceDetailDialog'
 import { tones } from '../../config/tones'
 import { type CatalogueCompetency } from '../../types/competencies'
-import {type CompetencyType, type EmployeeCompetency,
+import {
+  type CompetencyType,
+  type EmployeeCompetency,
 } from '../../types/overview'
 
 type TypeFilter = CompetencyType | 'all'
@@ -50,7 +52,7 @@ export default function ExploreCompetencies({
   addedIds,
   onAdd,
 }: ExploreCompetenciesProps) {
-   // Stores the current search query, selected type filter, sorting and pagination.
+  // Stores the current search query, selected type filter, sorting and pagination.
   const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
@@ -60,7 +62,7 @@ export default function ExploreCompetencies({
   // Holds the competency selected for adding, which determines the dialog content.
   const [selected, setSelected] = useState<CatalogueCompetency | null>(null)
 
-   // Search by competency name or its translated type.
+  // Search by competency name or its translated type.
   // This list is also used to calculate the filter chip counts.
   const matchingSearch = useMemo(() => {
     const query = search.trim().toLowerCase()

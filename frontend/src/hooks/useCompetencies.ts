@@ -62,7 +62,7 @@ export default function useCompetencies(userId: number | undefined) {
     }
   }, [userId, t])
 
-// Creates a set of competency IDs that are already assigned to the employee.
+  // Creates a set of competency IDs that are already assigned to the employee.
   const addedIds = useMemo(
     () =>
       new Set(

@@ -184,7 +184,9 @@ describe('SupervisorOverview', () => {
     ).toBeInTheDocument()
 
     // Summary cards rendered
-    expect(screen.getByText('Invalid competencies')).toBeInTheDocument()
+    expect(
+      screen.getByText('Invalid or missing competencies')
+    ).toBeInTheDocument()
     expect(
       screen.getByText('Competencies expiring within 90 days')
     ).toBeInTheDocument()
@@ -215,12 +217,14 @@ describe('SupervisorOverview', () => {
     })
 
     // Summary counts each employee competency once
-    expect(within(getSummaryCard('Invalid')).getByText('2')).toBeInTheDocument()
+    expect(
+      within(getSummaryCard('Invalid or missing')).getByText('2')
+    ).toBeInTheDocument()
     expect(
       within(getSummaryCard('Expiring soon')).getByText('3')
     ).toBeInTheDocument()
     expect(
-      within(getSummaryCard('Require action')).getByText('2')
+      within(getSummaryCard('Require action')).getByText('3')
     ).toBeInTheDocument()
     expect(
       within(getSummaryCard('Planned renewals')).getByText('2')

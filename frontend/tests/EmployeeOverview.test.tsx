@@ -94,7 +94,9 @@ describe('EmployeeOverview', () => {
     ).toBeInTheDocument()
 
     // Summary cards rendered
-    expect(screen.getByText('Invalid competencies')).toBeInTheDocument()
+    expect(
+      screen.getByText('Invalid or missing competencies')
+    ).toBeInTheDocument()
     expect(
       screen.getByText('Competencies expiring within 90 days')
     ).toBeInTheDocument()
@@ -147,9 +149,7 @@ describe('EmployeeOverview', () => {
       )
     )
 
-    render(
-      <EmployeeOverviewView userId={3} onOpenQualifications={vi.fn()} />
-    )
+    render(<EmployeeOverviewView userId={3} onOpenQualifications={vi.fn()} />)
 
     expect(await screen.findByText('Qualification 1')).toBeInTheDocument()
     expect(screen.getByTitle('Primary qualification')).toBeInTheDocument()
@@ -225,20 +225,21 @@ describe('EmployeeOverview', () => {
           {
             id: '5',
             title: 'First aid training',
-            status: { label: 'Invalid', tone: 'danger' },
+            status: { label: 'Missing', tone: 'danger' },
             actions: [
               {
                 id: 'add-competency-information',
                 label: 'Add competency information',
               },
             ],
-            note: { text: 'No renewal planned', tone: 'danger' },
+            note: { text: 'The competency is missing', tone: 'danger' },
           },
         ]}
       />
     )
 
     expect(screen.getByText('The competency is missing')).toBeInTheDocument()
+    expect(screen.getByText('Missing')).toBeInTheDocument()
     expect(screen.queryByText('No renewal planned')).not.toBeInTheDocument()
   })
 
