@@ -92,8 +92,9 @@ function createActionItems(
       ...(competency.expirationDate !== null && {
         dueDate: competency.expirationDate,
       }),
-      status:
-        isMissing || isInvalid
+      status: isMissing
+        ? { label: 'Missing', tone: 'danger' }
+        : isInvalid
           ? { label: 'Invalid', tone: 'danger' }
           : { label: 'Expiring soon', tone: 'warning' },
       actions: [

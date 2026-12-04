@@ -75,7 +75,7 @@ export default function SearchCompetence({
         ? [...matchingSearch]
         : matchingSearch.filter((c) => c.type === activeFilter),
     [matchingSearch, activeFilter]
-)
+  )
   // "All" is always shown, while individual types are shown only
   // when the current search has at least one matching competency.
   const chips: { value: TypeFilter; label: string }[] = [

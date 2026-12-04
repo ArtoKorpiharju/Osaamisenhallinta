@@ -49,7 +49,8 @@ function calculateSummary(competencies: ExpiringCompetency[]): OverviewSummary {
       }
 
       if (
-        (competency.status === 'expired' ||
+        (competency.status === 'missing' ||
+          competency.status === 'expired' ||
           competency.status === 'expiringSoon') &&
         competency.renewalDate === null
       ) {
