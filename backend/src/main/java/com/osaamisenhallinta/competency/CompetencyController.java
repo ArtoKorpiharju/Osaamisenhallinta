@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-
 /** A controller for competency information. */
 @RestController
 @RequestMapping("/api/competencies")
@@ -36,10 +35,7 @@ public class CompetencyController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "200", description = "Successful operation"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(responseCode = "404", description = "Competency not found", content = @Content)
       })
   @GetMapping("/{id}")
@@ -78,10 +74,7 @@ public class CompetencyController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "204", description = "Competency successfully deleted"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "Competency not found",
@@ -102,10 +95,7 @@ public class CompetencyController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "200", description = "Competency successfully updated"),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Invalid parameter",
-            content = @Content),
+        @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "Competency not found",
@@ -116,8 +106,8 @@ public class CompetencyController {
             content = @Content)
       })
   @PutMapping("/{id}")
-  public CompetencyDto updateCompetency(@PathVariable Long id, 
-      @Valid @RequestBody CreateCompetencyDto dto) {
+  public CompetencyDto updateCompetency(
+      @PathVariable Long id, @Valid @RequestBody CreateCompetencyDto dto) {
     return competencyService.updateCompetency(id, dto.name(), dto.type(), dto.validityMonths());
   }
 }
