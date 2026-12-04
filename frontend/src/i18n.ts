@@ -69,7 +69,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid, missing, or soon-expiring competencies that require action',
+              'Invalid, missing, or soon-expiring competencies without renewal plan',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -128,7 +128,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid, missing, or soon-expiring competencies with no planned actions',
+              'Invalid, missing, or soon-expiring competencies without renewal plan',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -563,7 +563,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset ilman uusintasuunnitelmaa',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
@@ -622,7 +622,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset ilman uusintasuunnitelmaa',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
