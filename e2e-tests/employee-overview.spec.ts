@@ -57,7 +57,7 @@ test("employee overview shows the employee's competencies and qualifications", a
   ).toBeVisible();
 
   await expectSummary(page, {
-    Invalid: 2,
+    "Invalid or missing": 2,
     "Expiring soon": 1,
     "Require action": 2,
     "Planned renewals": 1,
@@ -148,7 +148,7 @@ test("employee can add a missing competency from the overview", async ({
   // The overview updates: the competency no longer needs action,
   // and the qualification that needed it is now complete.
   await expect(actionCard(page, "Incident Reporting")).toHaveCount(0);
-  await expectSummary(page, { Invalid: 1, "Require action": 1 });
+  await expectSummary(page, { "Invalid or missing": 1, "Require action": 1 });
   await expectQualification(page, "Logistics Coordinator", {
     status: "Qualified",
     requirements: "2/2",

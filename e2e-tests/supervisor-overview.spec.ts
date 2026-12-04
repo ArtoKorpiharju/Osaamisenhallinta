@@ -45,9 +45,9 @@ test("supervisor overview shows the unit's competencies that need attention", as
   ).toBeVisible();
 
   await expectSummary(page, {
-    Invalid: 2,
+    "Invalid or missing": 2,
     "Expiring soon": 3,
-    "Require action": 2,
+    "Require action": 3,
     "Planned renewals": 2,
   });
 
@@ -109,7 +109,7 @@ test("supervisor can plan a renewal from the overview", async ({ page }) => {
   await expect(
     renewalCell(page, "Mika Niemi", "Fire Safety Training"),
   ).toHaveText(displayDate(renewalDate));
-  await expectSummary(page, { "Require action": 1, "Planned renewals": 3 });
+  await expectSummary(page, { "Require action": 2, "Planned renewals": 3 });
 
   await page.reload();
   await expect(
