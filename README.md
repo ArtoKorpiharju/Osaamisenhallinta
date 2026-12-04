@@ -13,7 +13,7 @@ Full-stack application using React, Spring Boot and PostgreSQL.
 - Backend: Java 21, Maven 3.9, Spring Boot 4.1, Checkstyle 3.6, Spotless 3.10
 - Database: PostgreSQL 18
 - Web server / reverse proxy: Nginx 1.30.4
-- Testing: Vitest 3, Playwright 1.64
+- Testing: Vitest 5, Playwright 1.64
 - Tooling: Docker Compose, Node.js 24
 
 ## Run with Docker Compose
@@ -128,7 +128,13 @@ npx playwright install-deps
 npx playwright test
 ```
 
-Note: playwright does not build a new docker volume if one already exists. In this case use:
+To run one file or one browser only:
+
+```bash
+npx playwright test e2e-tests/admin-competencies.spec.ts --project=chromium
+```
+
+Note: playwright does not build a new docker volume if one already exists instead using it. Your changes to the database may affect the testing. In this case for new docker build use:
 
 ```bash
 docker compose down -v

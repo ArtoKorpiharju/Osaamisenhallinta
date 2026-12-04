@@ -9,7 +9,7 @@ import reactX from 'eslint-plugin-react-x'
 import reactDom from 'eslint-plugin-react-dom'
 
 export default defineConfig([
-  globalIgnores(['dist', 'prettier.config.ts', 'vitest.config.ts']),
+  globalIgnores(['dist', 'coverage', 'prettier.config.ts', 'vitest.config.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

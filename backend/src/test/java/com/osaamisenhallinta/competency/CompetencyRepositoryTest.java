@@ -14,32 +14,25 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
-@Testcontainers 
+@Testcontainers
 class CompetencyRepositoryTest {
 
   @Autowired private CompetencyRepository competencyRepository;
 
   @Autowired private TestEntityManager entityManager;
-  
-  private Competency competency = new Competency(
-      "TEST Fire Safety Training", 
-      CompetencyType.TRAINING, 
-      12
-  );
 
-  private Qualification qualification = new Qualification(
-      "TEST Warehouse Operator",
-      Set.of(competency)
-  );
+  private Competency competency =
+      new Competency("TEST Fire Safety Training", CompetencyType.TRAINING, 12);
+
+  private Qualification qualification =
+      new Qualification("TEST Warehouse Operator", Set.of(competency));
 
   private final Long nonExistingCompetencyId = 999L;
 
-  @Container
-  @ServiceConnection
-   static PostgreSQLContainer postgres =
-        new PostgreSQLContainer("postgres:16-alpine");
+  @Container @ServiceConnection
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
-  @Test 
+  @Test
   void isUsedByQualification_ShouldReturnTrueIfCompetencyIsInUse() {
     entityManager.persist(competency);
     entityManager.persist(qualification);
@@ -51,7 +44,7 @@ class CompetencyRepositoryTest {
     assertThat(result).isTrue();
   }
 
-  @Test 
+  @Test
   void isUsedByQualification_ShouldReturnFalseIfCompetencyNotInUse() {
     entityManager.persist(competency);
 
@@ -62,7 +55,7 @@ class CompetencyRepositoryTest {
     assertThat(result).isFalse();
   }
 
-  @Test 
+  @Test
   void isUsedByQualification_ShouldReturnFalseIfCompetencyDoesNotExist() {
     boolean result = competencyRepository.isUsedByQualification(nonExistingCompetencyId);
     assertThat(result).isFalse();

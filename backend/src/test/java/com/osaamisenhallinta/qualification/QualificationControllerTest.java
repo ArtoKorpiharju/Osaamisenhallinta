@@ -29,22 +29,14 @@ class QualificationControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private QualificationService qualificationService;
-  
-  private CompetencyDto competencyDto = new CompetencyDto(
-      1L,
-      null,
-      null,
-      null);
 
-  private QualificationDto qualificationDto = new QualificationDto(
-      1L, 
-      "Warehouse Operator", 
-      List.of(competencyDto));
+  private CompetencyDto competencyDto = new CompetencyDto(1L, null, null, null);
 
-  private QualificationDto updatedDto = new QualificationDto(
-      1L, 
-      "New name", 
-      List.of(competencyDto));
+  private QualificationDto qualificationDto =
+      new QualificationDto(1L, "Warehouse Operator", List.of(competencyDto));
+
+  private QualificationDto updatedDto =
+      new QualificationDto(1L, "New name", List.of(competencyDto));
 
   private final Long testCompetencyId = 999L;
 
@@ -53,93 +45,92 @@ class QualificationControllerTest {
     when(qualificationService.getQualificationById(qualificationDto.qualificationId()))
         .thenReturn(qualificationDto);
 
-    mockMvc.perform(get("/api/qualifications/{id}", qualificationDto.qualificationId()))
+    mockMvc
+        .perform(get("/api/qualifications/{id}", qualificationDto.qualificationId()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.qualificationId").value(qualificationDto.qualificationId()))
         .andExpect(jsonPath("$.qualificationName").value(qualificationDto.qualificationName()))
         .andExpect(jsonPath("$.requiredCompetencies.length()").value(1))
-        .andExpect(jsonPath("$.requiredCompetencies[0].competencyId")
-          .value(competencyDto.competencyId()));
+        .andExpect(
+            jsonPath("$.requiredCompetencies[0].competencyId").value(competencyDto.competencyId()));
 
     verify(qualificationService).getQualificationById(qualificationDto.qualificationId());
   }
 
   @Test
   void getQualificationById_ShouldReturnBadRequestWhenIdInvalid() throws Exception {
-    mockMvc.perform(get("/api/qualifications/abc"))
-        .andExpect(status().isBadRequest());
+    mockMvc.perform(get("/api/qualifications/abc")).andExpect(status().isBadRequest());
 
     verifyNoInteractions(qualificationService);
-  }  
+  }
 
-  @Test 
+  @Test
   void getQualificationById_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     when(qualificationService.getQualificationById(qualificationDto.qualificationId()))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Qualification not found"));
 
-    mockMvc.perform(get("/api/qualifications/{id}", qualificationDto.qualificationId()))
+    mockMvc
+        .perform(get("/api/qualifications/{id}", qualificationDto.qualificationId()))
         .andExpect(status().isNotFound());
-     
+
     verify(qualificationService).getQualificationById(qualificationDto.qualificationId());
   }
 
-  @Test 
-  void getAllQualifications_ShouldReturnOkAndCorrectListWithOnlyOneQualification() 
+  @Test
+  void getAllQualifications_ShouldReturnOkAndCorrectListWithOnlyOneQualification()
       throws Exception {
-    when(qualificationService.getAllQualifications())
-        .thenReturn(List.of(qualificationDto));
-    
-    mockMvc.perform(get("/api/qualifications"))
+    when(qualificationService.getAllQualifications()).thenReturn(List.of(qualificationDto));
+
+    mockMvc
+        .perform(get("/api/qualifications"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].qualificationName")
-          .value(qualificationDto.qualificationName()));
+        .andExpect(jsonPath("$[0].qualificationName").value(qualificationDto.qualificationName()));
 
     verify(qualificationService).getAllQualifications();
   }
 
-  @Test 
-  void getAllQualifications_ShouldReturnOkAndCorrectListWithMultipleQualifications() 
+  @Test
+  void getAllQualifications_ShouldReturnOkAndCorrectListWithMultipleQualifications()
       throws Exception {
-    QualificationDto mockQualificationDto = new QualificationDto(
-        2L,
-        "Testing",
-        List.of(competencyDto)
-    );
+    QualificationDto mockQualificationDto =
+        new QualificationDto(2L, "Testing", List.of(competencyDto));
     when(qualificationService.getAllQualifications())
         .thenReturn(List.of(qualificationDto, mockQualificationDto));
-    
-    mockMvc.perform(get("/api/qualifications"))
+
+    mockMvc
+        .perform(get("/api/qualifications"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(2))
-        .andExpect(jsonPath("$[0].qualificationName")
-          .value(qualificationDto.qualificationName()));
+        .andExpect(jsonPath("$[0].qualificationName").value(qualificationDto.qualificationName()));
 
     verify(qualificationService).getAllQualifications();
   }
 
-  @Test 
+  @Test
   void getAllQualifications_ShouldReturnOkAndEmptyList() throws Exception {
-    when(qualificationService.getAllQualifications())
-        .thenReturn(List.of());
-    
-    mockMvc.perform(get("/api/qualifications"))
+    when(qualificationService.getAllQualifications()).thenReturn(List.of());
+
+    mockMvc
+        .perform(get("/api/qualifications"))
         .andExpect(status().isOk())
         .andExpect(content().json("[]"));
 
     verify(qualificationService).getAllQualifications();
   }
 
-  @Test 
+  @Test
   void createQualification_ShouldReturnCreatedAndQualificationDtoWhenSuccessful() throws Exception {
     when(qualificationService.createQualification(
-      qualificationDto.qualificationName(),
-      List.of(competencyDto.competencyId())))
+            qualificationDto.qualificationName(), List.of(competencyDto.competencyId())))
         .thenReturn(qualificationDto);
 
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [1]
@@ -147,22 +138,24 @@ class QualificationControllerTest {
             """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.qualificationId").value(qualificationDto.qualificationId()))
-        .andExpect(jsonPath("$.qualificationName")
-          .value(qualificationDto.qualificationName()))
+        .andExpect(jsonPath("$.qualificationName").value(qualificationDto.qualificationName()))
         .andExpect(jsonPath("$.requiredCompetencies.length()").value(1))
-        .andExpect(jsonPath("$.requiredCompetencies[0].competencyId")
-          .value(competencyDto.competencyId()));
+        .andExpect(
+            jsonPath("$.requiredCompetencies[0].competencyId").value(competencyDto.competencyId()));
 
-    verify(qualificationService).createQualification(
-        qualificationDto.qualificationName(),
-        List.of(competencyDto.competencyId()));
+    verify(qualificationService)
+        .createQualification(
+            qualificationDto.qualificationName(), List.of(competencyDto.competencyId()));
   }
 
   @Test
   void createQualification_ShouldReturnBadRequestWhenNameMissing() throws Exception {
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "",
                 "requiredCompetenciesIds": [1]
@@ -174,28 +167,35 @@ class QualificationControllerTest {
   }
 
   @Test
-  void createQualification_ShouldReturnBadRequestWhenNameLongerThan255Characters() 
+  void createQualification_ShouldReturnBadRequestWhenNameLongerThan255Characters()
       throws Exception {
     String longName = "A".repeat(256);
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "%s",
                 "requiredCompetenciesIds": [1]
             }
-            """.formatted(longName)))
+            """
+                        .formatted(longName)))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(qualificationService);
   }
 
   @Test
-  void createQualification_ShouldReturnBadRequestWhenRequiredCompetenciesMissing() 
+  void createQualification_ShouldReturnBadRequestWhenRequiredCompetenciesMissing()
       throws Exception {
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": []
@@ -208,9 +208,12 @@ class QualificationControllerTest {
 
   @Test
   void createQualification_ShouldReturnBadRequestWhenJsonMalformed() throws Exception {
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator,
                 "requiredCompetenciesIds": [1]
@@ -223,9 +226,12 @@ class QualificationControllerTest {
 
   @Test
   void createQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNull() throws Exception {
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [null]
@@ -237,11 +243,14 @@ class QualificationControllerTest {
   }
 
   @Test
-  void createQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNotUnique() 
+  void createQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNotUnique()
       throws Exception {
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [1, 1]
@@ -252,18 +261,22 @@ class QualificationControllerTest {
     verifyNoInteractions(qualificationService);
   }
 
-  @Test 
-  void createQualification_ShouldReturnNotFoundWhenSomeRequiredCompetenciesNotFound() 
+  @Test
+  void createQualification_ShouldReturnNotFoundWhenSomeRequiredCompetenciesNotFound()
       throws Exception {
     when(qualificationService.createQualification(
-        qualificationDto.qualificationName(),
-        List.of(competencyDto.competencyId(), testCompetencyId)))
-          .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, 
-            "Some required competencies not found"));
+            qualificationDto.qualificationName(),
+            List.of(competencyDto.competencyId(), testCompetencyId)))
+        .thenThrow(
+            new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Some required competencies not found"));
 
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [1, 999]
@@ -271,22 +284,25 @@ class QualificationControllerTest {
             """))
         .andExpect(status().isNotFound());
 
-    verify(qualificationService).createQualification(
-        qualificationDto.qualificationName(),
-        List.of(competencyDto.competencyId(), testCompetencyId));
+    verify(qualificationService)
+        .createQualification(
+            qualificationDto.qualificationName(),
+            List.of(competencyDto.competencyId(), testCompetencyId));
   }
 
   @Test
   void createQualification_ShouldReturnConflictWhenQualificationExists() throws Exception {
     when(qualificationService.createQualification(
-        qualificationDto.qualificationName(),
-        List.of(competencyDto.competencyId())))
-          .thenThrow(new ResponseStatusException(
-            HttpStatus.CONFLICT, "Qualification already exists"));
+            qualificationDto.qualificationName(), List.of(competencyDto.competencyId())))
+        .thenThrow(
+            new ResponseStatusException(HttpStatus.CONFLICT, "Qualification already exists"));
 
-    mockMvc.perform(post("/api/qualifications")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            post("/api/qualifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [1]
@@ -294,14 +310,15 @@ class QualificationControllerTest {
             """))
         .andExpect(status().isConflict());
 
-    verify(qualificationService).createQualification(
-        qualificationDto.qualificationName(),
-        List.of(competencyDto.competencyId()));
+    verify(qualificationService)
+        .createQualification(
+            qualificationDto.qualificationName(), List.of(competencyDto.competencyId()));
   }
 
-  @Test 
+  @Test
   void deleteQualification_ShouldReturnNoContentWhenDeletionSuccessful() throws Exception {
-    mockMvc.perform(delete("/api/qualifications/{id}", qualificationDto.qualificationId()))
+    mockMvc
+        .perform(delete("/api/qualifications/{id}", qualificationDto.qualificationId()))
         .andExpect(status().isNoContent());
 
     verify(qualificationService).deleteQualification(qualificationDto.qualificationId());
@@ -309,18 +326,19 @@ class QualificationControllerTest {
 
   @Test
   void deleteQualification_ShouldReturnBadRequestWhenIdInvalid() throws Exception {
-    mockMvc.perform(delete("/api/qualifications/abc"))
-        .andExpect(status().isBadRequest());
-    
+    mockMvc.perform(delete("/api/qualifications/abc")).andExpect(status().isBadRequest());
+
     verifyNoInteractions(qualificationService);
   }
 
-  @Test 
+  @Test
   void deleteQualification_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
-        .when(qualificationService).deleteQualification(qualificationDto.qualificationId());
+        .when(qualificationService)
+        .deleteQualification(qualificationDto.qualificationId());
 
-    mockMvc.perform(delete("/api/qualifications/{id}", qualificationDto.qualificationId()))
+    mockMvc
+        .perform(delete("/api/qualifications/{id}", qualificationDto.qualificationId()))
         .andExpect(status().isNotFound());
 
     verify(qualificationService).deleteQualification(qualificationDto.qualificationId());
@@ -329,14 +347,17 @@ class QualificationControllerTest {
   @Test
   void updateQualification_ShouldReturnOkAndQualificationDtoWhenSuccessful() throws Exception {
     when(qualificationService.updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId())))
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId())))
         .thenReturn(updatedDto);
 
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "New name",
                 "requiredCompetenciesIds": [1]
@@ -346,28 +367,31 @@ class QualificationControllerTest {
         .andExpect(jsonPath("$.qualificationId").value(updatedDto.qualificationId()))
         .andExpect(jsonPath("$.qualificationName").value(updatedDto.qualificationName()))
         .andExpect(jsonPath("$.requiredCompetencies.length()").value(1))
-        .andExpect(jsonPath("$.requiredCompetencies[0].competencyId")
-          .value(competencyDto.competencyId()));
+        .andExpect(
+            jsonPath("$.requiredCompetencies[0].competencyId").value(competencyDto.competencyId()));
 
-    verify(qualificationService).updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId()));
+    verify(qualificationService)
+        .updateQualification(
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId()));
   }
 
   @Test
   void updateQualification_ShouldReturnBadRequestWhenIdInvalid() throws Exception {
-    mockMvc.perform(put("/api/qualifications/abc"))
-        .andExpect(status().isBadRequest());
-    
+    mockMvc.perform(put("/api/qualifications/abc")).andExpect(status().isBadRequest());
+
     verifyNoInteractions(qualificationService);
   }
 
   @Test
   void updateQualification_ShouldReturnBadRequestWhenNameMissing() throws Exception {
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "",
                 "requiredCompetenciesIds": [1]
@@ -379,28 +403,35 @@ class QualificationControllerTest {
   }
 
   @Test
-  void updateQualification_ShouldReturnBadRequestWhenNameLongerThan255Characters() 
+  void updateQualification_ShouldReturnBadRequestWhenNameLongerThan255Characters()
       throws Exception {
     String longName = "A".repeat(256);
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "%s",
                 "requiredCompetenciesIds": [1]
             }
-            """.formatted(longName)))
+            """
+                        .formatted(longName)))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(qualificationService);
   }
 
   @Test
-  void updateQualification_ShouldReturnBadRequestWhenRequiredCompetenciesMissing() 
+  void updateQualification_ShouldReturnBadRequestWhenRequiredCompetenciesMissing()
       throws Exception {
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": []
@@ -413,9 +444,12 @@ class QualificationControllerTest {
 
   @Test
   void updateQualification_ShouldReturnBadRequestWhenJsonMalformed() throws Exception {
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator,
                 "requiredCompetenciesIds": [1]
@@ -428,9 +462,12 @@ class QualificationControllerTest {
 
   @Test
   void updateQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNull() throws Exception {
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [null]
@@ -442,11 +479,14 @@ class QualificationControllerTest {
   }
 
   @Test
-  void updateQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNotUnique() 
+  void updateQualification_ShouldReturnBadRequestWhenRequiredCompetencyIdNotUnique()
       throws Exception {
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "Warehouse Operator",
                 "requiredCompetenciesIds": [1, 1]
@@ -457,19 +497,23 @@ class QualificationControllerTest {
     verifyNoInteractions(qualificationService);
   }
 
-  @Test 
-  void updateQualification_ShouldReturnNotFoundWhenSomeRequiredCompetenciesNotFound() 
+  @Test
+  void updateQualification_ShouldReturnNotFoundWhenSomeRequiredCompetenciesNotFound()
       throws Exception {
     when(qualificationService.updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId(), testCompetencyId)))
-          .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, 
-            "Some required competencies not found"));
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId(), testCompetencyId)))
+        .thenThrow(
+            new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Some required competencies not found"));
 
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "New name",
                 "requiredCompetenciesIds": [1, 999]
@@ -477,50 +521,59 @@ class QualificationControllerTest {
             """))
         .andExpect(status().isNotFound());
 
-    verify(qualificationService).updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId(), testCompetencyId));
+    verify(qualificationService)
+        .updateQualification(
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId(), testCompetencyId));
   }
 
   @Test
   void updateQualification_ShouldReturnNotFoundWhenQualificationDoesNotExist() throws Exception {
     when(qualificationService.updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId())))
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId())))
         .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Qualification not found"));
 
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "New name",
                 "requiredCompetenciesIds": [1]
             }
             """))
         .andExpect(status().isNotFound());
-     
-    verify(qualificationService).updateQualification(
-        qualificationDto.qualificationId(),
-        updatedDto.qualificationName(),
-        List.of(competencyDto.competencyId()));
+
+    verify(qualificationService)
+        .updateQualification(
+            qualificationDto.qualificationId(),
+            updatedDto.qualificationName(),
+            List.of(competencyDto.competencyId()));
   }
 
-  @Test 
-  void updateQualification_ShouldReturnConflictWhenQualificationUnderThisNameExists() 
+  @Test
+  void updateQualification_ShouldReturnConflictWhenQualificationUnderThisNameExists()
       throws Exception {
     String duplicateName = "First Aid Responder";
     when(qualificationService.updateQualification(
-        qualificationDto.qualificationId(),
-        duplicateName,
-        List.of(competencyDto.competencyId())))
-        .thenThrow(new ResponseStatusException(
-          HttpStatus.CONFLICT, "Qualification under this name already exists"));
+            qualificationDto.qualificationId(),
+            duplicateName,
+            List.of(competencyDto.competencyId())))
+        .thenThrow(
+            new ResponseStatusException(
+                HttpStatus.CONFLICT, "Qualification under this name already exists"));
 
-    mockMvc.perform(put("/api/qualifications/{id}", qualificationDto.qualificationId())
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("""
+    mockMvc
+        .perform(
+            put("/api/qualifications/{id}", qualificationDto.qualificationId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
             {
                 "name": "First Aid Responder",
                 "requiredCompetenciesIds": [1]
@@ -528,9 +581,10 @@ class QualificationControllerTest {
             """))
         .andExpect(status().isConflict());
 
-    verify(qualificationService).updateQualification(
-        qualificationDto.qualificationId(),
-        duplicateName,
-        List.of(competencyDto.competencyId()));
+    verify(qualificationService)
+        .updateQualification(
+            qualificationDto.qualificationId(),
+            duplicateName,
+            List.of(competencyDto.competencyId()));
   }
 }

@@ -20,6 +20,9 @@ export default defineConfig({
     /* The frontend served by nginx. */
     baseURL: "http://localhost:5173",
 
+    /* The app picks its language from the browser. Pin it so the tests always see English. */
+    locale: "en-US",
+
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",
   },
