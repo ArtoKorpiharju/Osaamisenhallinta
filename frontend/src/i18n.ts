@@ -155,7 +155,6 @@ const resources = {
         loading: 'Fetching unit data…',
         sections: {
           supervisors: 'Unit supervisors',
-          employees: 'Unit employees',
         },
         employeeDialog: {
           close: 'Close',
@@ -166,6 +165,7 @@ const resources = {
           },
         },
         employees: {
+          title: 'My Employees',
           searchPlaceholder:
             'Search for people, qualifications or competencies',
           searchLabel: 'Search employees',
@@ -650,7 +650,6 @@ const resources = {
         loading: 'Haetaan yksikön tietoja…',
         sections: {
           supervisors: 'Yksikön esihenkilöt',
-          employees: 'Yksikön työntekijät',
         },
         employeeDialog: {
           close: 'Sulje',
@@ -661,6 +660,7 @@ const resources = {
           },
         },
         employees: {
+          title: 'Omat työntekijät',
           searchPlaceholder: 'Hae henkilöitä, kelpoisuuksia tai osaamisia',
           searchLabel: 'Hae työntekijöitä',
           columns: {

@@ -138,27 +138,18 @@ export default function SupervisorMyUnit() {
         <UnitSupervisors supervisors={unit.supervisors} />
       </Stack>
 
-      <Stack
-        component="section"
-        spacing={2}
-        aria-labelledby="unit-employees-title"
-      >
-        <Typography id="unit-employees-title" variant="h2" sx={sectionTitleSx}>
-          {t('myUnit.sections.employees')}
-        </Typography>
-        <MyUnitTable
-          items={items}
-          onEmployeeClick={(item) => {
-            const found = unit.employees.find(
-              ({ employee }) => employee.id === item.id
-            )
-            if (!found) return
+      <MyUnitTable
+        items={items}
+        onEmployeeClick={(item) => {
+          const found = unit.employees.find(
+            ({ employee }) => employee.id === item.id
+          )
+          if (!found) return
 
-            setDialogEmployee(found.employee)
-            setDialogOpen(true)
-          }}
-        />
-      </Stack>
+          setDialogEmployee(found.employee)
+          setDialogOpen(true)
+        }}
+      />
 
       <EmployeeDialog
         employee={dialogEmployee}

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   InputAdornment,
   Link,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -11,6 +10,7 @@ import SearchIcon from '@mui/icons-material/Search'
 import { useTranslation } from 'react-i18next'
 
 import DataTable, { type DataTableColumn } from '../DataTable'
+import Panel from '../Panel'
 import { tones } from '../../config/tones'
 
 export interface MyUnitItem {
@@ -113,11 +113,7 @@ function MyUnitTable({ items, onEmployeeClick }: MyUnitTableProps) {
   ]
 
   return (
-    <Paper
-      variant="outlined"
-      square
-      sx={{ minWidth: 0, p: 2, borderColor: '#d8e6f3' }}
-    >
+    <Panel title={t('myUnit.employees.title')}>
       <Stack spacing={2}>
         <TextField
           size="small"
@@ -148,7 +144,7 @@ function MyUnitTable({ items, onEmployeeClick }: MyUnitTableProps) {
           onRowClick={onEmployeeClick}
         />
       </Stack>
-    </Paper>
+    </Panel>
   )
 }
 
