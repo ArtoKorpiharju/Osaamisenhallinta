@@ -9,7 +9,7 @@ test("supervisor overview shows stats and upcoming expirations", async ({
     page.getByRole("heading", { name: "Supervisor Overview" }),
   ).toBeVisible();
   for (const title of [
-    "Invalid",
+    "Invalid or missing",
     "Expiring soon",
     "Require action",
     "Planned renewals",

@@ -30,26 +30,17 @@ class CompetencyServiceTest {
 
   @Mock private CompetencyRepository competencyRepository;
 
-  private Competency competencyEntity = TestDataFactory.competencyWithId(
-      1L,
-      "Fire Safety Training",
-      CompetencyType.TRAINING,
-      12
-  );
+  private Competency competencyEntity =
+      TestDataFactory.competencyWithId(1L, "Fire Safety Training", CompetencyType.TRAINING, 12);
 
-  private Competency updatedCompetency = TestDataFactory.competencyWithId(
-      1L,
-      "New name",
-      CompetencyType.OTHER,
-      14
-  );
-
+  private Competency updatedCompetency =
+      TestDataFactory.competencyWithId(1L, "New name", CompetencyType.OTHER, 14);
 
   @Mock private RenewalPlanRepository renewalPlanRepository;
 
   @Mock private EmployeeCompetencyRepository employeeCompetencyRepository;
 
-  @Test 
+  @Test
   void getCompetencyById_ShouldReturnCompetencyDtoWhenCompetencyExists() {
     // Arrange = define
     when(competencyRepository.findById(competencyEntity.getId()))
@@ -57,7 +48,7 @@ class CompetencyServiceTest {
 
     // Act
     CompetencyDto result = competencyService.getCompetencyById(competencyEntity.getId());
-    
+
     // Assert
     assertNotNull(result);
     assertEquals(competencyEntity.getId(), result.competencyId());
@@ -69,21 +60,21 @@ class CompetencyServiceTest {
   @Test
   void getCompetencyById_ShouldBubbleUpExceptionWhenCompetencyNotFound() {
     // Arrange = define
-    when(competencyRepository.findById(competencyEntity.getId()))
-        .thenReturn(Optional.empty());
+    when(competencyRepository.findById(competencyEntity.getId())).thenReturn(Optional.empty());
 
     // Assert & act
-    ResponseStatusException response = assertThrows(ResponseStatusException.class, 
-        () -> competencyService.getCompetencyById(competencyEntity.getId()));
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> competencyService.getCompetencyById(competencyEntity.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
-  
+
   @Test
   void getAllCompetencies_ShouldMapAndReturnAllCompetenciesWhenOnlyOneExists() {
     // Arrange
-    when(competencyRepository.findAll())
-        .thenReturn(List.of(competencyEntity));
+    when(competencyRepository.findAll()).thenReturn(List.of(competencyEntity));
 
     // Act
     List<CompetencyDto> result = competencyService.getAllCompetencies();
@@ -95,8 +86,7 @@ class CompetencyServiceTest {
   @Test
   void getAllCompetencies_ShouldReturnEmptyListWhenNoneExist() {
     // Arrange
-    when(competencyRepository.findAll())
-        .thenReturn(List.of());
+    when(competencyRepository.findAll()).thenReturn(List.of());
 
     // Act
     List<CompetencyDto> result = competencyService.getAllCompetencies();
@@ -105,17 +95,12 @@ class CompetencyServiceTest {
     assertTrue(result.isEmpty());
   }
 
-  @Test 
+  @Test
   void getAllCompetencies_ShouldMapAndReturnAllCompetenciesWhenMultipleExist() {
-    Competency competencyEntity2 = new Competency(
-        "Testing",
-        CompetencyType.OTHER,
-        null
-    );
+    Competency competencyEntity2 = new Competency("Testing", CompetencyType.OTHER, null);
 
     // Arrange
-    when(competencyRepository.findAll())
-        .thenReturn(List.of(competencyEntity, competencyEntity2));
+    when(competencyRepository.findAll()).thenReturn(List.of(competencyEntity, competencyEntity2));
 
     // Act
     List<CompetencyDto> result = competencyService.getAllCompetencies();
@@ -128,16 +113,15 @@ class CompetencyServiceTest {
   void createCompetency_ShouldReturnCompetencyDtoWhenCompetencyCreated() {
 
     // Arrange
-    when(competencyRepository.existsByName(competencyEntity.getName()))
-        .thenReturn(false);
-    when(competencyRepository.save(any(Competency.class)))
-        .thenReturn(competencyEntity);
+    when(competencyRepository.existsByName(competencyEntity.getName())).thenReturn(false);
+    when(competencyRepository.save(any(Competency.class))).thenReturn(competencyEntity);
 
     // Act
-    CompetencyDto result = competencyService.createCompetency(
-        competencyEntity.getName(),
-        competencyEntity.getType(), 
-        competencyEntity.getValidityMonths());
+    CompetencyDto result =
+        competencyService.createCompetency(
+            competencyEntity.getName(),
+            competencyEntity.getType(),
+            competencyEntity.getValidityMonths());
 
     // Assert
     assertNotNull(result);
@@ -152,15 +136,17 @@ class CompetencyServiceTest {
   @Test
   void createCompetency_ShouldBubbleUpExceptionWhenCompetencyExists() {
     // Arrange
-    when(competencyRepository.existsByName(competencyEntity.getName()))
-        .thenReturn(true);
+    when(competencyRepository.existsByName(competencyEntity.getName())).thenReturn(true);
 
     // Assert & act
-    ResponseStatusException response = assertThrows(ResponseStatusException.class, 
-        () -> competencyService.createCompetency(
-        competencyEntity.getName(),
-        competencyEntity.getType(), 
-        competencyEntity.getValidityMonths()));
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                competencyService.createCompetency(
+                    competencyEntity.getName(),
+                    competencyEntity.getType(),
+                    competencyEntity.getValidityMonths()));
 
     assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
 
@@ -170,12 +156,13 @@ class CompetencyServiceTest {
   @Test
   void deleteCompetency_ShouldBubbleUpExceptionWhenCompetencyNotFound() {
     // Arrange
-    when(competencyRepository.findById(competencyEntity.getId()))
-        .thenReturn(Optional.empty());
+    when(competencyRepository.findById(competencyEntity.getId())).thenReturn(Optional.empty());
 
     // Assert & act
-    ResponseStatusException response = assertThrows(ResponseStatusException.class,
-        () -> competencyService.deleteCompetency(competencyEntity.getId()));
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> competencyService.deleteCompetency(competencyEntity.getId()));
 
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
@@ -185,12 +172,13 @@ class CompetencyServiceTest {
     // Arrange
     when(competencyRepository.findById(competencyEntity.getId()))
         .thenReturn(Optional.of(competencyEntity));
-    when(competencyRepository.isUsedByQualification(competencyEntity.getId()))
-        .thenReturn(true);
+    when(competencyRepository.isUsedByQualification(competencyEntity.getId())).thenReturn(true);
 
     // Assert & act
-    ResponseStatusException response = assertThrows(ResponseStatusException.class,
-        () -> competencyService.deleteCompetency(competencyEntity.getId()));
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> competencyService.deleteCompetency(competencyEntity.getId()));
 
     assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
 
@@ -204,8 +192,7 @@ class CompetencyServiceTest {
     // Arrange
     when(competencyRepository.findById(competencyEntity.getId()))
         .thenReturn(Optional.of(competencyEntity));
-    when(competencyRepository.isUsedByQualification(competencyEntity.getId()))
-        .thenReturn(false);
+    when(competencyRepository.isUsedByQualification(competencyEntity.getId())).thenReturn(false);
 
     // Act
     competencyService.deleteCompetency(competencyEntity.getId());
@@ -223,13 +210,13 @@ class CompetencyServiceTest {
         .thenReturn(Optional.of(competencyEntity));
 
     // Act
-    CompetencyDto result = competencyService.updateCompetency(
-        competencyEntity.getId(),
-        updatedCompetency.getName(),
-        updatedCompetency.getType(),
-        updatedCompetency.getValidityMonths()
-    );
-    
+    CompetencyDto result =
+        competencyService.updateCompetency(
+            competencyEntity.getId(),
+            updatedCompetency.getName(),
+            updatedCompetency.getType(),
+            updatedCompetency.getValidityMonths());
+
     assertNotNull(result);
 
     // Original entity (competencyEntity) is identical to updatedCompetency
@@ -237,7 +224,7 @@ class CompetencyServiceTest {
     assertEquals(competencyEntity.getName(), updatedCompetency.getName());
     assertEquals(competencyEntity.getType(), updatedCompetency.getType());
     assertEquals(competencyEntity.getValidityMonths(), updatedCompetency.getValidityMonths());
-    
+
     // Results are identical to updated competency (function returns correct values)
     assertEquals(competencyEntity.getId(), result.competencyId());
     assertEquals(competencyEntity.getName(), result.competencyName());
@@ -245,41 +232,43 @@ class CompetencyServiceTest {
     assertEquals(competencyEntity.getValidityMonths(), result.validityMonths());
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldBubbleUpExceptionWhenCompetencyNotFound() {
     // Arrange = define
-    when(competencyRepository.findById(competencyEntity.getId()))
-        .thenReturn(Optional.empty());
+    when(competencyRepository.findById(competencyEntity.getId())).thenReturn(Optional.empty());
 
     // Assert & act
-    ResponseStatusException response = assertThrows(ResponseStatusException.class, 
-        () -> competencyService.updateCompetency(
-          competencyEntity.getId(),
-          updatedCompetency.getName(),
-          updatedCompetency.getType(),
-          updatedCompetency.getValidityMonths())
-    );
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                competencyService.updateCompetency(
+                    competencyEntity.getId(),
+                    updatedCompetency.getName(),
+                    updatedCompetency.getType(),
+                    updatedCompetency.getValidityMonths()));
 
     assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
   }
 
-  @Test 
+  @Test
   void updateCompetency_ShouldBubbleUpExceptionWhenCompetencyUnderThisNameExists() {
     String duplicateName = "First Aid Training";
 
     when(competencyRepository.findById(competencyEntity.getId()))
         .thenReturn(Optional.of(competencyEntity));
 
-    when(competencyRepository.existsByName(duplicateName))
-        .thenReturn(true);
+    when(competencyRepository.existsByName(duplicateName)).thenReturn(true);
 
-    ResponseStatusException response = assertThrows(ResponseStatusException.class, 
-        () -> competencyService.updateCompetency(
-          competencyEntity.getId(),
-          duplicateName,
-          updatedCompetency.getType(),
-          updatedCompetency.getValidityMonths())
-    );
+    ResponseStatusException response =
+        assertThrows(
+            ResponseStatusException.class,
+            () ->
+                competencyService.updateCompetency(
+                    competencyEntity.getId(),
+                    duplicateName,
+                    updatedCompetency.getType(),
+                    updatedCompetency.getValidityMonths()));
 
     assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
   }

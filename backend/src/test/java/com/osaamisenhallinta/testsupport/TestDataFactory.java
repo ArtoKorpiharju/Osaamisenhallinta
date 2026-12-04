@@ -17,7 +17,7 @@ public final class TestDataFactory {
 
   private TestDataFactory() {}
 
-  /** Constructor with id for competency.  */
+  /** Constructor with id for competency. */
   public static Competency competencyWithId(
       Long id, String name, CompetencyType type, Integer validityMonths) {
     Competency competency = new Competency(name, type, validityMonths);
@@ -25,7 +25,7 @@ public final class TestDataFactory {
     return competency;
   }
 
-  /** Constructor with id for qualification.  */
+  /** Constructor with id for qualification. */
   public static Qualification qualificationWithId(
       Long id, String name, Set<Competency> requiredCompetencies) {
     Qualification qualification = new Qualification(name, requiredCompetencies);
