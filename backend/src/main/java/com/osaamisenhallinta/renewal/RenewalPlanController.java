@@ -34,7 +34,8 @@ public class RenewalPlanController {
   @Operation(
       summary = "Create or update a renewal plan",
       description =
-          "Adds a new renewal plan if one does not exist, or updates an existing one for a specific employee competency. Acts as an upsert.")
+          "Adds a new renewal plan if one does not exist, or updates an existing one for"
+              + " a specific employee competency. Acts as an upsert.")
   @ApiResponses(
       value = {
         @ApiResponse(

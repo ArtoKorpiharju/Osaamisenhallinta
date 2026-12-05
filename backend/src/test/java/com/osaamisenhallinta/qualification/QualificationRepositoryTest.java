@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.osaamisenhallinta.competency.Competency;
 import com.osaamisenhallinta.competency.CompetencyType;
+import com.osaamisenhallinta.testsupport.AbstractRepositoryTest;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -12,15 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
-@Testcontainers
-class QualificationRepositoryTest {
+class QualificationRepositoryTest extends AbstractRepositoryTest {
 
   @Autowired private QualificationRepository qualificationRepository;
 
@@ -33,9 +29,6 @@ class QualificationRepositoryTest {
       new Qualification("TEST Warehouse Operator", Set.of(competency));
 
   private final Long nonExistingQualificationId = 999L;
-
-  @Container @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
   @Test
   void findById_ShouldReturnQualificationWithRequiredCompetencies() {

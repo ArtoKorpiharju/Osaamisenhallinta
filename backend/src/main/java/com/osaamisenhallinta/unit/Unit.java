@@ -33,5 +33,6 @@ public class Unit {
   @OneToMany(mappedBy = "supervisedUnit", fetch = FetchType.LAZY)
   private Set<User> supervisors = new HashSet<>();
 
+  /** Default constructor for JPA. */
   protected Unit() {}
 }

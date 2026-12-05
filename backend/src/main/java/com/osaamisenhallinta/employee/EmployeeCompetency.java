@@ -21,7 +21,14 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
 import lombok.Getter;
 
-/** Represents the relationship between an employee and a competency. */
+/**
+ * Represents the relationship between an employee and a competency.
+ *
+ * <p>FIX? Consider moving all EmployeeCompetency related classes to Competency package for better
+ * coupling. The current separation of concerns does not work well. For example, creating an
+ * EmployeeCompetency requires checking if competency exists. Similarly, deleting competency
+ * requires EmployeeCompetency related operations.
+ */
 @Entity
 @Getter
 @Table(

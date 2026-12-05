@@ -64,18 +64,12 @@ All commands assume the current working directory is /backend
 cd backend
 ```
 
-1. Start the database and wait that it's running:
-
-```bash
-docker compose up -d db
-```
-
-2. Run Maven tests using the local spring boot properties:
+1. Run Maven tests
 
 On Linux/macOS (MacOS not tested):
 
 ```bash
-./mvnw clean test "-Dspring.profiles.active=local"
+./mvnw clean test
 ```
 
 On Windows:
@@ -83,16 +77,16 @@ On Windows:
 Using git Bash:
 
 ```bash
-./mvnw clean test "-Dspring.profiles.active=local"
+./mvnw clean test
 ```
 
 Or cmd / Powershell:
 
 ```powershell
-.\mvnw.cmd clean test "-Dspring.profiles.active=local"
+.\mvnw.cmd clean test
 ```
 
-3. See test results in terminal.
+2. See test results in terminal.
 
 ### How to run frontend tests
 

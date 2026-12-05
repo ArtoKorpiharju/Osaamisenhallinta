@@ -19,7 +19,7 @@ public class QualificationEvaluator {
 
   // This is the threshold in days for when a competency or qualification is considered to be
   // "expiring". Feel free to adjust as needed.
-  public static final int WARNING_DAYS_THRESHOLD = 30;
+  public static final int WARNING_DAYS_THRESHOLD = 90;
   private static final int ZERO_REQUIREMENTS = 0;
 
   /**
