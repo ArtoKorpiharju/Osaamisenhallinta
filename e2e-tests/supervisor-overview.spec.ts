@@ -90,7 +90,7 @@ test("supervisor can plan a renewal from the overview", async ({ page }) => {
     has: page.getByRole("heading", { name: "Fire Safety Training", level: 1 }),
   });
   await details.getByLabel("Planned renewal date").fill(renewalDate);
-  await details.getByRole("button", { name: "Save change" }).click();
+  await details.getByRole("button", { name: "Save plan" }).click();
   await expect(details.getByText("Planned", { exact: true })).toBeVisible();
   await details.getByRole("button", { name: "Close" }).click();
 

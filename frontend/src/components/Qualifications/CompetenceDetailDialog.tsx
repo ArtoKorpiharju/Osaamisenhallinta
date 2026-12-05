@@ -52,6 +52,14 @@ interface CompetenceDetailDialogProps {
 const dateOrDash = (isoDate: string | null) =>
   isoDate ? formatDate(isoDate) : '-'
 
+// Today as a local ISO date (YYYY-MM-DD). toISOString() would give the UTC date.
+function todayIso(): string {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${String(now.getFullYear())}-${month}-${day}`
+}
+
 const cardSx = {
   bgcolor: 'white',
   border: `1px solid ${tones.info.background}`,
@@ -91,10 +99,21 @@ interface DateFieldProps {
   onChange: (value: string) => void
   label: string
   disabled?: boolean
+  // Earliest selectable ISO date (YYYY-MM-DD).
+  min?: string
+  // Error message shown under the field.
+  error?: string
 }
 
 // Native date input with a calendar icon in front of it.
-function DateField({ value, onChange, label, disabled }: DateFieldProps) {
+function DateField({
+  value,
+  onChange,
+  label,
+  disabled,
+  min,
+  error,
+}: DateFieldProps) {
   return (
     <TextField
       type="date"
@@ -102,6 +121,8 @@ function DateField({ value, onChange, label, disabled }: DateFieldProps) {
       fullWidth
       disabled={disabled}
       value={value}
+      error={error !== undefined}
+      helperText={error}
       onChange={(event) => {
         onChange(event.target.value)
       }}
@@ -116,7 +137,7 @@ function DateField({ value, onChange, label, disabled }: DateFieldProps) {
             </InputAdornment>
           ),
         },
-        htmlInput: { 'aria-label': label },
+        htmlInput: { 'aria-label': label, min },
       }}
       sx={{
         '& input': {
@@ -158,16 +179,37 @@ function CompetenceDetailContent({
   const [comment, setComment] = useState(savedComment)
   const [newIssueDate, setNewIssueDate] = useState('')
 
+  const today = todayIso()
+
   const hasUnsavedChanges =
     plannedDate !== savedDate || comment !== savedComment
   // A competence the employee does not have yet has no id to attach a plan to.
   const planEditable = competence.employeeCompetencyId !== null
+  // The first time the competence is added, nothing is being renewed yet.
+  const isFirstTime = !planEditable
+
+  // An old saved date that has not been changed does not block saving the comment.
+  const plannedDateInPast =
+    plannedDate !== '' && plannedDate !== savedDate && plannedDate < today
+
   // Clearing the date of a saved plan deletes the plan.
   const canSavePlan =
     planEditable &&
     hasUnsavedChanges &&
-    (plannedDate !== '' || savedDate !== '')
+    (plannedDate !== '' || savedDate !== '') &&
+    !plannedDateInPast
   const canConfirmRenewal = newIssueDate !== ''
+
+  // "No expiry date" only makes sense for a competence the employee has.
+  const validUntilText = competence.expirationDate
+    ? formatDate(competence.expirationDate)
+    : competence.issueDate
+      ? t('qualifications.noExpiryDate')
+      : '-'
+
+  const issueDateLabel = isFirstTime
+    ? t('qualifications.detail.issueDate')
+    : t('qualifications.detail.newIssueDate')
 
   return (
     <DialogContent sx={{ p: 3, bgcolor: '#f5f5f5' }}>
@@ -211,10 +253,11 @@ function CompetenceDetailContent({
           display: 'flex',
           flexWrap: 'wrap',
           gap: 3,
-          alignItems: 'stretch',
+          // Cards keep their own height, so the left card has no empty space.
+          alignItems: 'flex-start',
         }}
       >
-        {/* Competence details + renew competency */}
+        {/* Competence details + add / renew competency */}
         <Box
           sx={{
             ...cardSx,
@@ -228,7 +271,7 @@ function CompetenceDetailContent({
             sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}
           >
             <Box sx={{ flex: 1 }}>
-              <Typography variant="h3">
+              <Typography variant="h2" sx={{ color: tones.info.main }}>
                 {t('qualifications.detail.title')}
               </Typography>
               <Divider sx={{ my: 1.5 }} />
@@ -243,7 +286,7 @@ function CompetenceDetailContent({
                   {dateOrDash(competence.issueDate)}
                 </DetailRow>
                 <DetailRow label={t('qualifications.detail.validUntil')}>
-                  {dateOrDash(competence.expirationDate)}
+                  {validUntilText}
                 </DetailRow>
               </Box>
             </Box>
@@ -251,44 +294,54 @@ function CompetenceDetailContent({
 
           <Divider />
 
+          {/* Add / renew section: heading, field label, then the date field
+              and the button on the same row. */}
           <Box
             sx={{
-              mt: 'auto',
-              pt: 4,
               display: 'flex',
               flexDirection: 'column',
               gap: 1.5,
             }}
           >
-            <Typography variant="subtitle2">
-              {t('qualifications.detail.renewCompetency')}
+            <Typography variant="h2" sx={{ color: tones.info.main }}>
+              {isFirstTime
+                ? t('qualifications.detail.addCompetency')
+                : t('qualifications.detail.renewCompetency')}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              <Typography
-                variant="body2"
-                sx={{ minWidth: 140, flexShrink: 0, fontWeight: 600 }}
-              >
-                {t('qualifications.detail.newIssueDate')}
+
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                {issueDateLabel}
               </Typography>
-              <Box sx={{ flex: 1, maxWidth: 260 }}>
-                <DateField
-                  value={newIssueDate}
-                  onChange={setNewIssueDate}
-                  label={t('qualifications.detail.newIssueDate')}
-                />
-              </Box>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-              <Button
-                variant="contained"
-                disabled={!canConfirmRenewal}
-                onClick={() => {
-                  onConfirmRenewal?.(competence, newIssueDate)
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5,
                 }}
-                sx={primaryButtonSx}
               >
-                {t('qualifications.detail.confirmRenewal')}
-              </Button>
+                <Box sx={{ width: 260, maxWidth: '100%' }}>
+                  <DateField
+                    value={newIssueDate}
+                    onChange={setNewIssueDate}
+                    label={issueDateLabel}
+                  />
+                </Box>
+                <Button
+                  variant="contained"
+                  disabled={!canConfirmRenewal}
+                  onClick={() => {
+                    onConfirmRenewal?.(competence, newIssueDate)
+                  }}
+                  sx={{ ...primaryButtonSx, height: 40 }}
+                >
+                  {isFirstTime
+                    ? t('qualifications.detail.addCompetency')
+                    : t('qualifications.detail.renew')}
+                </Button>
+              </Box>
             </Box>
           </Box>
         </Box>
@@ -343,6 +396,12 @@ function CompetenceDetailContent({
                 value={plannedDate}
                 onChange={setPlannedDate}
                 label={t('qualifications.detail.plannedDate')}
+                min={today}
+                error={
+                  plannedDateInPast
+                    ? t('qualifications.detail.plannedDateInPast')
+                    : undefined
+                }
               />
 
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -414,7 +473,7 @@ function CompetenceDetailContent({
                   }}
                   sx={primaryButtonSx}
                 >
-                  {t('qualifications.detail.saveChange')}
+                  {t('qualifications.detail.savePlan')}
                 </Button>
               </Box>
             </>

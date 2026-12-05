@@ -50,8 +50,10 @@ test("employee can add a missing competency and remove it", async ({
     .getByRole("button", { name: "Add", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("New issue date").fill(isoDateFromToday(-30));
-  await dialog.getByRole("button", { name: "Confirm renewal" }).click();
+  await dialog
+    .getByLabel("Issue date", { exact: true })
+    .fill(isoDateFromToday(-30));
+  await dialog.getByRole("button", { name: "Add competency" }).click();
   await expect(dialog).toBeHidden();
 
   await expect(
@@ -128,7 +130,7 @@ test("employee can plan a renewal for an expired competency", async ({
   await dialog
     .getByRole("textbox", { name: "Comment (optional)" })
     .fill("Planned by an e2e test");
-  await dialog.getByRole("button", { name: "Save change" }).click();
+  await dialog.getByRole("button", { name: "Save plan" }).click();
   await expect(dialog.getByText("Planned", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
 
