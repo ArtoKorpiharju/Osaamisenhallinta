@@ -98,7 +98,7 @@ function InvalidAndExpiringCompetenciesTable({
         ),
     },
     {
-      id: 'urgency',
+      id: 'urgencyDays',
       label: t('supervisorOverview.invalidAndExpiring.columns.urgency'),
       minWidth: 110,
       render: (item) => (
