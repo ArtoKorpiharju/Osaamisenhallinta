@@ -11,6 +11,7 @@ import {
   type ActionRequiredItem,
   type OverviewSummary,
   type EmployeeCompetency,
+  type SummaryFilter,
 } from '../../types/overview'
 import { fetchEmployeeOverview } from '../../services/employee/employeeOverview'
 import {
@@ -29,35 +30,33 @@ interface EmployeeOverviewViewProps {
 }
 
 // Get summary-card counts from the employee's competencies.
-// Missing renewals count only missing, expired or expiring competencies without a plan.
-// Planned renewals count any competency that has a plan.
+// Also used for filtering the qualifications table to show where the numbers came from.
+const summaryFilters: Record<
+  SummaryFilter,
+  (competency: EmployeeCompetency) => boolean
+> = {
+  invalid: (competency) =>
+    competency.status === 'expired' || competency.status === 'missing',
+  expiringSoon: (competency) => competency.status === 'expiringSoon',
+  requireAction: (competency) =>
+    (competency.status === 'missing' ||
+      competency.status === 'expired' ||
+      competency.status === 'expiringSoon') &&
+    competency.renewalPlan === null,
+  plannedRenewals: (competency) => competency.renewalPlan !== null,
+}
+
+// Get summary-card counts from the employee's competencies.
 function calculateSummary(competencies: EmployeeCompetency[]): OverviewSummary {
-  return competencies.reduce(
-    (counts, competency) => {
-      if (competency.status === 'expired' || competency.status === 'missing') {
-        counts.outdated++
-      }
+  const count = (filter: SummaryFilter) =>
+    competencies.filter(summaryFilters[filter]).length
 
-      if (competency.status === 'expiringSoon') {
-        counts.expiring++
-      }
-
-      if (
-        (competency.status === 'missing' ||
-          competency.status === 'expired' ||
-          competency.status === 'expiringSoon') &&
-        competency.renewalPlan === null
-      ) {
-        counts.missingRenewals++
-      }
-
-      if (competency.renewalPlan !== null) {
-        counts.plannedRenewals++
-      }
-      return counts
-    },
-    { outdated: 0, expiring: 0, missingRenewals: 0, plannedRenewals: 0 }
-  )
+  return {
+    outdated: count('invalid'),
+    expiring: count('expiringSoon'),
+    missingRenewals: count('requireAction'),
+    plannedRenewals: count('plannedRenewals'),
+  }
 }
 
 // Create action cards for missing, expired or expiring soon competencies.
@@ -128,6 +127,7 @@ export default function EmployeeOverviewView({
 
   // Only the id is stored, so the dialog shows fresh data after a reload.
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [summaryFilter, setSummaryFilter] = useState<SummaryFilter | null>(null)
 
   const qualifications = (employeeOverview?.qualifications ?? []).filter(
     (qualification) => showFavorites || qualification.isCritical
@@ -138,6 +138,14 @@ export default function EmployeeOverviewView({
 
   const summary = calculateSummary(competencies)
   const actionItems = createActionItems(competencies)
+
+  // With a card selected, show the qualifications that have a counted competency.
+  const filteredQualifications =
+    summaryFilter === null
+      ? qualifications
+      : qualifications.filter((qualification) =>
+          qualification.requiredCompetencies.some(summaryFilters[summaryFilter])
+        )
 
   const selectedCompetence =
     selectedId === null
@@ -245,7 +253,13 @@ export default function EmployeeOverviewView({
         <Alert severity="info">{t('employeeOverview.loading')}</Alert>
       )}
 
-      <SummaryCards summary={summary} />
+      <SummaryCards
+        summary={summary}
+        selected={summaryFilter}
+        onViewDetails={(filter) => {
+          setSummaryFilter((current) => (current === filter ? null : filter))
+        }}
+      />
 
       <Box
         sx={{
@@ -259,8 +273,16 @@ export default function EmployeeOverviewView({
         }}
       >
         <MyQualifications
-          qualifications={qualifications}
+          qualifications={filteredQualifications}
           showFavorites={showFavorites}
+          filterLabel={
+            summaryFilter === null
+              ? undefined
+              : t(`employeeOverview.summary.${summaryFilter}.title`)
+          }
+          onClearFilter={() => {
+            setSummaryFilter(null)
+          }}
           onViewAll={() => {
             onOpenQualifications()
           }}

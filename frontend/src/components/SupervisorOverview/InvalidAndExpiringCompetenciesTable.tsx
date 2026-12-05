@@ -1,7 +1,8 @@
-import { Chip, Typography } from '@mui/material'
+import { Box, Chip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 import DataTable, { type DataTableColumn } from '../DataTable'
+import FilterChip from '../FilterChip'
 import Panel from '../Panel'
 import { tones, type Tone } from '../../config/tones'
 import type { CompetencyStatus } from '../../types/overview'
@@ -42,11 +43,15 @@ const getStatusStyles = (status: CompetencyStatus) => {
 interface InvalidAndExpiringCompetenciesTableProps {
   items: ExpirationItem[]
   onItemClick?: (item: ExpirationItem) => void
+  filterLabel?: string
+  onClearFilter?: () => void
 }
 
 function InvalidAndExpiringCompetenciesTable({
   items,
   onItemClick,
+  filterLabel,
+  onClearFilter,
 }: InvalidAndExpiringCompetenciesTableProps) {
   const { t } = useTranslation()
 
@@ -130,6 +135,11 @@ function InvalidAndExpiringCompetenciesTable({
 
   return (
     <Panel title={t('supervisorOverview.invalidAndExpiring.title')}>
+      {filterLabel && onClearFilter && (
+        <Box sx={{ mb: 1.5 }}>
+          <FilterChip label={filterLabel} onClear={onClearFilter} />
+        </Box>
+      )}
       <DataTable
         columns={columns}
         rows={items}

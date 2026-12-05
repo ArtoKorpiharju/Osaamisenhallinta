@@ -5,6 +5,7 @@ import StarIcon from '@mui/icons-material/Star'
 
 import CriticalBadge from '../CriticalBadge'
 import GenericTable, { type DataTableColumn } from '../DataTable'
+import FilterChip from '../FilterChip'
 import Panel from '../Panel'
 import StatusChip from '../StatusChip'
 import { type Tone, tones } from '../../config/tones'
@@ -21,6 +22,8 @@ interface MyQualificationsProps {
   onViewAll?: () => void
   onQualificationClick?: (qualification: EmployeeQualification) => void
   showFavorites?: boolean
+  filterLabel?: string
+  onClearFilter?: () => void
 }
 
 // Returns true when at least one required competency is missing.
@@ -52,6 +55,8 @@ export default function MyQualifications({
   onViewAll,
   onQualificationClick,
   showFavorites = true,
+  filterLabel,
+  onClearFilter,
 }: MyQualificationsProps) {
   const { t } = useTranslation()
 
@@ -180,6 +185,12 @@ export default function MyQualifications({
           height: '100%',
         }}
       >
+        {filterLabel && onClearFilter && (
+          <Box>
+            <FilterChip label={filterLabel} onClear={onClearFilter} />
+          </Box>
+        )}
+
         <QualificationLegend showFavorite={showFavorites} />
 
         <Box sx={{ flex: 1, minHeight: 0 }}>

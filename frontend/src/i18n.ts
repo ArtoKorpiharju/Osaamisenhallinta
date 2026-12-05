@@ -22,11 +22,8 @@ const resources = {
         renewals: 'Renewals',
         myUnit: 'My unit',
         log: 'Log',
-        settings: 'Settings',
       },
       profile: {
-        showProfile: 'Show profile',
-        signOut: 'Sign out',
         switchRole: 'Switch role',
       },
       common: {
@@ -40,6 +37,8 @@ const resources = {
         },
         loadingSeedUsers: 'Fetching seed users…',
         unknownUser: 'Unknown User',
+        viewDetails: 'View details',
+        clearFilter: 'Clear filter: {{name}}',
         errors: {
           loadSeedUsers: 'Could not load seed users.',
           seedUsersNotFound: 'Seed users could not be found.',
@@ -70,7 +69,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid, missing, or soon-expiring competencies that require action',
+              'Invalid, missing, or soon-expiring competencies without renewal plan',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -129,7 +128,7 @@ const resources = {
           requireAction: {
             title: 'Require action',
             description:
-              'Invalid, missing, or soon-expiring competencies with no planned actions',
+              'Invalid, missing, or soon-expiring competencies without renewal plan',
           },
           plannedRenewals: {
             title: 'Planned renewals',
@@ -155,7 +154,6 @@ const resources = {
         loading: 'Fetching unit data…',
         sections: {
           supervisors: 'Unit supervisors',
-          employees: 'Unit employees',
         },
         employeeDialog: {
           close: 'Close',
@@ -166,6 +164,7 @@ const resources = {
           },
         },
         employees: {
+          title: 'My Employees',
           searchPlaceholder:
             'Search for people, qualifications or competencies',
           searchLabel: 'Search employees',
@@ -518,11 +517,8 @@ const resources = {
         renewals: 'Uusimiset',
         myUnit: 'Oma yksikkö',
         log: 'Loki',
-        settings: 'Asetukset',
       },
       profile: {
-        showProfile: 'Näytä profiili',
-        signOut: 'Kirjaudu ulos',
         switchRole: 'Vaihda roolia',
       },
       common: {
@@ -536,6 +532,8 @@ const resources = {
         },
         loadingSeedUsers: 'Haetaan käyttäjiä…',
         unknownUser: 'Tuntematon käyttäjä',
+        viewDetails: 'Näytä tiedot',
+        clearFilter: 'Poista suodatin: {{name}}',
         errors: {
           loadSeedUsers: 'Käyttäjien lataaminen epäonnistui.',
           seedUsersNotFound: 'Käyttäjiä ei löytynyt.',
@@ -567,7 +565,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset ilman uusintasuunnitelmaa',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
@@ -626,7 +624,7 @@ const resources = {
           requireAction: {
             title: 'Vaatii toimenpiteitä',
             description:
-              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset, jotka vaativat toimenpiteitä',
+              'Ei voimassa olevat, puuttuvat tai pian vanhentuvat osaamiset ilman uusintasuunnitelmaa',
           },
           plannedRenewals: {
             title: 'Suunnitellut uusimiset',
@@ -652,7 +650,6 @@ const resources = {
         loading: 'Haetaan yksikön tietoja…',
         sections: {
           supervisors: 'Yksikön esihenkilöt',
-          employees: 'Yksikön työntekijät',
         },
         employeeDialog: {
           close: 'Sulje',
@@ -663,6 +660,7 @@ const resources = {
           },
         },
         employees: {
+          title: 'Omat työntekijät',
           searchPlaceholder: 'Hae henkilöitä, kelpoisuuksia tai osaamisia',
           searchLabel: 'Hae työntekijöitä',
           columns: {

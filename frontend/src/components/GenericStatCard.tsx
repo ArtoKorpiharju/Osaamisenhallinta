@@ -1,4 +1,5 @@
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Button, Paper, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 import { type Tone, tones } from '../config/tones'
 
@@ -9,6 +10,10 @@ interface StatCardProps {
   tone: Tone
   // Text under the description e.g Requires attention.
   highlight?: string
+  // Shows a View details button that filters a table to the counted items.
+  onViewDetails?: () => void
+  // The table is currently filtered by this card.
+  selected?: boolean
 }
 
 export default function StatCard({
@@ -17,7 +22,10 @@ export default function StatCard({
   description,
   tone,
   highlight,
+  onViewDetails,
+  selected = false,
 }: StatCardProps) {
+  const { t } = useTranslation()
   const color = tones[tone].main
 
   return (
@@ -33,6 +41,8 @@ export default function StatCard({
         pt: 2,
         pb: 1.5,
         borderLeft: `4px solid ${color}`,
+        outline: selected ? `2px solid ${color}` : undefined,
+        outlineOffset: -2,
       }}
     >
       <Typography variant="h3">{title}</Typography>
@@ -55,6 +65,18 @@ export default function StatCard({
           )}
         </Box>
       </Box>
+
+      {onViewDetails && (
+        <Button
+          size="small"
+          variant={selected ? 'contained' : 'text'}
+          aria-pressed={selected}
+          onClick={onViewDetails}
+          sx={{ alignSelf: 'flex-end', textTransform: 'none' }}
+        >
+          {t('common.viewDetails')}
+        </Button>
+      )}
     </Paper>
   )
 }
