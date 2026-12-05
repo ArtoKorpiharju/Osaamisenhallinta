@@ -139,8 +139,10 @@ test("employee can add a missing competency from the overview", async ({
   await expect(
     dialog.getByRole("heading", { name: "Incident Reporting" }),
   ).toBeVisible();
-  await dialog.getByLabel("New issue date").fill(isoDateFromToday(-30));
-  await dialog.getByRole("button", { name: "Confirm renewal" }).click();
+  await dialog
+    .getByLabel("Issue date", { exact: true })
+    .fill(isoDateFromToday(-30));
+  await dialog.getByRole("button", { name: "Add competency" }).click();
   await expect(dialog.getByText("Valid", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
@@ -166,7 +168,7 @@ test("employee can plan a renewal from the overview", async ({ page }) => {
 
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Planned renewal date").fill(isoDateFromToday(14));
-  await dialog.getByRole("button", { name: "Save change" }).click();
+  await dialog.getByRole("button", { name: "Save plan" }).click();
   await expect(dialog.getByText("Planned", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
