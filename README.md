@@ -13,7 +13,7 @@ Full-stack application using React, Spring Boot and PostgreSQL.
 - Backend: Java 21, Maven 3.9, Spring Boot 4.1, Checkstyle 3.6, Spotless 3.10
 - Database: PostgreSQL 18
 - Web server / reverse proxy: Nginx 1.30.4
-- Testing: Vitest 5, Playwright 1.64
+- Testing: Vitest 5, Playwright 1.64, JUnit 6, Mockito 5, Testcontainers 2
 - Tooling: Docker Compose, Node.js 24
 
 ## Run with Docker Compose
