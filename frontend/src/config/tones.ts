@@ -20,7 +20,7 @@ export const tones: Record<Tone, ToneColors> = {
   success: { main: '#339C9C', text: '#000000', background: '#92CC8A' },
   renewal: { main: '#034182', text: '#000000', background: '#e0e3e8' },
   star: { main: '#ffee00', text: '#000000', background: '#ffee00' },
-  criticalBadge: { main: '#c9a227', text: '#8a6d00', background: '#fdf3c8' },
+  criticalBadge: { main: '#c9a227', text: '#7A6000', background: '#fdf3c8' },
 }
 
 export const qualificationFormColors = {
