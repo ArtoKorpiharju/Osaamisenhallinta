@@ -10,7 +10,7 @@ Full-stack application using React, Spring Boot and PostgreSQL.
 ## Current stack
 
 - Frontend: Vite 8, React 19, TypeScript 6, ESLint 10, Prettier 3
-- Backend: Java 21, Maven 3.9, Spring Boot 4.1, Checkstyle 3.6, Spotless 3.10
+- Backend: Java 21, Maven 3.9, Spring Boot 4.1, Checkstyle 3.6, Spotless 3.10, Flyway 12.4
 - Database: PostgreSQL 18
 - Web server / reverse proxy: Nginx 1.30.4
 - Testing: Vitest 5, Playwright 1.64, JUnit 6, Mockito 5, Testcontainers 2

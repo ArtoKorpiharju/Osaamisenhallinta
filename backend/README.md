@@ -7,6 +7,7 @@ Spring Boot backend for Osaamisenhallinta.
 - Java 21
 - Maven 3.9
 - Spring Boot 4.1
+- Flyway 12.4
 - Checkstyle 3.6
 - Spotless 3.10
 
